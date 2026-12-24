@@ -249,5 +249,58 @@
   "refactored": "failed",
   "same_error": "INVALID_PARAMETER_VALUE: Invalid model version source. The model_id request parameter must identify the resource that contains the source.",
   "trial_on_a_copy": "Passing model_id=info.model_id to create_model_version registered version 2, and a second run returned the same version."
+ },
+ "fixes_after_refactoring": {
+  "commits": {
+   "registration": "cc0f36e",
+   "evaluation_minimum": "a0c5125"
+  },
+  "tests_in_image": "165 passed",
+  "new_tests_fail_without_the_fixes": true,
+  "registration_on_mlflow_3.18.1": {
+   "lightgbm": {
+    "version": "2",
+    "version_after_second_run": "2",
+    "champion": "1",
+    "challenger": "2",
+    "largest_sample_score_gap": 0.0
+   },
+   "xgboost": {
+    "version": "2",
+    "version_after_second_run": "2",
+    "champion": "1",
+    "challenger": "2",
+    "largest_sample_score_gap": 7.112366251504909e-17
+   }
+  },
+  "evaluation_minimum_on_mysql": {
+   "min-a": {
+    "run_id": "manual__2026-12-24T07:34:32.314256+00:00",
+    "minimum": 200,
+    "evaluation_fraud": 752,
+    "state": "completed",
+    "reason": "candidate_ready",
+    "reused_comparison": false,
+    "comparison_key": "ae493a6adad8"
+   },
+   "min-b": {
+    "run_id": "manual__2026-12-24T07:39:00.004978+00:00",
+    "minimum": 1000,
+    "evaluation_fraud": 752,
+    "state": "skipped",
+    "reason": "skipped_insufficient_evaluation_labels",
+    "reused_comparison": false,
+    "comparison_key": "5e30b7a1ac2c"
+   },
+   "min-c": {
+    "run_id": "manual__2026-12-24T07:41:55.913936+00:00",
+    "minimum": 200,
+    "evaluation_fraud": 752,
+    "state": "completed",
+    "reason": "candidate_ready",
+    "reused_comparison": true,
+    "comparison_key": "ae493a6adad8"
+   }
+  }
  }
 }
