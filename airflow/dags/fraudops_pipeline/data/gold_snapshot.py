@@ -1,6 +1,5 @@
-"""Make a reproducible IEEE-CIS snapshot with simulated delayed labels."""
+"""Build Gold snapshots with the team FeatureBuilder, from service rows or from the IEEE-CIS files."""
 
-import argparse
 import json
 from pathlib import Path
 import pickle
@@ -10,8 +9,7 @@ from zipfile import ZipFile
 import pandas as pd
 
 from fraudops_pipeline.core.files import sha256
-from fraudops_retraining_candidate import NON_MODEL_COLUMNS
-from fraudops_retraining_team import use_ml_source
+from fraudops_pipeline.data.snapshot import NON_MODEL_COLUMNS
 
 
 def write_team_gold(silver, output, *, days, as_of_day, previous_cutoff, maturity_days, source_hash,
@@ -109,26 +107,3 @@ def build_demo(source, output):
                  'new_training_transactions_after_day': 30, 'joined_to_mysql': False}
         (staging / 'snapshot_audit.json').write_text(json.dumps(audit, indent=2), encoding='utf-8')
         staging.rename(output)
-
-
-if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('zip', type=Path)
-    parser.add_argument('output', type=Path)
-    parser.add_argument('--team-ml-source', type=Path, help='Use team Gold features from this ml directory')
-    parser.add_argument('--days', nargs=4, type=int, metavar=('START', 'TRAIN_END', 'CHOOSE_END', 'EVAL_END'))
-    parser.add_argument('--as-of-day', type=int)
-    parser.add_argument('--previous-label-cutoff', type=int)
-    parser.add_argument('--format', choices=('csv', 'parquet'), default='csv')
-    args = parser.parse_args()
-    if args.team_ml_source is None:
-        if args.format != 'csv' or any(value is not None for value in (args.days, args.as_of_day, args.previous_label_cutoff)):
-            parser.error('Team cutoff and split flags require --team-ml-source')
-        build_demo(args.zip, args.output)
-    else:
-        if any(value is None for value in (args.days, args.as_of_day, args.previous_label_cutoff)):
-            parser.error('Team Gold requires explicit --days, --as-of-day and --previous-label-cutoff')
-        use_ml_source(args.team_ml_source)
-        audit = build_team_demo(args.zip, args.output, days=args.days, as_of_day=args.as_of_day,
-                                previous_cutoff=args.previous_label_cutoff, file_format=args.format)
-        print(json.dumps(audit, indent=2))

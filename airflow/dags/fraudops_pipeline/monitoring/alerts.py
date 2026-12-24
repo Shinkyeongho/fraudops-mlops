@@ -1,14 +1,11 @@
-"""Failure handling shared by the retraining DAG: cause codes, retry policy and final-failure alerts.
+"""Retry policy of the tasks and the alert mail of a run that finally failed.
 
-Rules (feedback 12-21 items 7, 9, 11):
-- Data and request errors fail immediately; retrying cannot fix them.
-- Connection, timeout and other runtime errors keep the task's configured retry.
-- Only the final failure of a run sends one alert. A failed alert is logged, never changes the
-  task's original failed state, and gives its claim back so a later callback of the run can retry.
-- A run stopped by dagrun_timeout is reported by the DAG callback: Airflow skips its running task,
-  so no task callback runs and the request status is set to failed here.
-- Status files and alerts record a cause code, the exception type and the phase.
-  They never include the exception message, transaction contents, labels or credentials.
+- Data and request errors fail at once; retrying cannot fix them. Connection, timeout and other
+  runtime errors keep the task's configured retry.
+- One run sends one alert, after its last retry. A failed alert is logged, never changes the task's
+  state, and gives its claim back so that a later callback of the run can try again.
+- A run stopped by dagrun_timeout is reported by the DAG callback: Airflow skips its running task, so
+  no task callback runs and the request status is set to failed here.
 """
 
 from datetime import datetime, timezone
@@ -18,49 +15,10 @@ import os
 from pathlib import Path
 
 from fraudops_pipeline.core.files import read_json, short_key, write_json
+from fraudops_pipeline.rules.error_codes import (NON_RETRYABLE, TIMEOUT, UNEXPECTED, classify_error,
+                                                 failure_fields)
 
 LOGGER = logging.getLogger(__name__)
-
-# Cause codes written to status.json and to the alert mail.
-INPUT_VALIDATION = 'input_validation'   # request, snapshot or schema contract violated
-DATA_MISSING = 'data_missing'           # required file or column not found
-REQUEST_LOCKED = 'request_locked'       # the same request is already running
-DB_UNAVAILABLE = 'db_unavailable'       # MySQL connection or query failure
-REGISTRY_UNAVAILABLE = 'registry_unavailable'  # MLflow Tracking/Registry failure
-TIMEOUT = 'timeout'
-CONNECTION = 'connection'
-UNEXPECTED = 'unexpected'
-
-NON_RETRYABLE = {INPUT_VALIDATION, DATA_MISSING}
-
-
-def classify_error(error):
-    """Return a stable cause code for an exception without reading its message."""
-    module = type(error).__module__ or ''
-    names = {klass.__name__ for klass in type(error).__mro__}
-    if 'Timeout' in names and module.startswith('filelock'):
-        return REQUEST_LOCKED
-    if module.startswith('pymysql') or module.startswith('sqlalchemy'):
-        return DB_UNAVAILABLE
-    if module.startswith('mlflow'):
-        return REGISTRY_UNAVAILABLE
-    if 'ScoreError' in names:  # ml/serving/predictor.py: input contract, sample score or bundle hash check failed
-        return INPUT_VALIDATION
-    if isinstance(error, TimeoutError) or 'AirflowTaskTimeout' in names:
-        return TIMEOUT
-    if isinstance(error, (FileNotFoundError, NotADirectoryError)):
-        return DATA_MISSING
-    if isinstance(error, (ConnectionError, OSError)):
-        return CONNECTION
-    if isinstance(error, (ValueError, TypeError, KeyError, IndexError)):
-        return INPUT_VALIDATION
-    return UNEXPECTED
-
-
-def failure_fields(error, phase):
-    """Fields stored with a failed status; safe to show to administrators."""
-    return {'error_type': type(error).__name__, 'error_code': classify_error(error), 'failed_phase': phase,
-            'failed_at': datetime.now(timezone.utc).isoformat(timespec='seconds')}
 
 
 def _fail_exception():

@@ -1,9 +1,7 @@
-"""Export a read-only MySQL snapshot and score it with a fixed reference model."""
+"""Export a snapshot from MySQL with day-based periods (command line only)."""
 
-import argparse
-from datetime import date, datetime, time, timedelta
+from datetime import datetime, time, timedelta
 import json
-import os
 from pathlib import Path
 import pickle
 import sys
@@ -12,10 +10,7 @@ from tempfile import TemporaryDirectory
 import pandas as pd
 
 from fraudops_pipeline.core.database import use_utc
-from fraudops_pipeline.core.files import sha256
 from fraudops_pipeline.rules.settings import database_connection
-from fraudops_retraining_candidate import load_features, load_labels
-from fraudops_retraining_evaluation import checked_scores, pick_threshold
 
 
 def query_transactions(connection, start, stop, cutoff):
@@ -116,90 +111,3 @@ def export_mysql(args):
         builder = pickle.load(source)
     return write_snapshot(rows, builder, destination, origin=args.origin, days=args.days,
                           new_after=args.new_after, sources=set(args.source))
-
-
-def score_reference(args):
-    snapshot = args.snapshot
-    reference_meta = snapshot / 'reference.json'
-    reference_scores = snapshot / 'reference_scores.csv'
-    if reference_meta.exists() or reference_scores.exists():
-        raise FileExistsError('Reference already present. Prepare a new snapshot.')
-    names = load_features(snapshot / 'feature_list.json')
-    validation_path = snapshot / 'validation.csv'
-    validation = load_labels(validation_path, args.as_of_day)
-    if args.mlflow_version is None:
-        from sklearn.impute import SimpleImputer
-        from sklearn.linear_model import LogisticRegression
-        from sklearn.pipeline import make_pipeline
-        from sklearn.preprocessing import StandardScaler
-
-        training = load_labels(snapshot / 'train.csv', args.as_of_day, require_new=True)
-        calibration = load_labels(snapshot / 'calibration.csv', args.as_of_day)
-        model = make_pipeline(SimpleImputer(strategy='median', keep_empty_features=True), StandardScaler(),
-                              LogisticRegression(max_iter=300))
-        model.fit(training[names].replace([float('inf'), float('-inf')], float('nan')), training.isFraud)
-        if model[-1].n_iter_.max() >= model[-1].max_iter:
-            raise ValueError('Offline baseline did not converge')
-        threshold = pick_threshold(calibration.isFraud, model.predict_proba(calibration[names])[:, 1])
-        meta = {'kind': 'offline_baseline', 'model_version': 'offline-logistic', 'threshold': threshold}
-    else:
-        import mlflow
-        import mlflow.lightgbm
-
-        if args.threshold is None or args.mlflow_version < 1:
-            raise ValueError('Provide the positive deployed model version and its fixed threshold')
-        mlflow.set_tracking_uri(os.environ['MLFLOW_TRACKING_URI'])
-        version = str(args.mlflow_version)
-        model = mlflow.lightgbm.load_model(f'models:/fraud-model/{version}')
-        if list(model.feature_name_) != names:
-            raise ValueError('Snapshot feature names and order differ from the reference model')
-        meta = {'kind': 'mlflow_lightgbm', 'model_version': version, 'threshold': args.threshold}
-    checked_scores([meta['threshold']])
-    scores = checked_scores(model.predict_proba(validation[names])[:, 1])
-    meta.update({'validation_sha256': sha256(validation_path), 'as_of_day': args.as_of_day})
-    pd.DataFrame({'TransactionID': validation.TransactionID, 'risk_score': scores}).to_csv(reference_scores, index=False)
-    reference_meta.write_text(json.dumps(meta, indent=2), encoding='utf-8')
-    return {**meta, 'scored_rows': len(scores)}
-
-
-def score_team_v1(args):
-    from fraudops_retraining_team import score_registered_reference, use_ml_source
-
-    use_ml_source(args.ml_source)
-    return score_registered_reference(args.snapshot, args.as_of_day, str(args.mlflow_version), args.artifacts_root,
-                                      model_uri=args.model_uri)
-
-
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    commands = parser.add_subparsers(dest='command', required=True)
-    export = commands.add_parser('export-mysql')
-    export.add_argument('snapshot', type=Path)
-    export.add_argument('--origin', type=date.fromisoformat, required=True)
-    export.add_argument('--days', nargs=5, type=int, required=True,
-                        metavar=('TRAIN_START', 'TRAIN_END', 'CALIBRATION_END', 'EVALUATION_END', 'AS_OF'))
-    export.add_argument('--new-after', type=int, required=True)
-    export.add_argument('--source', action='append', required=True)
-    export.add_argument('--feature-builder', type=Path, required=True)
-    export.add_argument('--ml-source', type=Path, required=True)
-    export.set_defaults(run=export_mysql)
-    reference = commands.add_parser('score-reference')
-    reference.add_argument('snapshot', type=Path)
-    reference.add_argument('--as-of-day', type=int, required=True)
-    reference.add_argument('--mlflow-version', type=int)
-    reference.add_argument('--threshold', type=float)
-    reference.set_defaults(run=score_reference)
-    team_reference = commands.add_parser('score-team-v1')
-    team_reference.add_argument('snapshot', type=Path)
-    team_reference.add_argument('--as-of-day', type=int, required=True)
-    team_reference.add_argument('--mlflow-version', type=int, default=1)
-    team_reference.add_argument('--artifacts-root', type=Path, required=True)
-    team_reference.add_argument('--model-uri', help='Optional MLflow model directory from a trusted v1 bundle')
-    team_reference.add_argument('--ml-source', type=Path, required=True)
-    team_reference.set_defaults(run=score_team_v1)
-    args = parser.parse_args()
-    print(json.dumps(args.run(args), indent=2))
-
-
-if __name__ == '__main__':
-    main()

@@ -18,12 +18,14 @@ import numpy as np
 import pandas as pd
 from xgboost import XGBClassifier
 
-from fraudops_retraining_candidate import prepare_inputs
-from fraudops_retraining_demo import write_team_gold
-from fraudops_retraining_policy import default_policy
-from fraudops_retraining_registry import register_challenger
-from fraudops_retraining_team import fit_team_candidate, score_registered_reference, use_ml_source
-from fraudops_retraining_contract import validate_model_features
+from fraudops_pipeline.data.snapshot import prepare_inputs
+from fraudops_pipeline.data.gold_snapshot import write_team_gold
+from fraudops_pipeline.rules.score_policy import default_policy
+from fraudops_pipeline.modeling.registry import register_challenger
+from fraudops_pipeline.modeling.reference import score_registered_reference
+from fraudops_pipeline.modeling.team_candidate import fit_team_candidate
+from fraudops_pipeline.rules.team_ml import use_ml_source
+from fraudops_pipeline.rules.model_contract import validate_model_features
 
 use_ml_source(os.environ['FRAUDOPS_ML_SOURCE'])
 from config import REGISTERED_MODEL_NAME
@@ -84,7 +86,7 @@ def check_algorithm(root, algorithm):
     reference = score_registered_reference(snapshot, 123, '1', artifacts)
     assert reference['scored_rows'] == 40 and reference['algorithm'] == algorithm
     summary, data = prepare_inputs(snapshot, 123, 20, 10)
-    with patch('fraudops_retraining_team.make_model', lambda *args: small_model(algorithm)):
+    with patch('fraudops_pipeline.modeling.team_candidate.make_model', lambda *args: small_model(algorithm)):
         # run_candidate records the policy fixed at the start; registration checks it is still current.
         result = {**summary, 'candidate_model': algorithm, 'score_policy': default_policy(),
                   **fit_team_candidate(snapshot, data, output, 123, algorithm, default_policy())}
@@ -121,7 +123,7 @@ def check_algorithm(root, algorithm):
     next_reference = score_registered_reference(next_snapshot, 123, '2', artifacts)
     next_output = root / 'next-candidate'
     next_output.mkdir()
-    with patch('fraudops_retraining_team.make_model', lambda *args: small_model(algorithm)):
+    with patch('fraudops_pipeline.modeling.team_candidate.make_model', lambda *args: small_model(algorithm)):
         next_result = fit_team_candidate(next_snapshot, data, next_output, 123, algorithm)
     assert next_result['comparison']['reference_algorithm'] == algorithm
     assert not next_result['comparison']['approved']  # Identical candidate has no AP gain.

@@ -134,20 +134,3 @@ def fix_run_policy(path, requested=None, *, reader=None):
     path.parent.mkdir(parents=True, exist_ok=True)
     write_json(path, policy)
     return policy
-
-
-def policy_arguments(parser):
-    parser.add_argument('--policy', nargs=3, type=int, metavar=('SIGNAL', 'AUTH', 'BLOCK'),
-                        help='Score points when no database is configured (default 51 71 81)')
-    parser.add_argument('--policy-version', help='Version label for --policy')
-
-
-def policy_from_arguments(args):
-    if args.policy is None:
-        if args.policy_version is not None:
-            raise ValueError('--policy-version needs --policy')
-        return resolve_policy()
-    requested = dict(zip(POINT_NAMES, args.policy))
-    if args.policy_version is not None:
-        requested['policy_version'] = args.policy_version
-    return resolve_policy(requested)

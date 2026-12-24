@@ -8,9 +8,10 @@ from pathlib import Path
 from airflow.sdk import dag, get_current_context, task
 from fraudops_pipeline.core.files import read_json, sha256, short_key, write_json
 from fraudops_pipeline.rules.settings import MIN_NEW_LABELS, MIN_TRAIN_FRAUD, model_artifacts, output_root
-from fraudops_retraining_candidate import is_team_gold, prepare_inputs, run_candidate, snapshot_paths
-from fraudops_retraining_failures import notify_final_failure, notify_run_failure, run_with_retry_policy
-from fraudops_retraining_policy import current_policy, fix_run_policy, normalize_policy, policy_change
+from fraudops_pipeline.data.snapshot import is_team_gold, prepare_inputs, snapshot_paths
+from fraudops_pipeline.modeling.candidate import run_candidate
+from fraudops_pipeline.monitoring.alerts import notify_final_failure, notify_run_failure, run_with_retry_policy
+from fraudops_pipeline.rules.score_policy import current_policy, fix_run_policy, normalize_policy, policy_change
 
 LOGGER = logging.getLogger(__name__)
 
@@ -67,7 +68,7 @@ def run_policy(dag_run):
 
 
 def service_phase(dag_run, phase):
-    from fraudops_retraining_service import run_service_request
+    from fraudops_pipeline.requests.service import run_service_request
 
     conf = dag_run.conf or {}
     result = run_service_request(
@@ -82,14 +83,14 @@ def service_phase(dag_run, phase):
 def snapshot_check(conf):
     snapshot = Path(os.environ['FRAUDOPS_RETRAIN_SNAPSHOT'])
     if 'admin_request' in conf:
-        from fraudops_retraining_admin import normalize_request, selected_transactions
+        from fraudops_pipeline.requests.admin import normalize_request, selected_transactions
 
         selection = selected_transactions(snapshot, normalize_request(conf['admin_request']), conf['as_of_day'])
         if not selection['included_count']:
             return {'should_train': False, 'counts': {}, 'reason': 'no_eligible_selected_transactions'}
     minimum_labels, minimum_fraud = MIN_NEW_LABELS, MIN_TRAIN_FRAUD
     if is_team_gold(snapshot) and os.getenv('FRAUDOPS_ML_SOURCE'):
-        from fraudops_retraining_team import use_ml_source
+        from fraudops_pipeline.rules.team_ml import use_ml_source
 
         use_ml_source(os.environ['FRAUDOPS_ML_SOURCE'])
         from config import RETRAIN_MIN_NEW_LABELS, RETRAIN_MIN_NEW_FRAUD
@@ -113,7 +114,7 @@ def execute_snapshot_request(dag_run, expected_inputs=None):
     LOGGER.info('dag_run_id=%s as_of_day=%s snapshot=%s output=%s score_policy=%s',
                 dag_run.run_id, as_of_day, snapshot, output, policy['policy_version'])
     if 'admin_request' in conf:
-        from fraudops_retraining_admin import run_admin_request
+        from fraudops_pipeline.requests.admin import run_admin_request
 
         admin_status = run_admin_request(
             snapshot, output_root(), conf['admin_request'],
@@ -128,7 +129,7 @@ def execute_snapshot_request(dag_run, expected_inputs=None):
                                score_policy=policy)
     registration = None
     if conf.get('register_challenger', False) and result.get('comparison', {}).get('approved'):
-        from fraudops_retraining_registry import register_challenger
+        from fraudops_pipeline.modeling.registry import register_challenger
 
         # Request item 5: a comparison made at other points is not approval evidence for the current policy.
         policy_now = current_policy(policy)

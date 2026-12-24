@@ -7,7 +7,7 @@ import sys
 import pandas as pd
 
 sys.path.insert(0,'/opt/airflow/dags')
-from fraudops_retraining_admin import run_admin_request
+from fraudops_pipeline.requests.admin import run_admin_request
 
 snapshot=Path('/fixtures/gold-skip')
 row=pd.read_csv(snapshot/'train.csv',dtype={'TransactionID':'string'}).iloc[0]

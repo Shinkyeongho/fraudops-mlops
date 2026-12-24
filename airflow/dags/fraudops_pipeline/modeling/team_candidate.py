@@ -1,27 +1,16 @@
-"""Read the team ML routines without copying their preprocessing or policy."""
+"""Train the operating candidates and compare them at the payment score points."""
 
-import argparse
-import json
 from decimal import Decimal, InvalidOperation
-from os import environ
-from pathlib import Path
+import json
 import shutil
-import sys
 
 import pandas as pd
 
 from fraudops_pipeline.core.files import read_json, sha256
-from fraudops_retraining_candidate import load_labels, snapshot_paths
-from fraudops_retraining_evaluation import align_scores, checked_scores
-from fraudops_retraining_contract import reference_algorithm, validate_operating_candidate
-from fraudops_retraining_policy import default_policy, policy_arguments, policy_bands, policy_from_arguments
-
-
-def use_ml_source(source):
-    source = Path(source).resolve()
-    if not (source / 'config.py').is_file():
-        raise ValueError(f'Expected the team ml directory: {source}')
-    sys.path.insert(0, str(source))
+from fraudops_pipeline.data.snapshot import snapshot_paths
+from fraudops_pipeline.modeling.evaluation import align_scores, checked_scores
+from fraudops_pipeline.rules.model_contract import reference_algorithm
+from fraudops_pipeline.rules.score_policy import default_policy, policy_bands
 
 
 def compare_policy(labels, reference, candidate, score_policy=None):
@@ -184,66 +173,3 @@ def fit_candidate_group(snapshot, data, bundle, as_of_day, summary, score_policy
             'reference_version': comparison['reference_version'],
             'reference_algorithm': comparison['reference_algorithm'],
             'score_policy': comparison['score_policy'], 'reference': reference}}
-
-
-def score_registered_reference(snapshot, as_of_day, version, artifacts_root, model_uri=None):
-    import mlflow
-    from serving.predictor import FraudPredictor
-
-    scores_path = snapshot / 'reference_scores.csv'
-    meta_path = snapshot / 'reference.json'
-    if scores_path.exists() or meta_path.exists():
-        raise FileExistsError('Reference already present; use a fresh snapshot')
-    if not (str(version).isascii() and str(version).isdecimal() and int(version) > 0):
-        raise ValueError('Reference requires a positive numeric model version')
-    if model_uri is None:
-        mlflow.set_tracking_uri(environ['MLFLOW_TRACKING_URI'])
-    _, ext = snapshot_paths(snapshot)
-    validation_path = snapshot / f'validation.{ext}'
-    validation = load_labels(validation_path, as_of_day)
-    silver = pd.read_parquet(snapshot / 'validation_silver.parquet')
-    silver['TransactionID'] = silver.TransactionID.astype('string')
-    silver = silver.set_index('TransactionID', drop=False, verify_integrity=True)
-    if set(silver.index) != set(validation.TransactionID):
-        raise ValueError('Silver reference rows differ from evaluation transaction IDs')
-    model = FraudPredictor.load(version, artifacts_root=str(artifacts_root), model_uri=model_uri)
-    model.self_check()
-    algorithm = validate_operating_candidate(model.meta['algorithm'])
-    silver = silver.loc[validation.TransactionID]
-    risks = []
-    for start in range(0, len(silver), 1000):
-        rows = silver.iloc[start:start + 1000].astype(object)
-        risks.extend(model.score(rows.where(rows.notna(), None).to_dict(orient='records')))
-    pd.DataFrame({'TransactionID': validation.TransactionID, 'risk_score': checked_scores(risks)}).to_csv(
-        scores_path, index=False)
-    kind = 'verified_v1_export' if model_uri and algorithm == 'lightgbm' else f'mlflow_{algorithm}'
-    meta = {'kind': kind, 'algorithm': algorithm,
-            'model_version': version, 'as_of_day': as_of_day,
-            'validation_sha256': sha256(validation_path)}
-    meta_path.write_text(json.dumps(meta, indent=2), encoding='utf-8')
-    return {**meta, 'scored_rows': len(risks)}
-
-
-def main():
-    parser = argparse.ArgumentParser(description='Summarize two score CSVs using the team payment policy.')
-    parser.add_argument('validation', type=Path)
-    parser.add_argument('reference_scores', type=Path)
-    parser.add_argument('candidate_scores', type=Path)
-    parser.add_argument('--as-of-day', type=int, required=True)
-    parser.add_argument('--ml-source', type=Path, required=True)
-    policy_arguments(parser)
-    args = parser.parse_args()
-    use_ml_source(args.ml_source)
-    policy = policy_from_arguments(args)
-    labels = load_labels(args.validation, args.as_of_day)
-    if labels.isFraud.nunique() != 2:
-        raise ValueError('Evaluation requires confirmed labels from both classes')
-    reference = pd.read_csv(args.reference_scores, dtype={'TransactionID': 'string'})
-    candidate = pd.read_csv(args.candidate_scores, dtype={'TransactionID': 'string'})
-    result = compare_policy(labels, reference, candidate, policy)
-    print(json.dumps({**result, 'as_of_day': args.as_of_day,
-                      'validation_sha256': sha256(args.validation)}, indent=2))
-
-
-if __name__ == '__main__':
-    main()

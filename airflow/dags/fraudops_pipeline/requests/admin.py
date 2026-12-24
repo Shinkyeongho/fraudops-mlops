@@ -1,4 +1,4 @@
-"""Handle administrator requests against an immutable prepared snapshot."""
+"""Administrator requests against a snapshot that was prepared beforehand."""
 
 from pathlib import Path
 
@@ -6,9 +6,11 @@ from filelock import FileLock
 import pandas as pd
 
 from fraudops_pipeline.core.files import read_json, sha256, short_key, write_json
-from fraudops_retraining_candidate import load_labels, run_candidate, snapshot_paths
-from fraudops_retraining_failures import failure_fields
-from fraudops_retraining_policy import resolve_policy, same_contract
+from fraudops_pipeline.data.snapshot import load_labels, snapshot_paths
+from fraudops_pipeline.modeling.candidate import run_candidate
+from fraudops_pipeline.rules.error_codes import failure_fields
+from fraudops_pipeline.rules.model_contract import validate_operating_candidate
+from fraudops_pipeline.rules.score_policy import resolve_policy, same_contract
 
 
 def normalize_request(payload):
@@ -69,8 +71,6 @@ def run_admin_request(snapshot, output_root, payload, as_of_day, *, run_id, cand
                       score_policy=None):
     if type(as_of_day) is not int or as_of_day < 0:
         raise ValueError('as_of_day must be a nonnegative integer')
-    from fraudops_retraining_contract import validate_operating_candidate
-
     if candidate_model is not None:
         validate_operating_candidate(candidate_model)
     request = normalize_request(payload)

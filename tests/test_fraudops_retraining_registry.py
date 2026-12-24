@@ -13,9 +13,9 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'airflow' / 'dags'))
-import fraudops_retraining_failures as failures
-from fraudops_retraining_registry import write_bundle_manifest
-from fraudops_retraining_team import use_ml_source
+from fraudops_pipeline.monitoring import alerts as failures
+from fraudops_pipeline.modeling.registry import write_bundle_manifest
+from fraudops_pipeline.rules.team_ml import use_ml_source
 
 BUNDLE_FILES = {'feature_builder.pkl': 'builder', 'feature_list.json': '["C1"]', 'input_schema.json': '{}',
                 'meta.json': '{"model_version": "2"}', 'samples.json': '[]'}

@@ -1,6 +1,5 @@
 """Publish a validated candidate package without changing the production alias."""
 
-import argparse
 import hashlib
 import json
 from os import environ
@@ -13,11 +12,10 @@ import joblib
 import pandas as pd
 
 from fraudops_pipeline.core.files import read_json, sha256
-from fraudops_retraining_candidate import load_features, load_labels, snapshot_paths
-from fraudops_retraining_evaluation import align_scores
-from fraudops_retraining_team import use_ml_source
-from fraudops_retraining_contract import validate_model_features, validate_operating_candidate
-from fraudops_retraining_policy import current_policy, policy_change
+from fraudops_pipeline.data.snapshot import load_features, load_labels, snapshot_paths
+from fraudops_pipeline.modeling.evaluation import align_scores
+from fraudops_pipeline.rules.model_contract import validate_model_features, validate_operating_candidate
+from fraudops_pipeline.rules.score_policy import current_policy, policy_change
 
 
 def write_bundle_manifest(package):
@@ -158,18 +156,3 @@ def register_challenger(snapshot, candidate, artifacts_root, *, policy_now=None)
         client.set_registered_model_alias(REGISTERED_MODEL_NAME, 'challenger', version.version)
     return {'model_version': str(version.version), 'mlflow_run_id': version.run_id,
             'artifacts': str(destination), 'self_check': verification, 'feature_contract': reloaded_contract}
-
-
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('snapshot', type=Path)
-    parser.add_argument('candidate', type=Path)
-    parser.add_argument('--ml-source', type=Path, required=True)
-    parser.add_argument('--artifacts-root', type=Path, required=True)
-    args = parser.parse_args()
-    use_ml_source(args.ml_source)
-    print(json.dumps(register_challenger(args.snapshot, args.candidate, args.artifacts_root), indent=2))
-
-
-if __name__ == '__main__':
-    main()

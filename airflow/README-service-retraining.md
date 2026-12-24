@@ -125,7 +125,7 @@ fetch_transactions는 입력 검증과 조회, check_data는 거래·라벨·건
 
 ## 실행 방법
 
-현재 코드를 dags에, 공용 ml/을 FRAUDOPS_ML_SOURCE에 배치하고 requirements-retraining.txt를 설치한다. Dockerfile.retraining의 COPY 패턴은 신규 service/admin/contract 모듈도 포함한다. 2026-12-15 XGBoost 호환성 수정 이미지는 fraudops-retraining:xgb-contract-20261215이며, 이미지 내부 코드로 피처 계약을 포함한 테스트 43개와 합성 Registry 시험을 확인했다. [호환성 검증 보고서](../docs/evaluation/kyeongho-xgboost-compatibility.md)를 참고한다. 실제 팀 DB·공유 MLflow·백엔드 이미지의 연결 검증은 별도다.
+현재 코드를 dags에, 공용 ml/을 FRAUDOPS_ML_SOURCE에 배치하고 requirements-retraining.txt를 설치한다. Dockerfile.retraining은 DAG 파일과 fraudops_pipeline 폴더를 함께 복사한다. 2026-12-15 XGBoost 호환성 수정 이미지는 fraudops-retraining:xgb-contract-20261215이며, 이미지 내부 코드로 피처 계약을 포함한 테스트 43개와 합성 Registry 시험을 확인했다. [호환성 검증 보고서](../docs/evaluation/kyeongho-xgboost-compatibility.md)를 참고한다. 실제 팀 DB·공유 MLflow·백엔드 이미지의 연결 검증은 별도다.
 
 PowerShell에서 환경 변수와 입력 JSON을 준비한 후 실행한다.
 
@@ -137,7 +137,8 @@ airflow dags test fraudops_retraining 2026-12-14 --conf $conf
 운영에서는 같은 conf로 fraudops_retraining DAG를 트리거한다. 백엔드가 받은 실제 DAG Run ID를 요청 ID에 연결한다. 로컬 직접 검증이 필요하면 service_request 내부 객체만 request-4.json에 저장한 뒤 다음을 실행할 수도 있다. 직접 실행은 DB 조회·동일 처리 함수를 사용하지만 Airflow DAG 실행 증빙과는 구분한다.
 
 ```text
-python airflow/dags/fraudops_retraining_service.py --request-file request-4.json --output <결과경로> --run-id verify-transaction-4
+cd airflow/dags
+python -m fraudops_pipeline.cli service-request --request-file <저장 위치>/request-4.json --output <결과경로> --run-id verify-transaction-4
 ```
 
 ## 재실행과 결과 확인

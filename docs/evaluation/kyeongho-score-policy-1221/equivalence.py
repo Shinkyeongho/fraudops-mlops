@@ -11,9 +11,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from fraudops_retraining_candidate import run_candidate, sha256
-from fraudops_retraining_demo import write_team_gold
-from fraudops_retraining_team import use_ml_source
+from fraudops_pipeline.core.files import sha256
+from fraudops_pipeline.modeling.candidate import run_candidate
+from fraudops_pipeline.data.gold_snapshot import write_team_gold
+from fraudops_pipeline.rules.team_ml import use_ml_source
 
 use_ml_source(os.environ['FRAUDOPS_ML_SOURCE'])
 import config  # noqa: E402

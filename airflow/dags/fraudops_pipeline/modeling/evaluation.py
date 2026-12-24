@@ -5,6 +5,8 @@ import pandas as pd
 from sklearn.metrics import average_precision_score, confusion_matrix, precision_recall_curve
 
 from fraudops_pipeline.core.files import read_json, sha256
+from fraudops_pipeline.rules.model_contract import reference_algorithm
+from fraudops_pipeline.rules.score_policy import default_policy
 
 
 def checked_scores(values):
@@ -31,8 +33,6 @@ def pick_threshold(labels, scores):
 
 
 def evaluate(labels, scores, threshold, score_policy=None):
-    from fraudops_retraining_policy import default_policy
-
     policy = score_policy or default_policy()
     labels = np.asarray(labels)
     scores = checked_scores(scores)
@@ -65,8 +65,6 @@ def compare_reference(snapshot, validation, candidate, independent_threshold, as
         raise ValueError('Reference was scored on a different validation snapshot')
     kind = meta['kind']
     version = str(meta['model_version'])
-    from fraudops_retraining_contract import reference_algorithm
-
     algorithm = reference_algorithm(meta, allow_offline=True)
     scores = pd.read_csv(score_path, dtype={'TransactionID': 'string'})
     reference = evaluate(validation.isFraud, align_scores(validation.TransactionID, scores), meta['threshold'],
