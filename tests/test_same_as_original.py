@@ -19,7 +19,7 @@ sys.path[:0] = [str(ROOT / 'airflow' / 'dags'), str(ROOT / 'ml'), str(ROOT / 'te
 from scenarios import record_behavior  # noqa: E402
 
 # Result fields added after the refactoring; every other difference still fails the test.
-ADDED_FIELDS = ('versions',)
+ADDED_FIELDS = ('versions', 'segments')
 
 
 def differences(expected, actual, path=''):

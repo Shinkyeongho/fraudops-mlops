@@ -40,6 +40,8 @@ service_request에는 위 4개 필드가 필요하며, 거래 ID는 양의 정�
 
 candidate_model은 lightgbm(기본값), xgboost 또는 both다. both를 지정하면 같은 Gold 스냅샷에서 두 후보를 학습하고, 선택 구간 AP 순위와 평가 구간 승인 결과를 합쳐 finalize_result에 반환한다. comparison.decision은 propose 또는 keep_champion이고 selected는 추천 알고리즘 또는 null이다. 각 후보의 결과 경로는 그룹 result.json이 있는 디렉터리 기준이다. comparison.approved는 적용 검토 후보가 있다는 뜻이다.
 
+각 후보의 segments에는 금액대(amount), 상품(product), 카드 주소 유무(address), 신원 정보 유무(identity)별로 기준 모델과 후보의 놓친 사기(fraud_below_auth)와 차단한 정상 거래(normal_blocked)가 들어 있다. enough_fraud가 false인 묶음은 사기가 평가 최소 건수보다 적어 차이가 우연일 수 있다. 이 값은 검토 자료이며 승인 조건에는 쓰지 않는다. 원본 형식의 평가 거래(validation_silver.parquet)가 있는 스냅샷에서만 계산한다.
+
 파일 기반 Gold 실행에서도 {"as_of_day":302,"candidate_model":"both"}를 사용할 수 있다. 기준 모델 점수와 메타데이터가 필요하다. 두 후보 모드는 비교만 수행하며 register_challenger 옵션이나 기존 admin_request 경로와 함께 사용할 수 없다. 관리자·서비스 요청의 pytorch_mlp는 학습 전에 거절하며, 교육용 PyTorch 코드는 별도 파일 실행 경로에서 사용한다.
 
 ## 환경 변수

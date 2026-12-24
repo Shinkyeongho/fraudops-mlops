@@ -9,6 +9,7 @@ import pandas as pd
 from fraudops_pipeline.core.files import read_json, sha256
 from fraudops_pipeline.data.snapshot import snapshot_paths
 from fraudops_pipeline.modeling.evaluation import align_scores, checked_scores
+from fraudops_pipeline.modeling.segments import compare_segments
 from fraudops_pipeline.rules.model_contract import reference_algorithm
 from fraudops_pipeline.rules.score_policy import default_policy, policy_bands
 
@@ -131,6 +132,10 @@ def compare_with_reference(snapshot, validation, candidate, candidate_metrics, a
     reference = pd.read_csv(scores_path, dtype={'TransactionID': 'string'})
     comparison = compare_policy(validation, reference, candidate, score_policy)
     accepted, reason = approve(candidate_metrics, comparison['reference']['metrics'])
+    silver_path = snapshot / 'validation_silver.parquet'  # CSV snapshots do not have it
+    if silver_path.exists():
+        comparison['segments'] = compare_segments(pd.read_parquet(silver_path), validation, reference, candidate,
+                                                  score_policy)
     return {**comparison, 'status': 'serving_review_required' if accepted else 'rejected_metrics',
             'approved': accepted, 'reason': reason, 'reference_version': str(meta['model_version']),
             'source': meta['kind'], 'reference_algorithm': algorithm}
@@ -166,6 +171,8 @@ def fit_candidate_group(snapshot, data, bundle, as_of_day, summary, score_policy
         selection['candidates'][kind]['policy_counts'] = {
             key: value for key, value in report['comparison']['candidate'].items() if key != 'metrics'}
         selection['candidates'][kind]['result_path'] = f'{kind}/result.json'
+        if 'segments' in report['comparison']:
+            selection['candidates'][kind]['segments'] = report['comparison']['segments']
     for kind, report in reports.items():
         candidate_result = {**summary, **report, 'candidate_model': kind, 'status': 'candidate_ready',
                             'selection': selection}
