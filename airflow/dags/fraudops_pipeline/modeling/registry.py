@@ -161,8 +161,9 @@ def find_or_create_version(client, model_name, key, model, algorithm, candidate)
         else:
             info = mlflow.sklearn.log_model(model, name='model', serialization_format='cloudpickle')
         mlflow.log_artifact(str(candidate / 'result.json'))
+        # A 3.18 server refuses a 'models:/m-...' source without the ID of that model.
         return client.create_model_version(model_name, info.model_uri, run.info.run_id,
-                                           tags={'fraudops_run_key': key})
+                                           tags={'fraudops_run_key': key}, model_id=info.model_id)
 
 
 def publish_package(destination, snapshot, candidate, meta, samples):
