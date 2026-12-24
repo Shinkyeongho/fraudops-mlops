@@ -59,8 +59,8 @@ def _original_error(context):
     return error
 
 
-def _claim_alert(run_id):
-    """Create one marker per run so a run sends at most one alert, even if callbacks repeat.
+def _claim_alert(run_id, folder):
+    """Create one marker per run and folder so a run sends at most one mail of a kind, even if callbacks repeat.
 
     Returns the marker path (None when no output folder is configured), or False when another
     callback of the same run already claimed it.
@@ -68,7 +68,7 @@ def _claim_alert(run_id):
     root = os.getenv('FRAUDOPS_RETRAIN_OUTPUT')
     if not root:
         return None
-    marker = Path(root) / 'failure-alerts' / f'{short_key(run_id)}.sent'
+    marker = Path(root) / folder / f'{short_key(run_id)}.sent'
     marker.parent.mkdir(parents=True, exist_ok=True)
     try:
         marker.touch(exist_ok=False)
@@ -104,15 +104,15 @@ def build_alert(context):
                        log_url=getattr(ti, 'log_url', None), lead='재학습 DAG가 자동 재시도 후 최종 실패했습니다.')
 
 
-def _send_once(run_id, make_alert):
-    """Send one alert per run. A failed send gives the claim back so a later callback can retry."""
+def send_once(run_id, make_alert, folder='failure-alerts'):
+    """Send one mail per run and folder. A failed send gives the claim back so a later call can try again."""
     recipient = os.getenv('FRAUDOPS_ALERT_EMAIL_TO')
     send_mail = _load_sender()
     if not recipient or send_mail is None:
         LOGGER.warning('alert_not_sent run_id=%s reason=%s', run_id,
                        'recipient_not_configured' if not recipient else 'mailer_not_available')
         return False
-    marker = _claim_alert(run_id)
+    marker = _claim_alert(run_id, folder)
     if marker is False:
         LOGGER.info('alert_already_sent run_id=%s', run_id)
         return False
@@ -130,7 +130,7 @@ def notify_final_failure(context):
     """Task on_failure_callback. Airflow calls it only after the last retry has failed."""
     try:
         run_id = context['dag_run'].run_id
-        if _send_once(run_id, lambda: build_alert(context)):
+        if send_once(run_id, lambda: build_alert(context)):
             LOGGER.info('alert_sent run_id=%s task=%s', run_id, context['ti'].task_id)
     except Exception as error:  # an alert failure must not mask the original task failure
         LOGGER.error('alert_failed error_type=%s', type(error).__name__)
@@ -184,7 +184,7 @@ def notify_run_failure(context):
                 else '재학습 DAG 실행이 실패로 끝났습니다.')
         alert = lambda: _alert_text(dag_id=dag_id, run_id=run_id, task_id=task_id, fields=fields,  # noqa: E731
                                     log_url=getattr(ti, 'log_url', None), lead=lead)
-        if _send_once(run_id, alert):
+        if send_once(run_id, alert):
             LOGGER.info('alert_sent run_id=%s reason=%s', run_id, reason)
     except Exception as error:  # a callback failure must not hide the run failure
         LOGGER.error('alert_failed error_type=%s', type(error).__name__)

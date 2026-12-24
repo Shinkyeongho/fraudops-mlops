@@ -48,8 +48,11 @@ def fraudops_drift_monitor():
     @task(execution_timeout=timedelta(minutes=5))
     def finalize_result(report):
         """Return the summary the backend reads; only aggregates, no transaction rows."""
-        LOGGER.info('dag_run_id=%s final_result=%s', get_current_context()['dag_run'].run_id,
-                    json.dumps(report, ensure_ascii=False, sort_keys=True))
+        from fraudops_pipeline.monitoring.drift_notice import notify_action_level
+
+        run_id = get_current_context()['dag_run'].run_id
+        LOGGER.info('dag_run_id=%s final_result=%s', run_id, json.dumps(report, ensure_ascii=False, sort_keys=True))
+        notify_action_level(report, run_id)
         return report
 
     finalize_result(measure_distribution())
