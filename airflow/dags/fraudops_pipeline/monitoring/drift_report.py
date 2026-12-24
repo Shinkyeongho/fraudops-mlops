@@ -128,7 +128,8 @@ def band_edges(policy):
 
 def band_rates(scores, policy):
     counts = np.histogram(scores, bins=band_edges(policy))[0]
-    return {'rows': int(counts.sum()), **{band: round(float(count / counts.sum()), 6) for band, count in zip(BANDS, counts)}}
+    return {'rows': int(counts.sum()),
+            **{band: round(float(count / counts.sum()), 6) for band, count in zip(BANDS, counts)}}
 
 
 def psi(baseline, current, edges=None):

@@ -2,18 +2,22 @@
 
 from pathlib import Path
 
-from filelock import FileLock
 import pandas as pd
 
-from fraudops_pipeline.core.files import read_json, sha256, short_key, write_json
+from fraudops_pipeline.core.files import read_json, sha256
+from fraudops_pipeline.data.request_store import RequestFolder
 from fraudops_pipeline.data.snapshot import load_labels, snapshot_paths
 from fraudops_pipeline.modeling.candidate import run_candidate
-from fraudops_pipeline.rules.error_codes import failure_fields
+from fraudops_pipeline.requests import snapshot as snapshot_run
+from fraudops_pipeline.requests.run import Run
 from fraudops_pipeline.rules.model_contract import validate_operating_candidate
-from fraudops_pipeline.rules.score_policy import resolve_policy, same_contract
+from fraudops_pipeline.rules.score_policy import resolve_policy
+from fraudops_pipeline.rules.settings import output_root
+
+NOTHING_SELECTED = 'no_eligible_selected_transactions'
 
 
-def normalize_request(payload):
+def normalize_request(payload: dict) -> dict:
     fields = {'request_id', 'transaction_ids', 'id_namespace'}
     if not isinstance(payload, dict) or set(payload) != fields:
         raise ValueError(f'admin_request requires exactly {sorted(fields)}')
@@ -33,7 +37,8 @@ def normalize_request(payload):
             'id_namespace': payload['id_namespace']}
 
 
-def selected_transactions(snapshot, request, as_of_day):
+def selected_transactions(snapshot: Path, request: dict, as_of_day: int) -> dict:
+    """Which of the selected transactions are in the training period with a usable label, and why not."""
     paths, ext = snapshot_paths(snapshot)
     train_path = paths[f'train.{ext}']
     ready = load_labels(train_path, as_of_day, require_new=True)
@@ -67,8 +72,8 @@ def selected_transactions(snapshot, request, as_of_day):
             'included_ids': included, 'excluded': excluded}
 
 
-def run_admin_request(snapshot, output_root, payload, as_of_day, *, run_id, candidate_model=None,
-                      score_policy=None):
+def run_admin_request(snapshot: Path, root: Path, payload: dict, as_of_day: int, *, run_id: str,
+                      candidate_model: str | None = None, score_policy: dict | None = None) -> dict:
     if type(as_of_day) is not int or as_of_day < 0:
         raise ValueError('as_of_day must be a nonnegative integer')
     if candidate_model is not None:
@@ -77,45 +82,45 @@ def run_admin_request(snapshot, output_root, payload, as_of_day, *, run_id, cand
     paths, _ = snapshot_paths(snapshot)
     contract = {'request': request, 'as_of_day': as_of_day, 'candidate_model': candidate_model,
                 'input_sha256': {name: sha256(path) for name, path in paths.items()}}
-    directory = Path(output_root) / 'admin-requests' / short_key(request['request_id'])
-    directory.mkdir(parents=True, exist_ok=True)
-    status_path = directory / 'status.json'
-    # A second run must retry instead of concurrently fitting the same request.
-    with FileLock(str(directory / 'request.lock'), timeout=0):
-        contract_path = directory / 'request.json'
-        stored = read_json(contract_path) if contract_path.exists() else None
+    folder = RequestFolder(root, 'admin_request', request['request_id'])
+    with folder.lock():
         # The request keeps the policy of its first run; a retry in a later run compares at the same points.
-        contract['score_policy'] = (stored['score_policy'] if stored and 'score_policy' in stored
-                                    else score_policy or resolve_policy())
-        if stored is not None and not same_contract(stored, contract):
-            raise ValueError('request_id already exists with different inputs')
-        if stored != contract:
-            write_json(contract_path, contract)
-        status = read_json(status_path) if status_path.exists() else {}
-        run_ids = list(dict.fromkeys([*status.get('dag_run_ids', []), run_id]))
-        if status.get('state') in ('completed', 'skipped'):
-            status['dag_run_ids'] = run_ids
-            write_json(status_path, status)
+        stored = folder.stored_contract() or {}
+        contract['score_policy'] = stored.get('score_policy') or score_policy or resolve_policy()
+        folder.keep_contract(contract)
+        finished = folder.finished_status(run_id)
+        if finished is not None:
+            return finished
+        with folder.running(run_id, failed_phase='admin_request') as status:
+            status['selection'] = selected_transactions(snapshot, request, as_of_day)
+            if not status['selection']['included_count']:
+                status.update(state='skipped', reason=NOTHING_SELECTED)
+                return status
+            candidate = folder.path / 'candidate'
+            result = run_candidate(snapshot, candidate, as_of_day, candidate_model=candidate_model,
+                                   score_policy=contract['score_policy'])
+            status.update(state='skipped' if result['status'].startswith('skipped_') else 'completed',
+                          reason=result['status'], result_path=str(candidate / 'result.json'),
+                          counts=result['counts'], comparison=result.get('comparison'))
             return status
-        status = {'request_id': request['request_id'], 'dag_run_ids': run_ids, 'state': 'running',
-                  'status_path': str(status_path)}
-        write_json(status_path, status)
-        try:
-            selection = selected_transactions(snapshot, request, as_of_day)
-            status['selection'] = selection
-            if not selection['included_count']:
-                status.update(state='skipped', reason='no_eligible_selected_transactions')
-            else:
-                candidate = directory / 'candidate'
-                result = run_candidate(snapshot, candidate, as_of_day, candidate_model=candidate_model,
-                                       score_policy=contract['score_policy'])
-                skipped = result['status'].startswith('skipped_')
-                status.update(state='skipped' if skipped else 'completed', reason=result['status'],
-                              result_path=str(candidate / 'result.json'), counts=result['counts'],
-                              comparison=result.get('comparison'))
-            write_json(status_path, status)
-            return status
-        except BaseException as error:  # AirflowTaskTimeout derives from BaseException; the status must not stay running
-            status.update(state='failed', **failure_fields(error, 'admin_request'))
-            write_json(status_path, status)
-            raise
+
+
+def check(run: Run) -> dict:
+    """Stop before the snapshot check when none of the selected transactions may be used."""
+    selection = selected_transactions(snapshot_run.snapshot_folder(), normalize_request(run.conf['admin_request']),
+                                      run.conf['as_of_day'])
+    if not selection['included_count']:
+        return snapshot_run.log_check(run, {'should_train': False, 'counts': {}, 'reason': NOTHING_SELECTED})
+    return snapshot_run.check(run)
+
+
+def train(run: Run, checked: dict) -> dict:
+    snapshot, _, policy = snapshot_run.start_training(run, checked)
+    status = run_admin_request(snapshot, output_root(), run.conf['admin_request'], run.conf['as_of_day'],
+                               run_id=run.run_id, candidate_model=run.conf.get('candidate_model'),
+                               score_policy=policy)
+    if 'result_path' not in status:
+        return status
+    output = Path(status['result_path']).parent
+    response = snapshot_run.training_response(run, snapshot, output, read_json(output / 'result.json'), policy)
+    return {**response, **{name: status[name] for name in ('request_id', 'status_path', 'state', 'selection')}}

@@ -14,7 +14,8 @@ import logging
 import os
 from pathlib import Path
 
-from fraudops_pipeline.core.files import read_json, short_key, write_json
+from fraudops_pipeline.core.files import short_key, write_json
+from fraudops_pipeline.data.request_store import REQUEST_FOLDERS, RequestFolder
 from fraudops_pipeline.rules.error_codes import (NON_RETRYABLE, TIMEOUT, UNEXPECTED, classify_error,
                                                  failure_fields)
 
@@ -43,7 +44,7 @@ def run_with_retry_policy(phase, function, *args, **kwargs):
 
 
 def _load_sender():
-    """Return backend.smtp_mail.send_mail(*, to, subject, body) shipped in the Airflow runtime image (cf6dce6)."""
+    """Return backend.smtp_mail.send_mail(*, to, subject, body), which the Airflow runtime image contains."""
     module_name = os.getenv('FRAUDOPS_MAILER_MODULE', 'backend.smtp_mail')
     try:
         return importlib.import_module(module_name).send_mail
@@ -135,27 +136,27 @@ def notify_final_failure(context):
         LOGGER.error('alert_failed error_type=%s', type(error).__name__)
 
 
-def _request_status_path(conf):
-    """status.json of the service or admin request a run works on, or None for snapshot runs."""
+def _request_folder(conf):
+    """The folder of the request that a run works on, or None for snapshot runs."""
     root = os.getenv('FRAUDOPS_RETRAIN_OUTPUT')
-    for key, folder in (('service_request', 'service-requests'), ('admin_request', 'admin-requests')):
-        payload = conf.get(key)
+    for kind in REQUEST_FOLDERS:
+        payload = conf.get(kind)
         request_id = payload.get('request_id') if isinstance(payload, dict) else None
         if root and isinstance(request_id, str):
-            return Path(root) / folder / short_key(request_id) / 'status.json'
+            return RequestFolder(root, kind, request_id)
     return None
 
 
 def mark_interrupted_request(conf, run_id, fields):
     """Record a run that Airflow stopped from outside. Its task never reached an except block."""
-    path = _request_status_path(conf or {})
-    if path is None or not path.exists():
+    folder = _request_folder(conf or {})
+    if folder is None:
         return False
-    status = read_json(path)
+    status = folder.status()
     if status.get('state') != 'running' or run_id not in status.get('dag_run_ids', []):
         return False
     status.update(state='failed', **fields)
-    write_json(path, status)
+    write_json(folder.status_path, status)
     return True
 
 

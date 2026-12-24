@@ -4,13 +4,14 @@ from datetime import datetime, time, timedelta
 import json
 from pathlib import Path
 import pickle
-import sys
 from tempfile import TemporaryDirectory
 
 import pandas as pd
 
 from fraudops_pipeline.core.database import use_utc
+from fraudops_pipeline.data.snapshot import METADATA
 from fraudops_pipeline.rules.settings import database_connection
+from fraudops_pipeline.rules.team_ml import use_ml_source
 
 
 def query_transactions(connection, start, stop, cutoff):
@@ -33,6 +34,7 @@ def query_transactions(connection, start, stop, cutoff):
 
 
 def write_snapshot(rows, builder, destination, *, origin, days, new_after, sources):
+    """Check the request and the rows, build model features, then write one table per period."""
     training_start, training_end, calibration_end, evaluation_end, as_of = days
     if not (0 <= training_start <= training_end < calibration_end < evaluation_end <= as_of):
         raise ValueError('Specify disjoint chronological split boundaries and a later as-of day')
@@ -40,8 +42,8 @@ def write_snapshot(rows, builder, destination, *, origin, days, new_after, sourc
         raise ValueError('Specify a prior label cutoff and a nonempty trusted label-source allowlist')
     if rows.empty:
         raise ValueError('The DB returned no transactions in the requested date range')
-    transaction_day = (pd.to_datetime(rows.created_at).dt.normalize() - pd.Timestamp(origin)).dt.days
-    label_day = (pd.to_datetime(rows.labeled_at).dt.normalize() - pd.Timestamp(origin)).dt.days
+    transaction_day = day_number(rows.created_at, origin)
+    label_day = day_number(rows.labeled_at, origin)
     source_ids = rows.dropna(subset=['source_dataset', 'source_transaction_id'])
     duplicate_services = int(rows.transaction_id.duplicated().sum())
     duplicate_sources = int(source_ids.duplicated(['source_dataset', 'source_transaction_id']).sum())
@@ -60,22 +62,7 @@ def write_snapshot(rows, builder, destination, *, origin, days, new_after, sourc
     }
     with TemporaryDirectory(prefix='snapshot-', dir=destination.parent) as staging:
         scratch = Path(staging)
-        used = confirmed & has_features
-        records = []
-        for row in rows.loc[used, ['amount', 'model_features']].itertuples(index=False):
-            values = json.loads(row.model_features)
-            if not isinstance(values, dict) or any(key in values for key in ('isFraud', 'is_fraud')):
-                raise ValueError('Stored model_features must be a Silver JSON object without a label')
-            records.append({**values, 'TransactionAmt': float(row.amount)})
-        names = list(builder.feature_names)
-        if set(names).intersection({'TransactionID', 'day', 'isFraud', 'label_status', 'label_available_day', 'is_new'}):
-            raise ValueError('The feature builder exposes reserved metadata columns')
-        if records:
-            features = builder.transform(pd.DataFrame(records, index=rows.index[used]))
-            if list(features.columns) != names:
-                raise ValueError('Feature builder output differs from its feature contract')
-        else:
-            features = pd.DataFrame(index=rows.index[used], columns=names)
+        features = model_features(rows.loc[confirmed & has_features, ['amount', 'model_features']], builder)
         result = features.assign(TransactionID=rows.transaction_id, day=transaction_day,
                                  label_available_day=label_day, isFraud=rows.is_fraud,
                                  label_status='confirmed', is_new=label_day.gt(new_after).astype(int))
@@ -89,25 +76,48 @@ def write_snapshot(rows, builder, destination, *, origin, days, new_after, sourc
                 'fraud': int(batch.isFraud.eq(1).sum()),
             }
             batch.to_csv(scratch / f'{name}.csv', index=False)
-        (scratch / 'feature_list.json').write_text(json.dumps(names), encoding='utf-8')
+        (scratch / 'feature_list.json').write_text(json.dumps(list(builder.feature_names)), encoding='utf-8')
         (scratch / 'snapshot_audit.json').write_text(json.dumps(audit, indent=2), encoding='utf-8')
         scratch.rename(destination)
     return audit
 
 
-def export_mysql(args):
-    destination = args.snapshot
+def day_number(stamps, origin):
+    """Whole days since the origin date; the time of day does not count."""
+    return (pd.to_datetime(stamps).dt.normalize() - pd.Timestamp(origin)).dt.days
+
+
+def model_features(rows, builder):
+    """The model's columns for rows of amount and stored model_features, in the row order given."""
+    names = list(builder.feature_names)
+    records = []
+    for row in rows.itertuples(index=False):
+        values = json.loads(row.model_features)
+        if not isinstance(values, dict) or any(key in values for key in ('isFraud', 'is_fraud')):
+            raise ValueError('Stored model_features must be a Silver JSON object without a label')
+        records.append({**values, 'TransactionAmt': float(row.amount)})
+    if METADATA.intersection(names):
+        raise ValueError('The feature builder exposes reserved metadata columns')
+    if not records:
+        return pd.DataFrame(index=rows.index, columns=names)
+    features = builder.transform(pd.DataFrame(records, index=rows.index))
+    if list(features.columns) != names:
+        raise ValueError('Feature builder output differs from its feature contract')
+    return features
+
+
+def export_mysql(destination, *, origin_date, days, new_after, sources, feature_builder, ml_source):
     if destination.exists():
         raise FileExistsError(destination)
-    start, train, calibration, evaluation, as_of = args.days
-    origin = datetime.combine(args.origin, time())
+    start, _, _, evaluation, as_of = days
+    origin = datetime.combine(origin_date, time())
     with database_connection(read_timeout=None) as connection:
         rows = query_transactions(connection, origin + timedelta(days=start),
                                   origin + timedelta(days=evaluation + 1), origin + timedelta(days=as_of + 1))
     destination.parent.mkdir(parents=True, exist_ok=True)
     # Only deserialize a trusted FeatureBuilder artifact received from the model team.
-    sys.path.insert(0, str(args.ml_source.resolve()))
-    with args.feature_builder.open('rb') as source:
+    use_ml_source(ml_source)
+    with feature_builder.open('rb') as source:
         builder = pickle.load(source)
-    return write_snapshot(rows, builder, destination, origin=args.origin, days=args.days,
-                          new_after=args.new_after, sources=set(args.source))
+    return write_snapshot(rows, builder, destination, origin=origin_date, days=days, new_after=new_after,
+                          sources=sources)

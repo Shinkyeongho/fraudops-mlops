@@ -46,13 +46,23 @@ def build_demo_command(args):
     team_options = (args.days, args.as_of_day, args.previous_label_cutoff)
     if args.team_ml_source is None:
         if args.format != 'csv' or any(value is not None for value in team_options):
-            raise SystemExit('Team cutoff and split flags require --team-ml-source')
+            args.usage_error('Team cutoff and split flags require --team-ml-source')
         return build_demo(args.zip, args.output)
     if any(value is None for value in team_options):
-        raise SystemExit('Team Gold requires explicit --days, --as-of-day and --previous-label-cutoff')
+        args.usage_error('Team Gold requires explicit --days, --as-of-day and --previous-label-cutoff')
     use_ml_source(args.team_ml_source)
     return build_team_demo(args.zip, args.output, days=args.days, as_of_day=args.as_of_day,
                            previous_cutoff=args.previous_label_cutoff, file_format=args.format)
+
+
+def export_mysql_command(args):
+    return export_mysql(args.snapshot, origin_date=args.origin, days=args.days, new_after=args.new_after,
+                        sources=set(args.source), feature_builder=args.feature_builder, ml_source=args.ml_source)
+
+
+def score_reference_command(args):
+    return score_reference(args.snapshot, args.as_of_day, mlflow_version=args.mlflow_version,
+                           threshold=args.threshold)
 
 
 def score_team_v1_command(args):
@@ -88,12 +98,13 @@ def service_request_command(args):
 
 
 def parser():
-    root = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    root = argparse.ArgumentParser(prog='python -m fraudops_pipeline.cli', description=__doc__,
+                                   formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = root.add_subparsers(dest='command', required=True)
 
     def command(name, run, help):
         added = commands.add_parser(name, help=help)
-        added.set_defaults(run=run)
+        added.set_defaults(run=run, usage_error=added.error)
         return added
 
     demo = command('build-demo', build_demo_command, 'Build a snapshot from the IEEE-CIS zip file')
@@ -105,7 +116,7 @@ def parser():
     demo.add_argument('--previous-label-cutoff', type=int)
     demo.add_argument('--format', choices=('csv', 'parquet'), default='csv')
 
-    export = command('export-mysql', export_mysql, 'Export a snapshot from MySQL')
+    export = command('export-mysql', export_mysql_command, 'Export a snapshot from MySQL')
     export.add_argument('snapshot', type=Path)
     export.add_argument('--origin', type=date.fromisoformat, required=True)
     export.add_argument('--days', nargs=5, type=int, required=True,
@@ -115,7 +126,8 @@ def parser():
     export.add_argument('--feature-builder', type=Path, required=True)
     export.add_argument('--ml-source', type=Path, required=True)
 
-    reference = command('score-reference', score_reference, 'Score a CSV snapshot with a baseline or MLflow model')
+    reference = command('score-reference', score_reference_command,
+                        'Score a CSV snapshot with a baseline or MLflow model')
     reference.add_argument('snapshot', type=Path)
     reference.add_argument('--as-of-day', type=int, required=True)
     reference.add_argument('--mlflow-version', type=int)

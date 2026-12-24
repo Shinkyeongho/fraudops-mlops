@@ -19,23 +19,25 @@ def validate_request(payload, settings):
     expected = {'request_id', 'selected_transaction_ids', 'reason', 'as_of_time'}
     if not isinstance(payload, dict) or set(payload) != expected:
         raise ValueError(f'service_request requires exactly {sorted(expected)}')
-    if not isinstance(payload['request_id'], str) or not payload['request_id'].strip() or len(payload['request_id']) > 128:
+    request_id = payload['request_id']
+    if not isinstance(request_id, str) or not request_id.strip() or len(request_id) > 128:
         raise ValueError('request_id must be a nonempty string of at most 128 characters')
     ids = payload['selected_transaction_ids']
     if not isinstance(ids, list) or not ids or any(type(i) is not int or i <= 0 for i in ids):
         raise ValueError('selected_transaction_ids must contain positive integer service IDs')
     if not isinstance(payload['reason'], str) or not payload['reason'].strip():
         raise ValueError('reason must be a nonempty string')
-    times = {k: utc(settings[k]) for k in ('train_start','train_end','calibration_end','evaluation_end','new_after')}
+    times = {k: utc(settings[k]) for k in ('train_start', 'train_end', 'calibration_end', 'evaluation_end',
+                                           'new_after')}
     cutoff = utc(payload['as_of_time'])
     if not (times['train_start'] < times['train_end'] < times['calibration_end'] < times['evaluation_end'] <= cutoff):
         raise ValueError('Require ordered non-overlapping split boundaries no later than as_of_time')
     if times['new_after'] > cutoff:
         raise ValueError('new_after must not be later than as_of_time')
-    if any(t != t.normalize() for k,t in times.items() if k != 'new_after'):
+    if any(t != t.normalize() for k, t in times.items() if k != 'new_after'):
         raise ValueError('Split boundaries must be UTC midnight; intervals are left-closed, right-open')
     sources = settings['label_sources']
-    if not isinstance(sources,list) or not sources or any(not isinstance(s,str) or not s for s in sources):
+    if not isinstance(sources, list) or not sources or any(not isinstance(s, str) or not s for s in sources):
         raise ValueError('label_sources must be a nonempty explicit allowlist')
     request = {**payload, 'selected_transaction_ids': sorted(set(ids)), 'as_of_time': cutoff.isoformat()}
     return request, times

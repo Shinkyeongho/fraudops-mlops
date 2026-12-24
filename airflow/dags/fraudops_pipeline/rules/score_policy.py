@@ -4,7 +4,7 @@ The backend keeps the policy in score_policies (database/015_score_policies.sql)
 appended and the row with the largest id is current; its version is v<id>-<signal>-<auth>-<block>
 (backend/score_policy.py). A retraining run reads it once when it starts and keeps the answer in a
 file, so retries and later tasks compare with the same points even if an administrator changes the
-policy during the run (서정길 2nd request 12-21, item 1).
+policy during the run.
 
 Where the policy comes from:
 - database: FRAUDOPS_DB_HOST is set. The database is the only source, so a request may not pass its
@@ -19,7 +19,7 @@ from fraudops_pipeline.core.files import read_json, write_json
 from fraudops_pipeline.rules.settings import database_configured, database_connection
 
 POINT_NAMES = ('signal', 'auth', 'block')
-# Only for runs without a database and without an input policy (request item 1). The database's
+# Only for runs without a database and without an input policy. The database's
 # first row holds the same points; tests check this copy against ml/config.py POLICY_BANDS.
 DEFAULT_POINTS = {'signal': 51, 'auth': 71, 'block': 81}
 SOURCES = ('database', 'input', 'default')
@@ -106,7 +106,7 @@ def same_policy(first, second):
 
 
 def policy_change(compared, current):
-    """None when a comparison's policy is still current, otherwise both versions (request item 5)."""
+    """None when a comparison's policy is still current, otherwise both versions."""
     if same_policy(compared, current):
         return None
     return {'compared_policy_version': compared.get('policy_version') if compared else None,

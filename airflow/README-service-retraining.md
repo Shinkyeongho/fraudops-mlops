@@ -138,7 +138,7 @@ airflow dags test fraudops_retraining 2026-12-14 --conf $conf
 
 ```text
 cd airflow/dags
-python -m fraudops_pipeline.cli service-request --request-file <저장 위치>/request-4.json --output <결과경로> --run-id verify-transaction-4
+python -m fraudops_pipeline.cli service-request --request-file <저장위치>/request-4.json --output <결과경로> --run-id verify-transaction-4
 ```
 
 ## 재실행과 결과 확인

@@ -13,27 +13,10 @@ from fraudops_pipeline.modeling.candidate import run_candidate
 
 
 def train_or_reuse(snapshot, output_root, as_of, candidate_model, reference_version, counts, score_policy):
-    """Share completed comparisons for the same immutable inputs across request IDs."""
-    from importlib.metadata import version
-
-    ml_source = Path(os.environ['FRAUDOPS_ML_SOURCE'])
-    package = Path(__file__).resolve().parents[1]
-    source_files = {f'airflow/{path.relative_to(package).as_posix()}': path for path in package.rglob('*.py')}
-    for name in ('config.py', 'training/candidates.py', 'training/evaluate.py',
-                 'preprocessing/features.py', 'preprocessing/silver.py'):
-        source_files[f'ml/{name}'] = ml_source / name
+    """Return (result, its path, the comparison key, whether it was reused)."""
     paths, _ = snapshot_paths(snapshot)
     inputs = {name: sha256(path) for name, path in paths.items()}
-    identity = {
-        'inputs': inputs, 'as_of_day': as_of, 'candidate_model': candidate_model,
-        'reference_version': reference_version,
-        # A comparison made at other score points is not reused (서정길 request 12-21).
-        'score_policy': score_policy,
-        'code': {name: sha256(path) for name, path in source_files.items()},
-        'runtime': {name: version(name) for name in
-                    ('lightgbm', 'xgboost-cpu', 'scikit-learn', 'pandas', 'numpy')},
-    }
-    key = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
+    key = comparison_key(inputs, as_of, candidate_model, reference_version, score_policy)
     history = Path(output_root) / 'candidate-comparisons'
     history.mkdir(parents=True, exist_ok=True)
     destination = history / key
@@ -52,3 +35,24 @@ def train_or_reuse(snapshot, output_root, as_of, candidate_model, reference_vers
                        ('new_confirmed', 'new_fraud', 'train_rows', 'train_fraud'))):
             raise ValueError('Comparison artifact differs from the prepared snapshot or eligibility counts')
     return result, result_path, key, reused
+
+
+def comparison_key(inputs, as_of, candidate_model, reference_version, score_policy):
+    """One key for everything that can change the numbers: data, settings, score points, code, libraries."""
+    from importlib.metadata import version
+
+    ml_source = Path(os.environ['FRAUDOPS_ML_SOURCE'])
+    package = Path(__file__).resolve().parents[1]
+    # All files of this package: hashing too much only repeats a training, missing one reuses a wrong result.
+    code = {f'airflow/{path.relative_to(package).as_posix()}': path for path in package.rglob('*.py')}
+    code.update({f'ml/{name}': ml_source / name for name in
+                 ('config.py', 'training/candidates.py', 'training/evaluate.py',
+                  'preprocessing/features.py', 'preprocessing/silver.py')})
+    identity = {
+        'inputs': inputs, 'as_of_day': as_of, 'candidate_model': candidate_model,
+        'reference_version': reference_version, 'score_policy': score_policy,
+        'code': {name: sha256(path) for name, path in code.items()},
+        'runtime': {name: version(name) for name in
+                    ('lightgbm', 'xgboost-cpu', 'scikit-learn', 'pandas', 'numpy')},
+    }
+    return hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()

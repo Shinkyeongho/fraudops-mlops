@@ -52,7 +52,7 @@ def compare_policy(labels, reference, candidate, score_policy=None):
                                    'at_71': matrices['at_auth'], 'at_81': matrices['at_block']},
             'normal_blocked': int(((y == 0) & (bands == 'block')).sum()),
             'pass_requests': int((bands == 'step_up_auth').sum()),
-            # Earlier names (request item 4). Counted at the run's auth point, whatever the name says.
+            # Earlier names that the screen still reads. Counted at the run's auth point, whatever the name says.
             'fraud_below_71': int(missed.sum()),
             'fraud_below_71_amount': missed_amount,
         }
@@ -78,7 +78,7 @@ def fit_team_candidate(snapshot, data, bundle, as_of_day, kind, score_policy=Non
     import joblib
     import numpy as np
     from sklearn.metrics import average_precision_score
-    from training.evaluate import approve, metrics, pick_threshold, policy_metrics
+    from training.evaluate import metrics, pick_threshold, policy_metrics
 
     train, validation, names, calibration = data
     score_policy = score_policy or default_policy()
@@ -110,23 +110,30 @@ def fit_team_candidate(snapshot, data, bundle, as_of_day, kind, score_policy=Non
               'params': params,
               'metrics': {**metrics(y_val, risk, threshold), 'threshold_source': 'calibration',
                           'round_trip_verified': True}, 'policy_metrics': policy,
-              'comparison': {'status': 'not_evaluated', 'reason': 'reference_scores_missing'}}
-    reference_meta = snapshot / 'reference.json'
-    reference_scores = snapshot / 'reference_scores.csv'
-    if reference_meta.exists() or reference_scores.exists():
-        _, ext = snapshot_paths(snapshot)
-        meta = read_json(reference_meta)
-        version = str(meta['model_version'])
-        algorithm = reference_algorithm(meta)
-        if meta['validation_sha256'] != sha256(snapshot / f'validation.{ext}') or meta['as_of_day'] != as_of_day:
-            raise ValueError('Reference was scored on a different evaluation snapshot')
-        reference = pd.read_csv(reference_scores, dtype={'TransactionID': 'string'})
-        report['comparison'] = compare_policy(validation, reference, candidate, score_policy)
-        accepted, reason = approve(policy, report['comparison']['reference']['metrics'])
-        report['comparison'].update({'status': 'serving_review_required' if accepted else 'rejected_metrics',
-                                     'approved': accepted, 'reason': reason, 'reference_version': version,
-                                     'source': meta['kind'], 'reference_algorithm': algorithm})
+              'comparison': compare_with_reference(snapshot, validation, candidate, policy, as_of_day,
+                                                   score_policy)}
     return report
+
+
+def compare_with_reference(snapshot, validation, candidate, candidate_metrics, as_of_day, score_policy):
+    """Compare with the serving model's stored scores and apply the team's approval rule."""
+    from training.evaluate import approve
+
+    meta_path = snapshot / 'reference.json'
+    scores_path = snapshot / 'reference_scores.csv'
+    if not (meta_path.exists() or scores_path.exists()):
+        return {'status': 'not_evaluated', 'reason': 'reference_scores_missing'}
+    _, ext = snapshot_paths(snapshot)
+    meta = read_json(meta_path)
+    algorithm = reference_algorithm(meta)
+    if meta['validation_sha256'] != sha256(snapshot / f'validation.{ext}') or meta['as_of_day'] != as_of_day:
+        raise ValueError('Reference was scored on a different evaluation snapshot')
+    reference = pd.read_csv(scores_path, dtype={'TransactionID': 'string'})
+    comparison = compare_policy(validation, reference, candidate, score_policy)
+    accepted, reason = approve(candidate_metrics, comparison['reference']['metrics'])
+    return {**comparison, 'status': 'serving_review_required' if accepted else 'rejected_metrics',
+            'approved': accepted, 'reason': reason, 'reference_version': str(meta['model_version']),
+            'source': meta['kind'], 'reference_algorithm': algorithm}
 
 
 def fit_candidate_group(snapshot, data, bundle, as_of_day, summary, score_policy=None):
@@ -151,7 +158,7 @@ def fit_candidate_group(snapshot, data, bundle, as_of_day, summary, score_policy
         'maximum_recall_drop_at_auth_and_block': APPROVE_MAX_RECALL_DROP,
         'maximum_precision_drop_at_block': APPROVE_MAX_PRECISION_DROP,
         'maximum_relative_block_rate_change': APPROVE_MAX_BLOCK_RATE_CHANGE,
-        # Earlier names, same limits, until the screen reads the role names (request item 4).
+        # Earlier names, same limits, until the screen reads the role names.
         'maximum_recall_drop_at_71_and_81': APPROVE_MAX_RECALL_DROP,
         'maximum_precision_drop_at_81': APPROVE_MAX_PRECISION_DROP,
     }

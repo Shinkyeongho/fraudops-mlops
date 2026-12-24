@@ -49,45 +49,55 @@ def score_registered_reference(snapshot, as_of_day, version, artifacts_root, mod
     return {**meta, 'scored_rows': len(risks)}
 
 
-def score_reference(args):
-    snapshot = args.snapshot
+def score_reference(snapshot, as_of_day, *, mlflow_version=None, threshold=None):
+    """Score a CSV snapshot with a deployed MLflow version, or with a simple baseline without a version."""
     reference_meta = snapshot / 'reference.json'
     reference_scores = snapshot / 'reference_scores.csv'
     if reference_meta.exists() or reference_scores.exists():
         raise FileExistsError('Reference already present. Prepare a new snapshot.')
     names = load_features(snapshot / 'feature_list.json')
     validation_path = snapshot / 'validation.csv'
-    validation = load_labels(validation_path, args.as_of_day)
-    if args.mlflow_version is None:
-        from sklearn.impute import SimpleImputer
-        from sklearn.linear_model import LogisticRegression
-        from sklearn.pipeline import make_pipeline
-        from sklearn.preprocessing import StandardScaler
-
-        training = load_labels(snapshot / 'train.csv', args.as_of_day, require_new=True)
-        calibration = load_labels(snapshot / 'calibration.csv', args.as_of_day)
-        model = make_pipeline(SimpleImputer(strategy='median', keep_empty_features=True), StandardScaler(),
-                              LogisticRegression(max_iter=300))
-        model.fit(training[names].replace([float('inf'), float('-inf')], float('nan')), training.isFraud)
-        if model[-1].n_iter_.max() >= model[-1].max_iter:
-            raise ValueError('Offline baseline did not converge')
-        threshold = pick_threshold(calibration.isFraud, model.predict_proba(calibration[names])[:, 1])
-        meta = {'kind': 'offline_baseline', 'model_version': 'offline-logistic', 'threshold': threshold}
+    validation = load_labels(validation_path, as_of_day)
+    if mlflow_version is None:
+        model, meta = fit_offline_baseline(snapshot, names, as_of_day)
     else:
-        import mlflow
-        import mlflow.lightgbm
-
-        if args.threshold is None or args.mlflow_version < 1:
-            raise ValueError('Provide the positive deployed model version and its fixed threshold')
-        mlflow.set_tracking_uri(os.environ['MLFLOW_TRACKING_URI'])
-        version = str(args.mlflow_version)
-        model = mlflow.lightgbm.load_model(f'models:/fraud-model/{version}')
-        if list(model.feature_name_) != names:
-            raise ValueError('Snapshot feature names and order differ from the reference model')
-        meta = {'kind': 'mlflow_lightgbm', 'model_version': version, 'threshold': args.threshold}
+        model, meta = load_deployed_model(names, mlflow_version, threshold)
     checked_scores([meta['threshold']])
     scores = checked_scores(model.predict_proba(validation[names])[:, 1])
-    meta.update({'validation_sha256': sha256(validation_path), 'as_of_day': args.as_of_day})
-    pd.DataFrame({'TransactionID': validation.TransactionID, 'risk_score': scores}).to_csv(reference_scores, index=False)
+    meta.update({'validation_sha256': sha256(validation_path), 'as_of_day': as_of_day})
+    pd.DataFrame({'TransactionID': validation.TransactionID, 'risk_score': scores}).to_csv(
+        reference_scores, index=False)
     reference_meta.write_text(json.dumps(meta, indent=2), encoding='utf-8')
     return {**meta, 'scored_rows': len(scores)}
+
+
+def fit_offline_baseline(snapshot, names, as_of_day):
+    """Logistic regression, only for trying the comparison without a deployed model."""
+    from sklearn.impute import SimpleImputer
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+
+    training = load_labels(snapshot / 'train.csv', as_of_day, require_new=True)
+    calibration = load_labels(snapshot / 'calibration.csv', as_of_day)
+    model = make_pipeline(SimpleImputer(strategy='median', keep_empty_features=True), StandardScaler(),
+                          LogisticRegression(max_iter=300))
+    model.fit(training[names].replace([float('inf'), float('-inf')], float('nan')), training.isFraud)
+    if model[-1].n_iter_.max() >= model[-1].max_iter:
+        raise ValueError('Offline baseline did not converge')
+    threshold = pick_threshold(calibration.isFraud, model.predict_proba(calibration[names])[:, 1])
+    return model, {'kind': 'offline_baseline', 'model_version': 'offline-logistic', 'threshold': threshold}
+
+
+def load_deployed_model(names, mlflow_version, threshold):
+    import mlflow
+    import mlflow.lightgbm
+
+    if threshold is None or mlflow_version < 1:
+        raise ValueError('Provide the positive deployed model version and its fixed threshold')
+    mlflow.set_tracking_uri(os.environ['MLFLOW_TRACKING_URI'])
+    version = str(mlflow_version)
+    model = mlflow.lightgbm.load_model(f'models:/fraud-model/{version}')
+    if list(model.feature_name_) != names:
+        raise ValueError('Snapshot feature names and order differ from the reference model')
+    return model, {'kind': 'mlflow_lightgbm', 'model_version': version, 'threshold': threshold}

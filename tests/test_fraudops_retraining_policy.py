@@ -9,7 +9,6 @@ import os
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
-from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -284,7 +283,8 @@ class PolicyRunTests(unittest.TestCase):
         self.assertEqual(fit.call_args.kwargs['score_policy'], V1)
 
     def run_dag(self, conf, compared, current, registered=None):
-        from fraudops_retraining import execute_snapshot_request
+        from fraudops_pipeline.requests import snapshot as snapshot_run
+        from fraudops_pipeline.requests.run import Run
 
         result = {'status': 'candidate_ready', 'counts': {}, 'score_policy': compared,
                   'comparison': {'approved': True, 'status': 'serving_review_required'}}
@@ -292,12 +292,12 @@ class PolicyRunTests(unittest.TestCase):
         with patch.dict(os.environ, {'FRAUDOPS_RETRAIN_OUTPUT': str(self.root / 'out'),
                                      'FRAUDOPS_RETRAIN_SNAPSHOT': str(self.root / 'snapshot'),
                                      'FRAUDOPS_MODEL_ARTIFACTS': str(self.root / 'artifacts')}), \
-             patch('fraudops_retraining.run_candidate', side_effect=lambda snapshot, output, *args, **kwargs: (
+             patch('fraudops_pipeline.requests.snapshot.run_candidate', side_effect=lambda snapshot, output, *args, **kwargs: (
                  output.mkdir(parents=True), result)[1]) as fit, \
-             patch('fraudops_retraining.current_policy', return_value=current), \
+             patch('fraudops_pipeline.requests.snapshot.current_policy', return_value=current), \
              patch('fraudops_pipeline.modeling.registry.register_challenger', return_value=registered) as register:
             (self.root / 'out').mkdir(exist_ok=True)
-            response = execute_snapshot_request(SimpleNamespace(conf=conf, run_id='dag-run'))
+            response = snapshot_run.train(Run('dag-run', conf), {})
         return response, fit, register
 
     def test_registration_is_blocked_when_the_policy_changed_after_comparison(self):
@@ -330,7 +330,7 @@ class PolicyRunTests(unittest.TestCase):
             check_policy_current({}, V1)
 
     def test_service_requests_cannot_pass_their_own_points(self):
-        from fraudops_retraining import validate_conf
+        from fraudops_pipeline.requests.kinds import validate_conf
 
         with self.assertRaisesRegex(ValueError, 'from the database'):
             validate_conf({'service_request': {}, 'score_policy': {'signal': 51, 'auth': 66, 'block': 81}})

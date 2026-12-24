@@ -1,9 +1,11 @@
 """Prepared snapshots: time-ordered train/calibration/validation tables and their checks."""
 
+import os
 from pathlib import Path
 
 from fraudops_pipeline.core.files import read_json, sha256
-from fraudops_pipeline.rules.settings import min_evaluation_fraud
+from fraudops_pipeline.rules.settings import MIN_NEW_LABELS, MIN_TRAIN_FRAUD, min_evaluation_fraud
+from fraudops_pipeline.rules.team_ml import team_minimums, use_ml_source
 
 METADATA = {'TransactionID', 'day', 'isFraud', 'label_status', 'label_available_day', 'is_new'}
 NON_MODEL_COLUMNS = METADATA | {'TransactionDT', 'split', 'uid', 'is_fraud', 'label_source', 'labeled_at'}
@@ -71,6 +73,15 @@ def is_team_gold(snapshot):
     """True for snapshots built with the team FeatureBuilder, which the operating candidates need."""
     audit_path = snapshot / 'snapshot_audit.json'
     return audit_path.is_file() and read_json(audit_path).get('profile') == 'team_gold'
+
+
+def training_minimums(snapshot: Path) -> tuple[int, int]:
+    """The team's minimums for a team Gold snapshot when ml/ is configured, otherwise the defaults."""
+    ml_source = os.getenv('FRAUDOPS_ML_SOURCE')
+    if not (is_team_gold(snapshot) and ml_source):
+        return MIN_NEW_LABELS, MIN_TRAIN_FRAUD
+    use_ml_source(ml_source)
+    return team_minimums()
 
 
 def training_shortages(counts, min_new_labels, min_train_fraud):

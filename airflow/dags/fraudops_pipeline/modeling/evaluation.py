@@ -44,8 +44,8 @@ def evaluate(labels, scores, threshold, score_policy=None):
              'block_or_above': scores >= block}
     bands = {name: {'normal': int((mask & (labels == 0)).sum()), 'fraud': int((mask & (labels == 1)).sum())}
              for name, mask in masks.items()}
-    # policy_bands keeps the earlier names, with the same counts, until the screen reads score_bands
-    # (request item 4). Its counts follow the run's policy, not the numbers in the names.
+    # policy_bands keeps the earlier names, with the same counts, until the screen reads score_bands.
+    # Its counts follow the run's policy, not the numbers in the names.
     legacy = dict(zip(('below_71', 'pass_71_to_below_81', 'block_81_or_above'), bands.values()))
     return {'pr_auc': float(average_precision_score(labels, scores)), 'threshold': threshold,
             'precision': tp / max(1, tp + fp), 'recall': tp / (tp + fn), 'f1': 2 * tp / (2 * tp + fp + fn),
