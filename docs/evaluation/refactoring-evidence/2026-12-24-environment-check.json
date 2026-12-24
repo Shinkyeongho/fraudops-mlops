@@ -1,0 +1,253 @@
+{
+ "checked_on": "2026-12-24",
+ "original_commit": "fce59f1",
+ "refactored_commit": "868a872",
+ "environment": {
+  "note": "A test environment made for this check. The team servers were not used.",
+  "kubernetes": "k3s v1.34.1",
+  "mysql": "8.4.13",
+  "mlflow_server": "3.18.1",
+  "airflow": "3.1.8",
+  "image_python": "3.12",
+  "packages": {
+   "pandas": "2.3.3",
+   "numpy": "2.5.5",
+   "lightgbm": "4.6.0",
+   "xgboost-cpu": "3.4.1",
+   "mlflow": "3.6.0",
+   "torch": "2.9.1+cpu"
+  },
+  "cpu": "Intel Xeon 2.10GHz with AVX-512"
+ },
+ "image_build": {
+  "dockerfiles": [
+   "airflow/Dockerfile.retraining",
+   "infrastructure/docker/airflow-runtime.Dockerfile"
+  ],
+  "changed": false,
+  "base_image_addition": "this environment's proxy certificate and an https Debian address",
+  "dags_loaded": [
+   "fraudops_drift_monitor",
+   "fraudops_retraining"
+  ],
+  "import_errors": 0,
+  "tests_in_image": "164 passed",
+  "note": "The Kubernetes and training checks used an image built earlier without PyTorch; its other packages are the same versions."
+ },
+ "full_data": {
+  "source": "IEEE-CIS train_transaction.csv",
+  "source_sha256": "3a5c83ab6b3cc13dcabe5ffa9f522307fd5f7f7b6e6f6a60c32284ca6283d642",
+  "cpus": 1,
+  "rows": {
+   "train": 484847,
+   "selection": 46962,
+   "evaluation": 58731
+  },
+  "training_files": {
+   "files": 10,
+   "identical_before_after": true,
+   "sha256": {
+    "calibration.parquet": "150a3fdc407522953040bf9435f4076e412a3cdd02ce30a5e2ddeadafac92a32",
+    "feature_builder.pkl": "1693e93dedbccb3c9a9edceb10321822cc3128955ae254d515c71d22619eda7e",
+    "feature_list.json": "77c63ec797d3fc8c13e1b68d3cf94f4ea1155074b72188cb5482f2c6d0ee92a8",
+    "input_schema.json": "c55005a4b934efe171064cf4a2bee330cf2bbbddb29bca9c1f5f6194458a2bd9",
+    "reference.json": "59883425a5b2e1ada51ec8258f3ee410323ac16aa9ac19071f237ad7f03c934a",
+    "reference_scores.csv": "52773723abf2d19f46dcedbab80054ad48dfe3b6e34af2a016a198d8f4546092",
+    "snapshot_audit.json": "fc735edd099f78199ef7f11b3d0193b564ae892dbf76a07e476f3f4191903640",
+    "train.parquet": "adf457e2dab7a32c1a96bdee4db531b0f018eb156731833f53acb40734e83da7",
+    "validation.parquet": "e27e4854c568634fb08d4cb6288339da8fbd4a027370dad9987cd8c768a06955",
+    "validation_silver.parquet": "b9f3869f7585aed5501a6a06d5b4328fcda04f9a0e50ee544771e0894dd2f84b"
+   }
+  },
+  "result_files": {
+   "files": 11,
+   "identical_before_after": true,
+   "sha256": {
+    "lightgbm/candidate_model.joblib": "cade94fdf67a8c92bf7d906e07be989e7781d7d1eea3dabe2054584380698c9b",
+    "lightgbm/candidate_scores.csv": "fb62a95897bae872ff1bae2f2c7017c558a944f7f794fc2fbefdee965b8695f7",
+    "lightgbm/feature_builder.pkl": "1693e93dedbccb3c9a9edceb10321822cc3128955ae254d515c71d22619eda7e",
+    "lightgbm/feature_list.json": "77c63ec797d3fc8c13e1b68d3cf94f4ea1155074b72188cb5482f2c6d0ee92a8",
+    "lightgbm/result.json": "67d26e647a9667ff3270ac8e7cb39dd1128b30065566f836c63eae897c59f7c7",
+    "result.json": "97fa008c1d5b52f55040944fcd47651628b6e64db38b88c57527db2dbe243d63",
+    "xgboost/candidate_model.joblib": "3cbf7f6c3191f8214f2f3db51e1bd0fe3d78c8de7d7cbf37ddb8899ad4e2ad78",
+    "xgboost/candidate_scores.csv": "b6cbb54b96cb2fe987e89ee747dd473d1d2dc7e001ea6e9cf3f1b7bcd787f4ae",
+    "xgboost/feature_builder.pkl": "1693e93dedbccb3c9a9edceb10321822cc3128955ae254d515c71d22619eda7e",
+    "xgboost/feature_list.json": "77c63ec797d3fc8c13e1b68d3cf94f4ea1155074b72188cb5482f2c6d0ee92a8",
+    "xgboost/result.json": "ab8810c4717fdb004d5c93927e59c809bb43acfc7ae3ab54d0ee2484af304c72"
+   }
+  },
+  "candidates": {
+   "lightgbm": {
+    "selection_ap": 0.6935959421022414,
+    "evaluation_ap": 0.6125473713525204,
+    "approved": true,
+    "fraud_below_71": 1293,
+    "normal_blocked": 89,
+    "pass_requests": 111
+   },
+   "xgboost": {
+    "selection_ap": 0.6872667046665782,
+    "evaluation_ap": 0.611515350081348,
+    "approved": true,
+    "fraud_below_71": 1319,
+    "normal_blocked": 99,
+    "pass_requests": 105
+   }
+  }
+ },
+ "recorded_run_2026_12_16": {
+  "record": "docs/evaluation/kyeongho-final-evidence/two-candidate/result.json",
+  "recorded": {
+   "lightgbm": {
+    "selection_ap": 0.6903452274193947,
+    "evaluation_ap": 0.6133181520998695,
+    "approved": true,
+    "fraud_below_71": 1278,
+    "normal_blocked": 96,
+    "pass_requests": 109
+   },
+   "xgboost": {
+    "selection_ap": 0.6894907861815681,
+    "evaluation_ap": 0.6135102882944492,
+    "approved": false,
+    "fraud_below_71": 1354,
+    "normal_blocked": 81,
+    "pass_requests": 105
+   }
+  },
+  "reproduced_without_avx512": {
+   "numpy_setting": "NPY_DISABLE_CPU_FEATURES=\"X86_V4 AVX512_ICL AVX512_SPR\"",
+   "cpus": 2,
+   "candidates": {
+    "lightgbm": {
+     "selection_ap": 0.690422138251602,
+     "evaluation_ap": 0.6133816310079694,
+     "approved": true,
+     "fraud_below_71": 1279,
+     "normal_blocked": 97,
+     "pass_requests": 107
+    },
+    "xgboost": {
+     "selection_ap": 0.6894907861815681,
+     "evaluation_ap": 0.6135102882944492,
+     "approved": false,
+     "fraud_below_71": 1354,
+     "normal_blocked": 81,
+     "pass_requests": 105
+    }
+   },
+   "file_hash_equals_record": {
+    "calibration.parquet": true,
+    "feature_builder.pkl": true,
+    "feature_list.json": true,
+    "input_schema.json": true,
+    "reference.json": false,
+    "reference_scores.csv": false,
+    "snapshot_audit.json": false,
+    "train.parquet": true,
+    "validation.parquet": true,
+    "validation_silver.parquet": true
+   }
+  },
+  "training_columns_changed_by_avx512": {
+   "DeviceInfo": 12224,
+   "amt_log": 18217,
+   "largest_amt_log_gap": 9.5367431640625e-07
+  }
+ },
+ "drift_monitor": {
+  "run_id": "k8s-drift-1",
+  "where": "Airflow on Kubernetes, MySQL",
+  "same_as_original_except": [
+   "measured_at"
+  ],
+  "baseline_rows": 28716,
+  "current_rows": 5918,
+  "psi": {
+   "transaction_amount": 0.0019,
+   "risk_score": 0.003281,
+   "decision_band": 0.000567
+  }
+ },
+ "mysql_outage": {
+  "run_id": "k8s-outage-run-1",
+  "failed_task": "fetch_transactions",
+  "attempts": 2,
+  "error_code": "db_unavailable",
+  "failed_at": "2026-12-24T06:42:36Z",
+  "mails_received": 1
+ },
+ "mysql_recovery": {
+  "run_id": "k8s-recover-run-2",
+  "state": "completed",
+  "data_source": "mysql",
+  "loaded_transactions": 196847,
+  "counts": {
+   "new_confirmed": 42877,
+   "new_fraud": 1671,
+   "train_fraud": 5650,
+   "train_rows": 161616
+  },
+  "repeated_run_id": "k8s-repeat-run-3",
+  "repeated_run_trained_again": false,
+  "repeated_result_same": true
+ },
+ "mysql_before_after": {
+  "cpus": 1,
+  "input_files": {
+   "files": 12,
+   "identical_before_after": true,
+   "sha256": {
+    "request.json": "ed10966d07b29e0efd8e4fac6536fb59993e4eaf8065a42ed1dda07126d94e0d",
+    "snapshot/calibration.parquet": "dd8ef58f99e44d185ceae600f0f51f52d3ce248d79dc620b56e29b39495824bd",
+    "snapshot/feature_builder.pkl": "367f7855d1c9a1abc6bd2eb62d390fa6f84c2684189739df0689b1d69069bfe3",
+    "snapshot/feature_list.json": "77c63ec797d3fc8c13e1b68d3cf94f4ea1155074b72188cb5482f2c6d0ee92a8",
+    "snapshot/input_schema.json": "807d9f43f4720f0d640d46d42d6943142bf097f36a3bc57fb9c8e84d0f369cb6",
+    "snapshot/reference.json": "5a0e87bf8adacb026487696dec3fba50c41d8c187b4d60f1380b25dcd1b57965",
+    "snapshot/reference_scores.csv": "f7c71973afb41271bdc1bf764e1963085e78a10fd77007cd8011db9a18d4fd98",
+    "snapshot/snapshot_audit.json": "291218b8680de300c8ec070c9764e8133b4dca07f9ec4979f380a26ab737dc04",
+    "snapshot/train.parquet": "1218dfbfa09b8cb29c903beb4fa21800267535ec92f5edf8381ca23a78d11d5d",
+    "snapshot/validation.parquet": "984b6bfc70c23a0b0a96702c46d309ddac8f6eb557ea9ce76371b64d80a9ebdb",
+    "snapshot/validation_silver.parquet": "c3fc18d978ef5380bd7382e947719637c3722c1a1afe25e46888986f5c0b5180",
+    "source-rows.json": "b36cd00040928196d9424478a16fbc9f1e182c5d19163bd9cfa181099c0c3d2e"
+   }
+  },
+  "result_files": {
+   "files": 5,
+   "identical_before_after": true,
+   "sha256": {
+    "candidate_model.joblib": "c0700fdb5d1c0ec014b0c90712bfcf039a50e5a923ebc34779b079f76c0446cd",
+    "candidate_scores.csv": "138280d427419f6e314ef69b847b8f925b09cc1742932c9183717c7cc4e3c94b",
+    "feature_builder.pkl": "367f7855d1c9a1abc6bd2eb62d390fa6f84c2684189739df0689b1d69069bfe3",
+    "feature_list.json": "77c63ec797d3fc8c13e1b68d3cf94f4ea1155074b72188cb5482f2c6d0ee92a8",
+    "result.json": "b76ed008b2d21becaff8f7bdad8c0de57f5ae91eeae5dcffff26de3b6ab9f3aa"
+   }
+  },
+  "status_differs_only_in": [
+   "comparison_key",
+   "dag_run_ids",
+   "result_path"
+  ],
+  "approved": true,
+  "candidate": {
+   "evaluation_ap": 0.5561215413903017,
+   "fraud_below_71": 479,
+   "normal_blocked": 31,
+   "pass_requests": 28
+  },
+  "reference": {
+   "evaluation_ap": 0.48658662487063464,
+   "fraud_below_71": 492,
+   "normal_blocked": 52,
+   "pass_requests": 45
+  }
+ },
+ "mlflow_registration": {
+  "server": "3.18.1",
+  "client": "3.6.0",
+  "original": "failed",
+  "refactored": "failed",
+  "same_error": "INVALID_PARAMETER_VALUE: Invalid model version source. The model_id request parameter must identify the resource that contains the source.",
+  "trial_on_a_copy": "Passing model_id=info.model_id to create_model_version registered version 2, and a second run returned the same version."
+ }
+}
