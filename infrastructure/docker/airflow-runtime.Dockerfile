@@ -9,3 +9,6 @@ COPY --chown=airflow:root ml/config.py /team/ml/config.py
 COPY --chown=airflow:root ml/training/ /team/ml/training/
 COPY --chown=airflow:root ml/preprocessing/ /team/ml/preprocessing/
 COPY --chown=airflow:root ml/serving/ /team/ml/serving/
+# --build-arg FRAUDOPS_CODE_VERSION=$(git rev-parse HEAD): the commit that retraining results name.
+ARG FRAUDOPS_CODE_VERSION=
+ENV FRAUDOPS_CODE_VERSION=${FRAUDOPS_CODE_VERSION}

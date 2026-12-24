@@ -11,6 +11,7 @@ from fraudops_pipeline.data.snapshot import is_team_gold, prepare_inputs, snapsh
 from fraudops_pipeline.modeling.evaluation import compare_reference
 from fraudops_pipeline.modeling.pytorch_baseline import fit_candidate
 from fraudops_pipeline.modeling.team_candidate import fit_candidate_group, fit_team_candidate
+from fraudops_pipeline.modeling.versions import run_versions
 from fraudops_pipeline.rules.score_policy import resolve_policy
 from fraudops_pipeline.rules.settings import MIN_NEW_LABELS, MIN_TRAIN_FRAUD
 from fraudops_pipeline.rules.team_ml import team_minimums, use_ml_source
@@ -45,6 +46,7 @@ def run_candidate(snapshot, output, as_of_day, *, min_new_labels=MIN_NEW_LABELS,
     if output.exists():
         return stored_result(output, summary)
 
+    summary['versions'] = run_versions(ml_source)
     output.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix='candidate-', dir=output.parent) as staging:
         bundle = Path(staging)

@@ -14,6 +14,7 @@ import pandas as pd
 from fraudops_pipeline.core.files import read_json, sha256
 from fraudops_pipeline.data.snapshot import load_features, load_labels, snapshot_paths
 from fraudops_pipeline.modeling.evaluation import align_scores
+from fraudops_pipeline.modeling.versions import mlflow_tags
 from fraudops_pipeline.rules.model_contract import validate_model_features, validate_operating_candidate
 from fraudops_pipeline.rules.score_policy import current_policy, policy_change
 
@@ -64,14 +65,15 @@ def register_challenger(snapshot, candidate, artifacts_root, *, policy_now=None)
     feature_contract = validate_model_features(model, builder, algorithm)
     meta = {'model_name': REGISTERED_MODEL_NAME, 'algorithm': algorithm,
             'policy_metrics': result['policy_metrics'], 'score_policy': result['score_policy'],
-            'experiment_key': key,
+            'experiment_key': key, 'versions': result.get('versions'),
             'reference_version': result['comparison']['reference_version'], 'feature_contract': feature_contract}
     schema = read_json(snapshot / 'input_schema.json')
     FraudPredictor(model, builder, schema, meta, samples).self_check()  # before anything is registered
 
     mlflow.set_tracking_uri(environ['MLFLOW_TRACKING_URI'])
     client = mlflow.MlflowClient()
-    version = find_or_create_version(client, REGISTERED_MODEL_NAME, key, model, algorithm, candidate)
+    version = find_or_create_version(client, REGISTERED_MODEL_NAME, key, model, algorithm, candidate,
+                                     run_tags=mlflow_tags(result))
 
     destination = artifacts_root / str(version.version)
     if not destination.exists():
@@ -139,7 +141,7 @@ def load_candidate(candidate, input_hashes):
     return joblib.load(model_path), builder, key
 
 
-def find_or_create_version(client, model_name, key, model, algorithm, candidate):
+def find_or_create_version(client, model_name, key, model, algorithm, candidate, *, run_tags=None):
     import mlflow
     import mlflow.lightgbm
     import mlflow.sklearn
@@ -155,7 +157,7 @@ def find_or_create_version(client, model_name, key, model, algorithm, candidate)
         if version.tags.get('fraudops_run_key') == key:
             return version
     mlflow.set_experiment('fraudops-retraining')
-    with mlflow.start_run(run_name=key[:12]) as run:
+    with mlflow.start_run(run_name=key[:12], tags=run_tags) as run:
         if algorithm == 'lightgbm':
             info = mlflow.lightgbm.log_model(model, name='model')
         else:

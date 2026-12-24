@@ -18,6 +18,9 @@ sys.path[:0] = [str(ROOT / 'airflow' / 'dags'), str(ROOT / 'ml'), str(ROOT / 'te
 
 from scenarios import record_behavior  # noqa: E402
 
+# Result fields added after the refactoring; every other difference still fails the test.
+ADDED_FIELDS = ('versions',)
+
 
 def differences(expected, actual, path=''):
     """List every place where two JSON documents differ, as 'path: expected -> actual'."""
@@ -48,7 +51,8 @@ class SameAsOriginalTests(unittest.TestCase):
             cls.current = record_behavior(Path(directory).resolve())
 
     def assert_same(self, part):
-        found = differences(self.original[part], self.current[part], part)
+        found = [line for line in differences(self.original[part], self.current[part], part)
+                 if not line.endswith(tuple(f'/{field}: only in the current result' for field in ADDED_FIELDS))]
         self.assertFalse(found, f'{len(found)} differences:\n' + '\n'.join(found[:20]))
 
     def test_dag_structure(self):
