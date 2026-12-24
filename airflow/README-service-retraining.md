@@ -44,7 +44,7 @@ candidate_model은 lightgbm(기본값), xgboost 또는 both다. both를 지정�
 
 ## 환경 변수
 
-서비스 요청의 학습·비교 결과는 FRAUDOPS_RETRAIN_OUTPUT 아래 candidate-comparisons에 저장된다. 준비한 스냅샷과 기준 점수, 비교하는 모델 버전, 기준일, 후보 종류, 관련 코드와 라이브러리 버전으로 비교 키를 계산한다. 다른 request_id에서도 비교 키가 같고 완료 결과가 있으면 그 결과를 재사용한다. status.json의 comparison_key, reused_comparison 및 result_path를 참고한다. 동일 후보 학습이 진행 중이면 같은 키의 잠금이 중복 실행을 막고, 기존 태스크 재시도 정책이 적용된다. 서비스 실행 인스턴스끼리 이 동작을 공유하려면 같은 결과 디렉터리가 필요하다.
+서비스 요청의 학습·비교 결과는 FRAUDOPS_RETRAIN_OUTPUT 아래 candidate-comparisons에 저장된다. 준비한 스냅샷과 기준 점수, 비교하는 모델 버전, 기준일, 후보 종류, 평가 최소 사기 건수(FRAUDOPS_MIN_EVALUATION_FRAUD), 관련 코드와 라이브러리 버전으로 비교 키를 계산한다. 다른 request_id에서도 비교 키가 같고 완료 결과가 있으면 그 결과를 재사용한다. status.json의 comparison_key, reused_comparison 및 result_path를 참고한다. 동일 후보 학습이 진행 중이면 같은 키의 잠금이 중복 실행을 막고, 기존 태스크 재시도 정책이 적용된다. 서비스 실행 인스턴스끼리 이 동작을 공유하려면 같은 결과 디렉터리가 필요하다.
 
 라벨 부족이나 부적격 선택은 기존대로 생략 처리한다. 실패한 비교는 다음 실행에서 재시도할 수 있다. 현재 저장하는 비교 결과는 운영 모델의 라벨 기준 시각을 갱신하지 않는다.
 

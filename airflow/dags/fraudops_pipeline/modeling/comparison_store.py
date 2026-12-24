@@ -10,6 +10,7 @@ from filelock import FileLock
 from fraudops_pipeline.core.files import read_json, sha256
 from fraudops_pipeline.data.snapshot import snapshot_paths
 from fraudops_pipeline.modeling.candidate import run_candidate
+from fraudops_pipeline.rules.settings import min_evaluation_fraud
 
 
 def train_or_reuse(snapshot, output_root, as_of, candidate_model, reference_version, counts, score_policy):
@@ -51,6 +52,7 @@ def comparison_key(inputs, as_of, candidate_model, reference_version, score_poli
     identity = {
         'inputs': inputs, 'as_of_day': as_of, 'candidate_model': candidate_model,
         'reference_version': reference_version, 'score_policy': score_policy,
+        'min_evaluation_fraud': min_evaluation_fraud(),
         'code': {name: sha256(path) for name, path in code.items()},
         'runtime': {name: version(name) for name in
                     ('lightgbm', 'xgboost-cpu', 'scikit-learn', 'pandas', 'numpy')},

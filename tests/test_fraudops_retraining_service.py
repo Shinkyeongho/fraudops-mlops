@@ -161,6 +161,13 @@ class ServiceRequestTests(unittest.TestCase):
             self.assertFalse(changed['reused_comparison'])
             self.assertNotEqual(first['comparison_key'], changed['comparison_key'])
             self.assertEqual(fit.call_count, 3)
+            # A comparison finished under a lower minimum must not answer for the higher one.
+            with patch.dict(os.environ, {'FRAUDOPS_MIN_EVALUATION_FRAUD': '5000'}):
+                stricter = request('fourth')
+            self.assertFalse(stricter['reused_comparison'])
+            self.assertNotEqual(changed['comparison_key'], stricter['comparison_key'])
+            self.assertEqual(fit.call_count, 4)
+            self.assertTrue(request('fifth')['reused_comparison'])
 
     def test_same_request_is_reused_and_changed_request_rejected(self):
         first=self.run_service()
