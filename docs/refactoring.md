@@ -75,6 +75,10 @@ airflow/dags/
 
 동일성 시험은 `python -m pytest tests/test_same_as_original.py`로 다시 실행할 수 있습니다.
 
+[![tests](https://github.com/Shinkyeongho/fraudops-mlops/actions/workflows/tests.yml/badge.svg)](https://github.com/Shinkyeongho/fraudops-mlops/actions/workflows/tests.yml)
+
+코드를 올릴 때마다 GitHub Actions가 동일성 시험과 나머지 시험을 모두 실행합니다([`tests.yml`](../.github/workflows/tests.yml)). 학습 라이브러리 버전은 재학습 이미지와 같습니다. 실제 MySQL, MLflow 서버, Kubernetes를 쓰는 확인은 여기에 들어 있지 않고 아래에 따로 적었습니다.
+
 ### 실제 환경에서 다시 확인 (2026-12-24)
 
 Kubernetes(k3s), MySQL 8.4, MLflow 3.18.1 서버를 시험용으로 따로 띄우고 IEEE-CIS 원본 데이터로 확인했습니다. 팀이 함께 쓰던 서버는 사용하지 않았습니다.
