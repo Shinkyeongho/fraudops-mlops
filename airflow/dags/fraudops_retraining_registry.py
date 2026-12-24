@@ -12,7 +12,8 @@ from tempfile import TemporaryDirectory
 import joblib
 import pandas as pd
 
-from fraudops_retraining_candidate import load_features, load_labels, sha256, snapshot_paths
+from fraudops_pipeline.core.files import read_json, sha256
+from fraudops_retraining_candidate import load_features, load_labels, snapshot_paths
 from fraudops_retraining_evaluation import align_scores
 from fraudops_retraining_team import use_ml_source
 from fraudops_retraining_contract import validate_model_features, validate_operating_candidate
@@ -55,7 +56,7 @@ def register_challenger(snapshot, candidate, artifacts_root, *, policy_now=None)
     from mlflow.exceptions import MlflowException
     from serving.predictor import FraudPredictor
 
-    result = json.loads((candidate / 'result.json').read_text(encoding='utf-8'))
+    result = read_json(candidate / 'result.json')
     algorithm = validate_operating_candidate(result['candidate_model'])
     comparison = result['comparison']
     if not comparison.get('approved') or comparison['status'] != 'serving_review_required':
@@ -94,7 +95,7 @@ def register_challenger(snapshot, candidate, artifacts_root, *, policy_now=None)
     key = hashlib.sha256(json.dumps([result['input_sha256'], sha256(model_path)], sort_keys=True).encode()).hexdigest()
     model = joblib.load(model_path)
     feature_contract = validate_model_features(model, builder, algorithm)
-    schema = json.loads((snapshot / 'input_schema.json').read_text(encoding='utf-8'))
+    schema = read_json(snapshot / 'input_schema.json')
     base_meta = {'model_name': REGISTERED_MODEL_NAME, 'algorithm': algorithm,
                  'policy_metrics': result['policy_metrics'], 'score_policy': result['score_policy'],
                  'experiment_key': key,

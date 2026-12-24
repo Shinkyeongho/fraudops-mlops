@@ -77,7 +77,8 @@ def settings(conf):
 def measure(conf, now, *, connect=None, policy_reader=None):
     """Read the windows once and return the aggregate report."""
     from fraudops_drift_report import build_report, query_rows, read_windows
-    from fraudops_retraining_policy import database_connection, resolve_policy
+    from fraudops_pipeline.rules.settings import database_connection
+    from fraudops_retraining_policy import resolve_policy
 
     options = settings(conf)
     # A fixed baseline keeps slow drift visible; comparing week to week would hide it step by step.

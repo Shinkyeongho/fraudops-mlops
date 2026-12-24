@@ -11,18 +11,14 @@ from tempfile import TemporaryDirectory
 from filelock import FileLock
 import pandas as pd
 
-from fraudops_retraining_admin import write_status
+from fraudops_pipeline.core.files import read_json, sha256, short_key, write_json
+from fraudops_pipeline.core.database import use_utc
+from fraudops_pipeline.core.times import naive_utc, utc
+from fraudops_pipeline.rules.settings import database_connection
 from fraudops_retraining_failures import failure_fields
-from fraudops_retraining_candidate import run_candidate, sha256, snapshot_paths, training_shortages
+from fraudops_retraining_candidate import run_candidate, snapshot_paths, training_shortages
 from fraudops_retraining_policy import resolve_policy, same_contract
 from fraudops_retraining_team import use_ml_source
-
-
-def utc(value):
-    stamp = pd.Timestamp(value)
-    if pd.isna(stamp) or stamp.tzinfo is None:
-        raise ValueError('Provide a timestamp with an explicit UTC offset')
-    return stamp.tz_convert('UTC')
 
 
 def settings_from_env():
@@ -61,15 +57,9 @@ def validate_request(payload, settings):
 
 
 def query_service_rows(settings, ids):
-    import pymysql
-
-    connection = pymysql.connect(host=os.environ['FRAUDOPS_DB_HOST'],
-        port=int(os.getenv('FRAUDOPS_DB_PORT','3306')), user=os.environ['FRAUDOPS_DB_USER'],
-        password=os.environ['FRAUDOPS_DB_PASSWORD'], database=os.getenv('FRAUDOPS_DB_NAME','fraudops'),
-        charset='utf8mb4', connect_timeout=10, read_timeout=60)
-    with connection:
+    with database_connection(read_timeout=60) as connection:
         with connection.cursor() as cursor:
-            cursor.execute("SET SESSION time_zone = '+00:00'")
+            use_utc(cursor)
             # Read selected rows outside the training range too, so exclusion is explicit.
             placeholders = ','.join(['%s'] * len(ids))
             cursor.execute(f'''SELECT t.transaction_id, t.source_dataset, t.source_transaction_id,
@@ -79,8 +69,8 @@ def query_service_rows(settings, ids):
                 WHERE (t.created_at >= %s AND t.created_at < %s)
                    OR t.transaction_id IN ({placeholders})
                 ORDER BY t.created_at,t.transaction_id''',
-                (utc(settings['train_start']).tz_localize(None).to_pydatetime(),
-                 utc(settings['evaluation_end']).tz_localize(None).to_pydatetime(), *ids))
+                (naive_utc(utc(settings['train_start'])),
+                 naive_utc(utc(settings['evaluation_end'])), *ids))
             return pd.DataFrame(cursor.fetchall(),columns=[c[0] for c in cursor.description])
 
 
@@ -158,7 +148,7 @@ def _write_service_snapshot(rows, records, settings, request, output, source_has
     from serving.predictor import to_frame
     from fraudops_retraining_demo import write_team_gold
 
-    schema = json.loads(Path(os.environ['FRAUDOPS_INPUT_SCHEMA']).read_text(encoding='utf-8-sig'))
+    schema = read_json(os.environ['FRAUDOPS_INPUT_SCHEMA'])
     silver = to_frame(records.tolist(),schema)
     silver.index = rows.index
     origin = utc(settings['train_start'])
@@ -199,6 +189,8 @@ def train_or_reuse(snapshot, output_root, as_of, candidate_model, reference_vers
         f'airflow/{name}': Path(__file__).with_name(f'fraudops_retraining_{name}.py')
         for name in ('service', 'candidate', 'team', 'evaluation', 'contract', 'policy')
     }
+    package = Path(__file__).with_name('fraudops_pipeline')
+    source_files.update({f'airflow/{path.relative_to(package).as_posix()}': path for path in package.rglob('*.py')})
     for name in ('config.py', 'training/candidates.py', 'training/evaluate.py',
                  'preprocessing/features.py', 'preprocessing/silver.py'):
         source_files[f'ml/{name}'] = ml_source / name
@@ -221,7 +213,7 @@ def train_or_reuse(snapshot, output_root, as_of, candidate_model, reference_vers
     with FileLock(str(history / f'{key}.lock'), timeout=0):
         reused = result_path.is_file()
         if reused:
-            result = json.loads(result_path.read_text(encoding='utf-8'))
+            result = read_json(result_path)
         else:
             result = run_candidate(snapshot, destination, as_of, candidate_model=candidate_model,
                                    score_policy=score_policy)
@@ -268,12 +260,12 @@ def run_service_request(payload, output_root, *, run_id, candidate_model='lightg
     use_ml_source(os.environ['FRAUDOPS_ML_SOURCE'])
     from config import RETRAIN_MIN_NEW_LABELS, RETRAIN_MIN_NEW_FRAUD
 
-    key=hashlib.sha256(request['request_id'].encode()).hexdigest()[:24]
+    key=short_key(request['request_id'])
     directory=Path(output_root)/'service-requests'/key
     directory.mkdir(parents=True,exist_ok=True)
     status_path=directory/'status.json'
     schema_path=os.getenv('FRAUDOPS_INPUT_SCHEMA')
-    stored=json.loads((directory/'request.json').read_text()) if (directory/'request.json').exists() else None
+    stored=read_json(directory/'request.json') if (directory/'request.json').exists() else None
     contract={'request':request,'settings':settings,'candidate_model':candidate_model,
               'reference_version':resolve_reference_version(os.getenv('FRAUDOPS_REFERENCE_VERSION'),stored),
               'input_schema_sha256':sha256(Path(schema_path)) if schema_path else None,
@@ -283,29 +275,29 @@ def run_service_request(payload, output_root, *, run_id, candidate_model='lightg
                               else resolve_policy(reader=policy_reader))}
     with FileLock(str(directory/'request.lock'),timeout=0):
         contract_path=directory/'request.json'
-        if contract_path.exists() and not same_contract(json.loads(contract_path.read_text()), contract):
+        if contract_path.exists() and not same_contract(read_json(contract_path), contract):
             raise ValueError('request_id already exists with different inputs')
-        write_status(contract_path,contract)
-        prior=json.loads(status_path.read_text()) if status_path.exists() else {}
+        write_json(contract_path,contract)
+        prior=read_json(status_path) if status_path.exists() else {}
         run_ids=list(dict.fromkeys([*prior.get('dag_run_ids',[]),run_id]))
         if prior.get('state') in ('completed','skipped'):
             prior.update(dag_run_ids=run_ids)
-            write_status(status_path,prior)
+            write_json(status_path,prior)
             return prior
         cache=directory/'source-rows.json'
         evidence_source=prior.get('evidence_source') if cache.exists() else ('injected_fixture' if row_loader else 'mysql')
         status={'request_id':request['request_id'],'dag_run_ids':run_ids,'state':'running',
                 'status_path':str(status_path),'evidence_source':evidence_source,'phase':phase}
-        write_status(status_path,status)
+        write_json(status_path,status)
         try:
             if cache.exists():
-                rows=pd.read_json(StringIO(cache.read_text()),orient='table')
+                rows=pd.read_json(StringIO(cache.read_text(encoding='utf-8')),orient='table')
             else:
                 rows=(row_loader or query_service_rows)(settings,request['selected_transaction_ids'])
-                write_status(cache,json.loads(rows.to_json(orient='table',date_format='iso',index=False)))
+                write_json(cache,json.loads(rows.to_json(orient='table',date_format='iso',index=False)))
             if phase == 'fetch':
                 status.update(phase='queried', source_sha256=sha256(cache))
-                write_status(status_path,status)
+                write_json(status_path,status)
                 return status
             selection,counts,eligible,records=assess_rows(rows,request,settings)
             missing = training_shortages(counts, RETRAIN_MIN_NEW_LABELS, RETRAIN_MIN_NEW_FRAUD)
@@ -324,7 +316,7 @@ def run_service_request(payload, output_root, *, run_id, candidate_model='lightg
                 if not snapshot.exists():
                     as_of=prepare_service_snapshot(eligible,records,settings,request,snapshot,sha256(cache))
                 else:
-                    as_of=json.loads((snapshot/'snapshot_audit.json').read_text())['as_of_day']
+                    as_of=read_json(snapshot/'snapshot_audit.json')['as_of_day']
                 if not ((snapshot/'reference.json').exists() and (snapshot/'reference_scores.csv').exists()):
                     from fraudops_retraining_team import score_registered_reference
                     # Interrupted exports are regenerated before training; no candidate exists yet.
@@ -345,11 +337,11 @@ def run_service_request(payload, output_root, *, run_id, candidate_model='lightg
                                   'reference_version': contract['reference_version'],
                                   'score_policy': contract['score_policy'],
                               })
-            write_status(status_path,status)
+            write_json(status_path,status)
             return status
         except BaseException as error:  # AirflowTaskTimeout derives from BaseException; the status must not stay running
             status.update(state='failed', **failure_fields(error, status.get('phase', phase)))
-            write_status(status_path,status)
+            write_json(status_path,status)
             raise
 
 
@@ -361,7 +353,7 @@ def main():
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--run-id',required=True)
     args=parser.parse_args()
-    payload=json.loads(args.request_file.read_text(encoding='utf-8-sig'))
+    payload=read_json(args.request_file)
     print(json.dumps(run_service_request(payload,args.output,run_id=args.run_id),ensure_ascii=False,indent=2))
 
 

@@ -10,7 +10,8 @@ import sys
 
 import pandas as pd
 
-from fraudops_retraining_candidate import load_labels, sha256, snapshot_paths
+from fraudops_pipeline.core.files import read_json, sha256
+from fraudops_retraining_candidate import load_labels, snapshot_paths
 from fraudops_retraining_evaluation import align_scores, checked_scores
 from fraudops_retraining_contract import reference_algorithm, validate_operating_candidate
 from fraudops_retraining_policy import default_policy, policy_arguments, policy_bands, policy_from_arguments
@@ -125,7 +126,7 @@ def fit_team_candidate(snapshot, data, bundle, as_of_day, kind, score_policy=Non
     reference_scores = snapshot / 'reference_scores.csv'
     if reference_meta.exists() or reference_scores.exists():
         _, ext = snapshot_paths(snapshot)
-        meta = json.loads(reference_meta.read_text(encoding='utf-8-sig'))
+        meta = read_json(reference_meta)
         version = str(meta['model_version'])
         algorithm = reference_algorithm(meta)
         if meta['validation_sha256'] != sha256(snapshot / f'validation.{ext}') or meta['as_of_day'] != as_of_day:

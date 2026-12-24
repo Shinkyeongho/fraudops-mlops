@@ -1,14 +1,14 @@
 """Query, validate, branch and train from an immutable retraining request."""
 
 from datetime import datetime, timedelta, timezone
-import hashlib
-import json
 import logging
 import os
 from pathlib import Path
 
 from airflow.sdk import dag, get_current_context, task
-from fraudops_retraining_candidate import prepare_inputs, run_candidate, sha256, snapshot_paths
+from fraudops_pipeline.core.files import read_json, sha256, short_key, write_json
+from fraudops_pipeline.rules.settings import MIN_NEW_LABELS, MIN_TRAIN_FRAUD, model_artifacts, output_root
+from fraudops_retraining_candidate import is_team_gold, prepare_inputs, run_candidate, snapshot_paths
 from fraudops_retraining_failures import notify_final_failure, notify_run_failure, run_with_retry_policy
 from fraudops_retraining_policy import current_policy, fix_run_policy, normalize_policy, policy_change
 
@@ -56,13 +56,13 @@ def validate_conf(conf):
 
 
 def run_key(dag_run):
-    return hashlib.sha256(dag_run.run_id.encode()).hexdigest()[:24]
+    return short_key(dag_run.run_id)
 
 
 def run_policy(dag_run):
     """The score policy of a snapshot run: read at its first task, then read back from the same file."""
     conf = dag_run.conf or {}
-    path = Path(os.environ['FRAUDOPS_RETRAIN_OUTPUT']) / 'run-policies' / f'{run_key(dag_run)}.json'
+    path = output_root() / 'run-policies' / f'{run_key(dag_run)}.json'
     return fix_run_policy(path, conf.get('score_policy'))
 
 
@@ -71,7 +71,7 @@ def service_phase(dag_run, phase):
 
     conf = dag_run.conf or {}
     result = run_service_request(
-        conf['service_request'], Path(os.environ['FRAUDOPS_RETRAIN_OUTPUT']),
+        conf['service_request'], output_root(),
         run_id=dag_run.run_id, candidate_model=conf.get('candidate_model'), phase=phase,
     )
     LOGGER.info('dag_run_id=%s phase=%s state=%s counts=%s reason=%s',
@@ -87,10 +87,8 @@ def snapshot_check(conf):
         selection = selected_transactions(snapshot, normalize_request(conf['admin_request']), conf['as_of_day'])
         if not selection['included_count']:
             return {'should_train': False, 'counts': {}, 'reason': 'no_eligible_selected_transactions'}
-    minimum_labels, minimum_fraud = 10000, 300
-    audit_path = snapshot / 'snapshot_audit.json'
-    team_gold = audit_path.exists() and json.loads(audit_path.read_text(encoding='utf-8-sig')).get('profile') == 'team_gold'
-    if team_gold and os.getenv('FRAUDOPS_ML_SOURCE'):
+    minimum_labels, minimum_fraud = MIN_NEW_LABELS, MIN_TRAIN_FRAUD
+    if is_team_gold(snapshot) and os.getenv('FRAUDOPS_ML_SOURCE'):
         from fraudops_retraining_team import use_ml_source
 
         use_ml_source(os.environ['FRAUDOPS_ML_SOURCE'])
@@ -110,7 +108,7 @@ def execute_snapshot_request(dag_run, expected_inputs=None):
         files, _ = snapshot_paths(snapshot)
         if {name: sha256(path) for name, path in files.items()} != expected_inputs:
             raise ValueError('Prepared snapshot changed between validation and execution')
-    output = Path(os.environ['FRAUDOPS_RETRAIN_OUTPUT']) / run_key(dag_run)
+    output = output_root() / run_key(dag_run)
     policy = run_policy(dag_run)
     LOGGER.info('dag_run_id=%s as_of_day=%s snapshot=%s output=%s score_policy=%s',
                 dag_run.run_id, as_of_day, snapshot, output, policy['policy_version'])
@@ -118,13 +116,13 @@ def execute_snapshot_request(dag_run, expected_inputs=None):
         from fraudops_retraining_admin import run_admin_request
 
         admin_status = run_admin_request(
-            snapshot, Path(os.environ['FRAUDOPS_RETRAIN_OUTPUT']), conf['admin_request'],
+            snapshot, output_root(), conf['admin_request'],
             as_of_day, run_id=dag_run.run_id, candidate_model=conf.get('candidate_model'), score_policy=policy,
         )
         if 'result_path' not in admin_status:
             return admin_status
         output = Path(admin_status['result_path']).parent
-        result = json.loads((output / 'result.json').read_text(encoding='utf-8'))
+        result = read_json(output / 'result.json')
     else:
         result = run_candidate(snapshot, output, as_of_day, candidate_model=conf.get('candidate_model'),
                                score_policy=policy)
@@ -141,11 +139,9 @@ def execute_snapshot_request(dag_run, expected_inputs=None):
                            'trigger a new run to compare again', dag_run.run_id,
                            change['compared_policy_version'], change['current_policy_version'])
         else:
-            registered = register_challenger(snapshot, output, Path(os.environ['FRAUDOPS_MODEL_ARTIFACTS']),
+            registered = register_challenger(snapshot, output, model_artifacts(),
                                              policy_now=policy_now)
-            temporary = output / '.registry.json.tmp'
-            temporary.write_text(json.dumps(registered, indent=2), encoding='utf-8')
-            temporary.replace(output / 'registry.json')
+            write_json(output / 'registry.json', registered)
             LOGGER.info('Registered challenger version=%s mlflow_run_id=%s',
                         registered['model_version'], registered['mlflow_run_id'])
             registration = {'status': 'registered', 'model_version': registered['model_version'],

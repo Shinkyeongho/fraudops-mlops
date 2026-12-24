@@ -13,10 +13,11 @@ Rules (feedback 12-21 items 7, 9, 11):
 
 from datetime import datetime, timezone
 import importlib
-import json
 import logging
 import os
 from pathlib import Path
+
+from fraudops_pipeline.core.files import read_json, short_key, write_json
 
 LOGGER = logging.getLogger(__name__)
 
@@ -108,9 +109,7 @@ def _claim_alert(run_id):
     root = os.getenv('FRAUDOPS_RETRAIN_OUTPUT')
     if not root:
         return None
-    import hashlib
-
-    marker = Path(root) / 'failure-alerts' / f'{hashlib.sha256(run_id.encode()).hexdigest()[:24]}.sent'
+    marker = Path(root) / 'failure-alerts' / f'{short_key(run_id)}.sent'
     marker.parent.mkdir(parents=True, exist_ok=True)
     try:
         marker.touch(exist_ok=False)
@@ -180,29 +179,25 @@ def notify_final_failure(context):
 
 def _request_status_path(conf):
     """status.json of the service or admin request a run works on, or None for snapshot runs."""
-    import hashlib
-
     root = os.getenv('FRAUDOPS_RETRAIN_OUTPUT')
     for key, folder in (('service_request', 'service-requests'), ('admin_request', 'admin-requests')):
         payload = conf.get(key)
         request_id = payload.get('request_id') if isinstance(payload, dict) else None
         if root and isinstance(request_id, str):
-            return Path(root) / folder / hashlib.sha256(request_id.encode()).hexdigest()[:24] / 'status.json'
+            return Path(root) / folder / short_key(request_id) / 'status.json'
     return None
 
 
 def mark_interrupted_request(conf, run_id, fields):
     """Record a run that Airflow stopped from outside. Its task never reached an except block."""
-    from fraudops_retraining_admin import write_status
-
     path = _request_status_path(conf or {})
     if path is None or not path.exists():
         return False
-    status = json.loads(path.read_text(encoding='utf-8'))
+    status = read_json(path)
     if status.get('state') != 'running' or run_id not in status.get('dag_run_ids', []):
         return False
     status.update(state='failed', **fields)
-    write_status(path, status)
+    write_json(path, status)
     return True
 
 

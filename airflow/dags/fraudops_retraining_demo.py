@@ -9,7 +9,8 @@ from zipfile import ZipFile
 
 import pandas as pd
 
-from fraudops_retraining_candidate import NON_MODEL_COLUMNS, sha256
+from fraudops_pipeline.core.files import sha256
+from fraudops_retraining_candidate import NON_MODEL_COLUMNS
 from fraudops_retraining_team import use_ml_source
 
 

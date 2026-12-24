@@ -1,24 +1,20 @@
 """Offline candidate training using fixed, time-ordered feature snapshots."""
 
 import argparse
-import hashlib
 import json
 import logging
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from fraudops_pipeline.core.files import read_json, sha256
+from fraudops_pipeline.rules.settings import MIN_NEW_LABELS, MIN_TRAIN_FRAUD, min_evaluation_fraud
 
 METADATA = {'TransactionID', 'day', 'isFraud', 'label_status', 'label_available_day', 'is_new'}
 NON_MODEL_COLUMNS = METADATA | {'TransactionDT', 'split', 'uid', 'is_fraud', 'label_source', 'labeled_at'}
 LOGGER = logging.getLogger(__name__)
 OPTIONAL_FILES = ('reference_scores.csv', 'reference.json', 'snapshot_audit.json', 'feature_builder.pkl',
                   'input_schema.json', 'validation_silver.parquet')
-
-
-def sha256(path):
-    with path.open('rb') as source:
-        return hashlib.file_digest(source, 'sha256').hexdigest()
 
 
 def load_labels(path, as_of_day, *, require_new=False):
@@ -61,7 +57,7 @@ def load_labels(path, as_of_day, *, require_new=False):
 
 
 def load_features(path):
-    names = json.loads(path.read_text(encoding='utf-8-sig'))
+    names = read_json(path)
     if (not isinstance(names, list) or not names or not all(isinstance(n, str) and n for n in names)
             or len(set(names)) != len(names) or NON_MODEL_COLUMNS.intersection(names)):
         raise ValueError('feature_list.json must contain unique feature names without label or metadata columns')
@@ -75,6 +71,12 @@ def snapshot_paths(snapshot):
     paths = {name: snapshot / name for name in required}
     paths.update({name: snapshot / name for name in optional if (snapshot / name).exists()})
     return paths, ext
+
+
+def is_team_gold(snapshot):
+    """True for snapshots built with the team FeatureBuilder, which the operating candidates need."""
+    audit_path = snapshot / 'snapshot_audit.json'
+    return audit_path.is_file() and read_json(audit_path).get('profile') == 'team_gold'
 
 
 def training_shortages(counts, min_new_labels, min_train_fraud):
@@ -96,7 +98,7 @@ def prepare_inputs(snapshot, as_of_day, min_new_labels, min_train_fraud):
                'audit': {'train': train.attrs['audit']},
                'min_new_labels': min_new_labels, 'min_train_fraud': min_train_fraud}
     if 'snapshot_audit.json' in paths:
-        source = json.loads(paths['snapshot_audit.json'].read_text(encoding='utf-8-sig'))
+        source = read_json(paths['snapshot_audit.json'])
         if source.get('profile') == 'team_gold' and source['as_of_day'] != as_of_day:
             raise ValueError('The team snapshot was fitted at a different label cutoff')
         summary['audit']['source'] = source
@@ -129,12 +131,10 @@ def prepare_inputs(snapshot, as_of_day, min_new_labels, min_train_fraud):
                                   {name: int(count) for name, count in frame[names].isna().sum().items() if count}}
     summary['counts']['validation_rows'] = len(validation)
     summary['counts']['validation_fraud'] = int(validation.isFraud.eq(1).sum())
-    # Feedback 12-21 item 10: a handful of evaluation frauds cannot show that recall is maintained.
-    # 200 frauds keep the standard error of a ~40% recall near 3.5%p; the fixed backtest has 2,209.
-    min_evaluation_fraud = int(os.getenv('FRAUDOPS_MIN_EVALUATION_FRAUD', '200'))
-    summary['min_evaluation_fraud'] = min_evaluation_fraud
-    if summary['counts']['validation_fraud'] < min_evaluation_fraud:
-        summary['missing'] = {'evaluation_fraud': min_evaluation_fraud - summary['counts']['validation_fraud']}
+    required_fraud = min_evaluation_fraud()
+    summary['min_evaluation_fraud'] = required_fraud
+    if summary['counts']['validation_fraud'] < required_fraud:
+        summary['missing'] = {'evaluation_fraud': required_fraud - summary['counts']['validation_fraud']}
         return {**summary, 'status': 'skipped_insufficient_evaluation_labels'}, None
     return {**summary, 'status': 'ready'}, (train, validation, names, calibration)
 
@@ -212,7 +212,7 @@ def fit_candidate(data, bundle, score_policy=None):
             'threshold_source': 'calibration' if calibration is not None else 'evaluation_diagnostic'}
 
 
-def run_candidate(snapshot, output, as_of_day, *, min_new_labels=10_000, min_new_fraud=300,
+def run_candidate(snapshot, output, as_of_day, *, min_new_labels=MIN_NEW_LABELS, min_new_fraud=MIN_TRAIN_FRAUD,
                   ml_source=None, candidate_model=None, score_policy=None):
     """Train and compare one run. score_policy is the policy fixed when the run started; a direct
     call without one reads it now (database, or the default points without a database)."""
@@ -221,9 +221,7 @@ def run_candidate(snapshot, output, as_of_day, *, min_new_labels=10_000, min_new
     score_policy = score_policy or resolve_policy()
     output = Path(output)
     snapshot = Path(snapshot)
-    audit_path = snapshot / 'snapshot_audit.json'
-    team_gold = (audit_path.is_file() and
-                 json.loads(audit_path.read_text(encoding='utf-8-sig')).get('profile') == 'team_gold')
+    team_gold = is_team_gold(snapshot)
     kind = candidate_model or ('lightgbm' if team_gold else 'legacy_pytorch')
     if kind == 'both' and not team_gold:
         raise ValueError('Two-candidate comparison requires a team Gold snapshot')
@@ -234,7 +232,7 @@ def run_candidate(snapshot, output, as_of_day, *, min_new_labels=10_000, min_new
         use_ml_source(ml_source or os.environ['FRAUDOPS_ML_SOURCE'])
         from config import RETRAIN_MIN_NEW_FRAUD, RETRAIN_MIN_NEW_LABELS
 
-        if (min_new_labels, min_new_fraud) != (10000, 300):
+        if (min_new_labels, min_new_fraud) != (MIN_NEW_LABELS, MIN_TRAIN_FRAUD):
             raise ValueError('Use team configuration for Gold retraining minimums')
         min_new_labels, min_new_fraud = RETRAIN_MIN_NEW_LABELS, RETRAIN_MIN_NEW_FRAUD
         ml_configured = True
@@ -244,7 +242,7 @@ def run_candidate(snapshot, output, as_of_day, *, min_new_labels=10_000, min_new
     summary['score_policy'] = score_policy
     report = output / 'result.json'
     if output.exists():
-        existing = json.loads(report.read_text(encoding='utf-8'))
+        existing = read_json(report)
         if any(existing.get(key) != summary[key] for key in (
             'as_of_day', 'input_sha256', 'min_new_labels', 'min_train_fraud', 'candidate_model', 'score_policy'
         )):

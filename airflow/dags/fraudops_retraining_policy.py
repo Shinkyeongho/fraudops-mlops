@@ -13,9 +13,10 @@ Where the policy comes from:
 - default: no database and no input. DEFAULT_POINTS is used and the result says so.
 """
 
-import json
-import os
 from pathlib import Path
+
+from fraudops_pipeline.core.files import read_json, write_json
+from fraudops_pipeline.rules.settings import database_configured, database_connection
 
 POINT_NAMES = ('signal', 'auth', 'block')
 # Only for runs without a database and without an input policy (request item 1). The database's
@@ -64,15 +65,6 @@ def policy_bands(policy):
             'step_up_auth': policy['auth'] / 100, 'block': policy['block'] / 100}
 
 
-def database_connection():
-    import pymysql
-
-    return pymysql.connect(host=os.environ['FRAUDOPS_DB_HOST'], port=int(os.getenv('FRAUDOPS_DB_PORT', '3306')),
-                           user=os.environ['FRAUDOPS_DB_USER'], password=os.environ['FRAUDOPS_DB_PASSWORD'],
-                           database=os.getenv('FRAUDOPS_DB_NAME', 'fraudops'), charset='utf8mb4',
-                           connect_timeout=10, read_timeout=30)
-
-
 def read_database_policy(connect=database_connection):
     """Read the current row once. The query is the one in backend/docs/score-policy.md (Airflow needs SELECT)."""
     with connect() as connection:
@@ -86,7 +78,7 @@ def read_database_policy(connect=database_connection):
 
 
 def database_reader():
-    return read_database_policy if os.getenv('FRAUDOPS_DB_HOST') else None
+    return read_database_policy if database_configured() else None
 
 
 def resolve_policy(requested=None, *, reader=None):
@@ -132,7 +124,7 @@ def fix_run_policy(path, requested=None, *, reader=None):
     """Return the policy already fixed at path, or resolve it now and write it there once."""
     path = Path(path)
     if path.exists():
-        stored = json.loads(path.read_text(encoding='utf-8'))
+        stored = read_json(path)
         policy = normalize_policy({key: value for key, value in stored.items() if key != 'source'},
                                   stored['source'])
         if requested is not None and not same_policy(normalize_policy(requested, 'input'), policy):
@@ -140,9 +132,7 @@ def fix_run_policy(path, requested=None, *, reader=None):
         return policy
     policy = resolve_policy(requested, reader=reader)
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix('.tmp')
-    temporary.write_text(json.dumps(policy, indent=2), encoding='utf-8')
-    temporary.replace(path)
+    write_json(path, policy)
     return policy
 
 

@@ -1,13 +1,12 @@
 """Handle administrator requests against an immutable prepared snapshot."""
 
-import hashlib
-import json
 from pathlib import Path
 
 from filelock import FileLock
 import pandas as pd
 
-from fraudops_retraining_candidate import load_labels, run_candidate, sha256, snapshot_paths
+from fraudops_pipeline.core.files import read_json, sha256, short_key, write_json
+from fraudops_retraining_candidate import load_labels, run_candidate, snapshot_paths
 from fraudops_retraining_failures import failure_fields
 from fraudops_retraining_policy import resolve_policy, same_contract
 
@@ -66,12 +65,6 @@ def selected_transactions(snapshot, request, as_of_day):
             'included_ids': included, 'excluded': excluded}
 
 
-def write_status(path, content):
-    temporary = path.with_suffix('.tmp')
-    temporary.write_text(json.dumps(content, ensure_ascii=False, indent=2), encoding='utf-8')
-    temporary.replace(path)
-
-
 def run_admin_request(snapshot, output_root, payload, as_of_day, *, run_id, candidate_model=None,
                       score_policy=None):
     if type(as_of_day) is not int or as_of_day < 0:
@@ -84,30 +77,29 @@ def run_admin_request(snapshot, output_root, payload, as_of_day, *, run_id, cand
     paths, _ = snapshot_paths(snapshot)
     contract = {'request': request, 'as_of_day': as_of_day, 'candidate_model': candidate_model,
                 'input_sha256': {name: sha256(path) for name, path in paths.items()}}
-    key = hashlib.sha256(request['request_id'].encode()).hexdigest()[:24]
-    directory = Path(output_root) / 'admin-requests' / key
+    directory = Path(output_root) / 'admin-requests' / short_key(request['request_id'])
     directory.mkdir(parents=True, exist_ok=True)
     status_path = directory / 'status.json'
     # A second run must retry instead of concurrently fitting the same request.
     with FileLock(str(directory / 'request.lock'), timeout=0):
         contract_path = directory / 'request.json'
-        stored = json.loads(contract_path.read_text(encoding='utf-8')) if contract_path.exists() else None
+        stored = read_json(contract_path) if contract_path.exists() else None
         # The request keeps the policy of its first run; a retry in a later run compares at the same points.
         contract['score_policy'] = (stored['score_policy'] if stored and 'score_policy' in stored
                                     else score_policy or resolve_policy())
         if stored is not None and not same_contract(stored, contract):
             raise ValueError('request_id already exists with different inputs')
         if stored != contract:
-            write_status(contract_path, contract)
-        status = json.loads(status_path.read_text(encoding='utf-8')) if status_path.exists() else {}
+            write_json(contract_path, contract)
+        status = read_json(status_path) if status_path.exists() else {}
         run_ids = list(dict.fromkeys([*status.get('dag_run_ids', []), run_id]))
         if status.get('state') in ('completed', 'skipped'):
             status['dag_run_ids'] = run_ids
-            write_status(status_path, status)
+            write_json(status_path, status)
             return status
         status = {'request_id': request['request_id'], 'dag_run_ids': run_ids, 'state': 'running',
                   'status_path': str(status_path)}
-        write_status(status_path, status)
+        write_json(status_path, status)
         try:
             selection = selected_transactions(snapshot, request, as_of_day)
             status['selection'] = selection
@@ -121,9 +113,9 @@ def run_admin_request(snapshot, output_root, payload, as_of_day, *, run_id, cand
                 status.update(state='skipped' if skipped else 'completed', reason=result['status'],
                               result_path=str(candidate / 'result.json'), counts=result['counts'],
                               comparison=result.get('comparison'))
-            write_status(status_path, status)
+            write_json(status_path, status)
             return status
         except BaseException as error:  # AirflowTaskTimeout derives from BaseException; the status must not stay running
             status.update(state='failed', **failure_fields(error, 'admin_request'))
-            write_status(status_path, status)
+            write_json(status_path, status)
             raise

@@ -1,10 +1,10 @@
 """Compare models on identical, chronologically held-out transactions."""
 
-import json
-
 import numpy as np
 import pandas as pd
 from sklearn.metrics import average_precision_score, confusion_matrix, precision_recall_curve
+
+from fraudops_pipeline.core.files import read_json, sha256
 
 
 def checked_scores(values):
@@ -54,15 +54,13 @@ def evaluate(labels, scores, threshold, score_policy=None):
 
 
 def compare_reference(snapshot, validation, candidate, independent_threshold, as_of_day, score_policy=None):
-    from fraudops_retraining_candidate import sha256
-
     score_path = snapshot / 'reference_scores.csv'
     meta_path = snapshot / 'reference.json'
     if not score_path.exists() and not meta_path.exists():
         return {'status': 'not_evaluated', 'reason': 'reference_scores_missing'}
     if not independent_threshold:
         raise ValueError('Reference comparison requires a separate calibration.csv')
-    meta = json.loads(meta_path.read_text(encoding='utf-8-sig'))
+    meta = read_json(meta_path)
     if meta['validation_sha256'] != sha256(snapshot / 'validation.csv') or meta['as_of_day'] != as_of_day:
         raise ValueError('Reference was scored on a different validation snapshot')
     kind = meta['kind']

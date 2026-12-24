@@ -11,13 +11,16 @@ from tempfile import TemporaryDirectory
 
 import pandas as pd
 
-from fraudops_retraining_candidate import load_features, load_labels, sha256
+from fraudops_pipeline.core.database import use_utc
+from fraudops_pipeline.core.files import sha256
+from fraudops_pipeline.rules.settings import database_connection
+from fraudops_retraining_candidate import load_features, load_labels
 from fraudops_retraining_evaluation import checked_scores, pick_threshold
 
 
 def query_transactions(connection, start, stop, cutoff):
     with connection.cursor() as cursor:
-        cursor.execute("SET SESSION time_zone = '+00:00'")
+        use_utc(cursor)
         cursor.execute(
             """
             SELECT t.transaction_id, t.source_dataset, t.source_transaction_id,
@@ -98,19 +101,12 @@ def write_snapshot(rows, builder, destination, *, origin, days, new_after, sourc
 
 
 def export_mysql(args):
-    import pymysql
-
     destination = args.snapshot
     if destination.exists():
         raise FileExistsError(destination)
     start, train, calibration, evaluation, as_of = args.days
     origin = datetime.combine(args.origin, time())
-    connection = pymysql.connect(
-        host=os.environ['FRAUDOPS_DB_HOST'], port=int(os.getenv('FRAUDOPS_DB_PORT', '3306')),
-        user=os.environ['FRAUDOPS_DB_USER'], password=os.environ['FRAUDOPS_DB_PASSWORD'],
-        database=os.getenv('FRAUDOPS_DB_NAME', 'fraudops'), charset='utf8mb4', connect_timeout=10,
-    )
-    with connection:
+    with database_connection(read_timeout=None) as connection:
         rows = query_transactions(connection, origin + timedelta(days=start),
                                   origin + timedelta(days=evaluation + 1), origin + timedelta(days=as_of + 1))
     destination.parent.mkdir(parents=True, exist_ok=True)

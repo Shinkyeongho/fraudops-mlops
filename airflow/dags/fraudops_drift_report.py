@@ -26,29 +26,26 @@ Rules
   are recorded in score_policy.
 """
 
-from datetime import datetime, timedelta, timezone
+from datetime import timedelta
 import math
 
 import numpy as np
 import pandas as pd
 
+from fraudops_pipeline.core.database import use_utc
+from fraudops_pipeline.core.times import naive_utc, utc
+from fraudops_pipeline.rules.settings import MIN_EVALUATION_FRAUD
+
 SCHEMA_VERSION = 1
 DEFAULT_MINIMUM_ROWS = 1000          # per window and model; below it noise can reach the threshold
 PSI_CAUTION = 0.10                   # contract threshold: drifted at or above (변화 감지)
 PSI_ACTION = 0.25                    # extra level 'action': review for retraining
-DEFAULT_MINIMUM_RECALL_FRAUD = 200   # same as the retraining evaluation minimum (standard error ~3.5%p)
+DEFAULT_MINIMUM_RECALL_FRAUD = MIN_EVALUATION_FRAUD
 COMPARISON_DAYS = 7                  # current window length (ML owner, 2026-12-21)
 BANDS = ('normal', 'risk_signal', 'step_up_auth', 'block')
 BASIS = 'docs/evaluation/feedback-round-1/drift-monitor/README.md'
 COLUMNS = ['transaction_id', 'amount', 'created_at', 'prediction_id', 'risk_score', 'model_version',
            'is_fraud', 'label_source', 'labeled_at']
-
-
-def utc(value):
-    stamp = pd.Timestamp(value)
-    if pd.isna(stamp) or stamp.tzinfo is None:
-        raise ValueError('Window times need an explicit UTC offset')
-    return stamp.tz_convert('UTC')
 
 
 def iso(stamp):
@@ -234,12 +231,9 @@ def query_rows(connection, windows):
     The two windows are read in one query and nothing in between, so a fixed baseline months back
     does not pull every transaction since then.
     """
-    def naive(stamp):
-        return stamp.tz_localize(None).to_pydatetime()
-
     (base_start, base_end), (cur_start, cur_end) = windows['baseline'], windows['current']
     with connection.cursor() as cursor:
-        cursor.execute("SET SESSION time_zone = '+00:00'")
+        use_utc(cursor)
         cursor.execute(
             '''SELECT t.transaction_id, t.amount, t.created_at, p.prediction_id, p.risk_score, p.model_version,
                       l.is_fraud, l.label_source, l.labeled_at
@@ -249,9 +243,5 @@ def query_rows(connection, windows):
                WHERE ((t.created_at >= %s AND t.created_at < %s) OR (t.created_at >= %s AND t.created_at < %s))
                  AND p.risk_score IS NOT NULL
                ORDER BY p.prediction_id''',
-            (naive(base_start), naive(base_end), naive(cur_start), naive(cur_end)))
+            tuple(naive_utc(stamp) for stamp in (base_start, base_end, cur_start, cur_end)))
         return pd.DataFrame(cursor.fetchall(), columns=COLUMNS)
-
-
-def now_utc():
-    return datetime.now(timezone.utc)
