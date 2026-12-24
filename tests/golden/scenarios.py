@@ -345,6 +345,8 @@ def service_scenarios(runner, root):
             records['too little evaluation fraud'] = runner.retraining(service_conf('service-6', (1, 2)), 'run-8')
         database.service = service_rows(60)
         records['too few labels'] = runner.retraining(service_conf('service-7'), 'run-9')
+        database.service = service_rows()  # more labels arrived, but the request ID already has its answer
+        records['skipped request again'] = runner.retraining(service_conf('service-7'), 'run-14')
         import pymysql
 
         def refuse(**_):
@@ -400,6 +402,7 @@ def snapshot_scenarios(runner, root, prepared, as_of_day):
         records['admin again'] = runner.retraining(admin('admin-1', ['1', 2, 4, 600, 'x']), 'run-5')
         records['admin, other inputs'] = runner.retraining(admin('admin-1', ['1']), 'run-6')
         records['admin, nothing usable'] = runner.retraining(admin('admin-2', ['x', 600]), 'run-7')
+        records['admin, nothing usable again'] = runner.retraining(admin('admin-2', ['x', 600]), 'run-11')
         records['admin, bad namespace'] = runner.retraining(
             {'as_of_day': as_of_day, 'admin_request': {'request_id': 'a', 'transaction_ids': [1],
                                                        'id_namespace': 'db'}}, 'run-8')

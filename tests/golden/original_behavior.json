@@ -5872,7 +5872,8 @@
      "train_rows": 53
     },
     "dag_run_ids": [
-     "run-9"
+     "run-9",
+     "run-14"
     ],
     "evidence_source": "mysql",
     "missing": {
@@ -8714,6 +8715,181 @@
      "source_sha256": "<sha256>",
      "state": "completed",
      "status_path": "<root>/service/runs/service-requests/266ff5f617ec141c3c7e4fd2/status.json"
+    },
+    "skip_training": "same as finalize_result"
+   },
+   "skipped request again": {
+    "check_data": {
+     "response": {
+      "counts": {
+       "new_confirmed": 0,
+       "new_fraud": 0,
+       "train_fraud": 12,
+       "train_rows": 53
+      },
+      "dag_run_ids": [
+       "run-9",
+       "run-14"
+      ],
+      "evidence_source": "mysql",
+      "missing": {
+       "new_confirmed": 200,
+       "train_fraud": 28
+      },
+      "phase": "assess",
+      "reason": "skipped_insufficient_labels",
+      "request_id": "service-7",
+      "required": {
+       "new_confirmed": 200,
+       "train_fraud": 40
+      },
+      "selection": {
+       "excluded_transactions": [
+        {
+         "reason": "label_pending",
+         "transaction_id": 4
+        },
+        {
+         "reason": "untrusted_label_source",
+         "transaction_id": 8
+        },
+        {
+         "reason": "invalid_or_missing_input",
+         "transaction_id": 12
+        },
+        {
+         "reason": "transaction_not_found",
+         "transaction_id": 600
+        },
+        {
+         "reason": "transaction_not_found",
+         "transaction_id": 9999
+        }
+       ],
+       "included_transaction_ids": [
+        1,
+        2
+       ],
+       "selected_count": 7
+      },
+      "source_sha256": "<sha256>",
+      "state": "skipped",
+      "status_path": "<root>/service/runs/service-requests/b9a57750f7b3f6503d487fcd/status.json"
+     },
+     "should_train": false
+    },
+    "choose_training_path": "skip_training",
+    "fetch_transactions": {
+     "counts": {
+      "new_confirmed": 0,
+      "new_fraud": 0,
+      "train_fraud": 12,
+      "train_rows": 53
+     },
+     "dag_run_ids": [
+      "run-9",
+      "run-14"
+     ],
+     "evidence_source": "mysql",
+     "missing": {
+      "new_confirmed": 200,
+      "train_fraud": 28
+     },
+     "phase": "assess",
+     "reason": "skipped_insufficient_labels",
+     "request_id": "service-7",
+     "required": {
+      "new_confirmed": 200,
+      "train_fraud": 40
+     },
+     "selection": {
+      "excluded_transactions": [
+       {
+        "reason": "label_pending",
+        "transaction_id": 4
+       },
+       {
+        "reason": "untrusted_label_source",
+        "transaction_id": 8
+       },
+       {
+        "reason": "invalid_or_missing_input",
+        "transaction_id": 12
+       },
+       {
+        "reason": "transaction_not_found",
+        "transaction_id": 600
+       },
+       {
+        "reason": "transaction_not_found",
+        "transaction_id": 9999
+       }
+      ],
+      "included_transaction_ids": [
+       1,
+       2
+      ],
+      "selected_count": 7
+     },
+     "source_sha256": "<sha256>",
+     "state": "skipped",
+     "status_path": "<root>/service/runs/service-requests/b9a57750f7b3f6503d487fcd/status.json"
+    },
+    "finalize_result": {
+     "counts": {
+      "new_confirmed": 0,
+      "new_fraud": 0,
+      "train_fraud": 12,
+      "train_rows": 53
+     },
+     "dag_run_ids": [
+      "run-9",
+      "run-14"
+     ],
+     "evidence_source": "mysql",
+     "missing": {
+      "new_confirmed": 200,
+      "train_fraud": 28
+     },
+     "phase": "assess",
+     "reason": "skipped_insufficient_labels",
+     "request_id": "service-7",
+     "required": {
+      "new_confirmed": 200,
+      "train_fraud": 40
+     },
+     "selection": {
+      "excluded_transactions": [
+       {
+        "reason": "label_pending",
+        "transaction_id": 4
+       },
+       {
+        "reason": "untrusted_label_source",
+        "transaction_id": 8
+       },
+       {
+        "reason": "invalid_or_missing_input",
+        "transaction_id": 12
+       },
+       {
+        "reason": "transaction_not_found",
+        "transaction_id": 600
+       },
+       {
+        "reason": "transaction_not_found",
+        "transaction_id": 9999
+       }
+      ],
+      "included_transaction_ids": [
+       1,
+       2
+      ],
+      "selected_count": 7
+     },
+     "source_sha256": "<sha256>",
+     "state": "skipped",
+     "status_path": "<root>/service/runs/service-requests/b9a57750f7b3f6503d487fcd/status.json"
     },
     "skip_training": "same as finalize_result"
    },
@@ -11598,7 +11774,8 @@
    },
    "admin-requests/bba86a1e179dc69b2ff4b913/status.json": {
     "dag_run_ids": [
-     "run-7"
+     "run-7",
+     "run-11"
     ],
     "reason": "no_eligible_selected_transactions",
     "request_id": "admin-2",
@@ -13258,6 +13435,14 @@
     "signal": 51,
     "source": "default"
    },
+   "run-policies/8e302eb678ccb129876d3558.json": {
+    "auth": 71,
+    "block": 81,
+    "policy_id": null,
+    "policy_version": "default-51-71-81",
+    "signal": 51,
+    "source": "default"
+   },
    "run-policies/b4c05df04575822cec8550e9.json": {
     "auth": 71,
     "block": 81,
@@ -13568,6 +13753,51 @@
     "finalize_result": {
      "dag_run_ids": [
       "run-7"
+     ],
+     "reason": "no_eligible_selected_transactions",
+     "request_id": "admin-2",
+     "selection": {
+      "excluded": [
+       {
+        "reason": "held_out_transaction",
+        "transaction_id": "600"
+       },
+       {
+        "reason": "not_in_prepared_training_snapshot",
+        "transaction_id": "x"
+       }
+      ],
+      "included_count": 0,
+      "included_ids": [],
+      "selected_count": 2
+     },
+     "state": "skipped",
+     "status_path": "<root>/snapshot/runs/admin-requests/bba86a1e179dc69b2ff4b913/status.json"
+    },
+    "skip_training": "same as finalize_result"
+   },
+   "admin, nothing usable again": {
+    "check_data": {
+     "counts": {},
+     "reason": "no_eligible_selected_transactions",
+     "should_train": false
+    },
+    "choose_training_path": "skip_training",
+    "fetch_transactions": {
+     "score_policy": {
+      "auth": 71,
+      "block": 81,
+      "policy_id": null,
+      "policy_version": "default-51-71-81",
+      "signal": 51,
+      "source": "default"
+     },
+     "snapshot_path": "<root>/service/prepared"
+    },
+    "finalize_result": {
+     "dag_run_ids": [
+      "run-7",
+      "run-11"
      ],
      "reason": "no_eligible_selected_transactions",
      "request_id": "admin-2",
