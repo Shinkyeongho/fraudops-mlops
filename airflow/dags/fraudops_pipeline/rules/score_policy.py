@@ -4,7 +4,7 @@ The backend keeps the policy in score_policies (database/015_score_policies.sql)
 appended and the row with the largest id is current; its version is v<id>-<signal>-<auth>-<block>
 (backend/score_policy.py). A retraining run reads it once when it starts and keeps the answer in a
 file, so retries and later tasks compare with the same points even if an administrator changes the
-policy during the run (서정길 2nd request 12-21, item 1).
+policy during the run.
 
 Where the policy comes from:
 - database: FRAUDOPS_DB_HOST is set. The database is the only source, so a request may not pass its
@@ -13,12 +13,13 @@ Where the policy comes from:
 - default: no database and no input. DEFAULT_POINTS is used and the result says so.
 """
 
-import json
-import os
 from pathlib import Path
 
+from fraudops_pipeline.core.files import read_json, write_json
+from fraudops_pipeline.rules.settings import database_configured, database_connection
+
 POINT_NAMES = ('signal', 'auth', 'block')
-# Only for runs without a database and without an input policy (request item 1). The database's
+# Only for runs without a database and without an input policy. The database's
 # first row holds the same points; tests check this copy against ml/config.py POLICY_BANDS.
 DEFAULT_POINTS = {'signal': 51, 'auth': 71, 'block': 81}
 SOURCES = ('database', 'input', 'default')
@@ -64,15 +65,6 @@ def policy_bands(policy):
             'step_up_auth': policy['auth'] / 100, 'block': policy['block'] / 100}
 
 
-def database_connection():
-    import pymysql
-
-    return pymysql.connect(host=os.environ['FRAUDOPS_DB_HOST'], port=int(os.getenv('FRAUDOPS_DB_PORT', '3306')),
-                           user=os.environ['FRAUDOPS_DB_USER'], password=os.environ['FRAUDOPS_DB_PASSWORD'],
-                           database=os.getenv('FRAUDOPS_DB_NAME', 'fraudops'), charset='utf8mb4',
-                           connect_timeout=10, read_timeout=30)
-
-
 def read_database_policy(connect=database_connection):
     """Read the current row once. The query is the one in backend/docs/score-policy.md (Airflow needs SELECT)."""
     with connect() as connection:
@@ -86,7 +78,7 @@ def read_database_policy(connect=database_connection):
 
 
 def database_reader():
-    return read_database_policy if os.getenv('FRAUDOPS_DB_HOST') else None
+    return read_database_policy if database_configured() else None
 
 
 def resolve_policy(requested=None, *, reader=None):
@@ -114,7 +106,7 @@ def same_policy(first, second):
 
 
 def policy_change(compared, current):
-    """None when a comparison's policy is still current, otherwise both versions (request item 5)."""
+    """None when a comparison's policy is still current, otherwise both versions."""
     if same_policy(compared, current):
         return None
     return {'compared_policy_version': compared.get('policy_version') if compared else None,
@@ -132,7 +124,7 @@ def fix_run_policy(path, requested=None, *, reader=None):
     """Return the policy already fixed at path, or resolve it now and write it there once."""
     path = Path(path)
     if path.exists():
-        stored = json.loads(path.read_text(encoding='utf-8'))
+        stored = read_json(path)
         policy = normalize_policy({key: value for key, value in stored.items() if key != 'source'},
                                   stored['source'])
         if requested is not None and not same_policy(normalize_policy(requested, 'input'), policy):
@@ -140,24 +132,5 @@ def fix_run_policy(path, requested=None, *, reader=None):
         return policy
     policy = resolve_policy(requested, reader=reader)
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix('.tmp')
-    temporary.write_text(json.dumps(policy, indent=2), encoding='utf-8')
-    temporary.replace(path)
+    write_json(path, policy)
     return policy
-
-
-def policy_arguments(parser):
-    parser.add_argument('--policy', nargs=3, type=int, metavar=('SIGNAL', 'AUTH', 'BLOCK'),
-                        help='Score points when no database is configured (default 51 71 81)')
-    parser.add_argument('--policy-version', help='Version label for --policy')
-
-
-def policy_from_arguments(args):
-    if args.policy is None:
-        if args.policy_version is not None:
-            raise ValueError('--policy-version needs --policy')
-        return resolve_policy()
-    requested = dict(zip(POINT_NAMES, args.policy))
-    if args.policy_version is not None:
-        requested['policy_version'] = args.policy_version
-    return resolve_policy(requested)

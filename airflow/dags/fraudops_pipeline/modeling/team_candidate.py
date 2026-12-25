@@ -1,26 +1,17 @@
-"""Read the team ML routines without copying their preprocessing or policy."""
+"""Train the operating candidates and compare them at the payment score points."""
 
-import argparse
-import json
 from decimal import Decimal, InvalidOperation
-from os import environ
-from pathlib import Path
+import json
 import shutil
-import sys
 
 import pandas as pd
 
-from fraudops_retraining_candidate import load_labels, sha256, snapshot_paths
-from fraudops_retraining_evaluation import align_scores, checked_scores
-from fraudops_retraining_contract import reference_algorithm, validate_operating_candidate
-from fraudops_retraining_policy import default_policy, policy_arguments, policy_bands, policy_from_arguments
-
-
-def use_ml_source(source):
-    source = Path(source).resolve()
-    if not (source / 'config.py').is_file():
-        raise ValueError(f'Expected the team ml directory: {source}')
-    sys.path.insert(0, str(source))
+from fraudops_pipeline.core.files import read_json, sha256
+from fraudops_pipeline.data.snapshot import snapshot_paths
+from fraudops_pipeline.modeling.evaluation import align_scores, checked_scores
+from fraudops_pipeline.modeling.segments import compare_segments
+from fraudops_pipeline.rules.model_contract import reference_algorithm
+from fraudops_pipeline.rules.score_policy import default_policy, policy_bands
 
 
 def compare_policy(labels, reference, candidate, score_policy=None):
@@ -62,7 +53,7 @@ def compare_policy(labels, reference, candidate, score_policy=None):
                                    'at_71': matrices['at_auth'], 'at_81': matrices['at_block']},
             'normal_blocked': int(((y == 0) & (bands == 'block')).sum()),
             'pass_requests': int((bands == 'step_up_auth').sum()),
-            # Earlier names (request item 4). Counted at the run's auth point, whatever the name says.
+            # Earlier names that the screen still reads. Counted at the run's auth point, whatever the name says.
             'fraud_below_71': int(missed.sum()),
             'fraud_below_71_amount': missed_amount,
         }
@@ -88,7 +79,7 @@ def fit_team_candidate(snapshot, data, bundle, as_of_day, kind, score_policy=Non
     import joblib
     import numpy as np
     from sklearn.metrics import average_precision_score
-    from training.evaluate import approve, metrics, pick_threshold, policy_metrics
+    from training.evaluate import metrics, pick_threshold, policy_metrics
 
     train, validation, names, calibration = data
     score_policy = score_policy or default_policy()
@@ -120,23 +111,34 @@ def fit_team_candidate(snapshot, data, bundle, as_of_day, kind, score_policy=Non
               'params': params,
               'metrics': {**metrics(y_val, risk, threshold), 'threshold_source': 'calibration',
                           'round_trip_verified': True}, 'policy_metrics': policy,
-              'comparison': {'status': 'not_evaluated', 'reason': 'reference_scores_missing'}}
-    reference_meta = snapshot / 'reference.json'
-    reference_scores = snapshot / 'reference_scores.csv'
-    if reference_meta.exists() or reference_scores.exists():
-        _, ext = snapshot_paths(snapshot)
-        meta = json.loads(reference_meta.read_text(encoding='utf-8-sig'))
-        version = str(meta['model_version'])
-        algorithm = reference_algorithm(meta)
-        if meta['validation_sha256'] != sha256(snapshot / f'validation.{ext}') or meta['as_of_day'] != as_of_day:
-            raise ValueError('Reference was scored on a different evaluation snapshot')
-        reference = pd.read_csv(reference_scores, dtype={'TransactionID': 'string'})
-        report['comparison'] = compare_policy(validation, reference, candidate, score_policy)
-        accepted, reason = approve(policy, report['comparison']['reference']['metrics'])
-        report['comparison'].update({'status': 'serving_review_required' if accepted else 'rejected_metrics',
-                                     'approved': accepted, 'reason': reason, 'reference_version': version,
-                                     'source': meta['kind'], 'reference_algorithm': algorithm})
+              'comparison': compare_with_reference(snapshot, validation, candidate, policy, as_of_day,
+                                                   score_policy)}
     return report
+
+
+def compare_with_reference(snapshot, validation, candidate, candidate_metrics, as_of_day, score_policy):
+    """Compare with the serving model's stored scores and apply the team's approval rule."""
+    from training.evaluate import approve
+
+    meta_path = snapshot / 'reference.json'
+    scores_path = snapshot / 'reference_scores.csv'
+    if not (meta_path.exists() or scores_path.exists()):
+        return {'status': 'not_evaluated', 'reason': 'reference_scores_missing'}
+    _, ext = snapshot_paths(snapshot)
+    meta = read_json(meta_path)
+    algorithm = reference_algorithm(meta)
+    if meta['validation_sha256'] != sha256(snapshot / f'validation.{ext}') or meta['as_of_day'] != as_of_day:
+        raise ValueError('Reference was scored on a different evaluation snapshot')
+    reference = pd.read_csv(scores_path, dtype={'TransactionID': 'string'})
+    comparison = compare_policy(validation, reference, candidate, score_policy)
+    accepted, reason = approve(candidate_metrics, comparison['reference']['metrics'])
+    silver_path = snapshot / 'validation_silver.parquet'  # CSV snapshots do not have it
+    if silver_path.exists():
+        comparison['segments'] = compare_segments(pd.read_parquet(silver_path), validation, reference, candidate,
+                                                  score_policy)
+    return {**comparison, 'status': 'serving_review_required' if accepted else 'rejected_metrics',
+            'approved': accepted, 'reason': reason, 'reference_version': str(meta['model_version']),
+            'source': meta['kind'], 'reference_algorithm': algorithm}
 
 
 def fit_candidate_group(snapshot, data, bundle, as_of_day, summary, score_policy=None):
@@ -161,7 +163,7 @@ def fit_candidate_group(snapshot, data, bundle, as_of_day, summary, score_policy
         'maximum_recall_drop_at_auth_and_block': APPROVE_MAX_RECALL_DROP,
         'maximum_precision_drop_at_block': APPROVE_MAX_PRECISION_DROP,
         'maximum_relative_block_rate_change': APPROVE_MAX_BLOCK_RATE_CHANGE,
-        # Earlier names, same limits, until the screen reads the role names (request item 4).
+        # Earlier names, same limits, until the screen reads the role names.
         'maximum_recall_drop_at_71_and_81': APPROVE_MAX_RECALL_DROP,
         'maximum_precision_drop_at_81': APPROVE_MAX_PRECISION_DROP,
     }
@@ -169,6 +171,8 @@ def fit_candidate_group(snapshot, data, bundle, as_of_day, summary, score_policy
         selection['candidates'][kind]['policy_counts'] = {
             key: value for key, value in report['comparison']['candidate'].items() if key != 'metrics'}
         selection['candidates'][kind]['result_path'] = f'{kind}/result.json'
+        if 'segments' in report['comparison']:
+            selection['candidates'][kind]['segments'] = report['comparison']['segments']
     for kind, report in reports.items():
         candidate_result = {**summary, **report, 'candidate_model': kind, 'status': 'candidate_ready',
                             'selection': selection}
@@ -183,66 +187,3 @@ def fit_candidate_group(snapshot, data, bundle, as_of_day, summary, score_policy
             'reference_version': comparison['reference_version'],
             'reference_algorithm': comparison['reference_algorithm'],
             'score_policy': comparison['score_policy'], 'reference': reference}}
-
-
-def score_registered_reference(snapshot, as_of_day, version, artifacts_root, model_uri=None):
-    import mlflow
-    from serving.predictor import FraudPredictor
-
-    scores_path = snapshot / 'reference_scores.csv'
-    meta_path = snapshot / 'reference.json'
-    if scores_path.exists() or meta_path.exists():
-        raise FileExistsError('Reference already present; use a fresh snapshot')
-    if not (str(version).isascii() and str(version).isdecimal() and int(version) > 0):
-        raise ValueError('Reference requires a positive numeric model version')
-    if model_uri is None:
-        mlflow.set_tracking_uri(environ['MLFLOW_TRACKING_URI'])
-    _, ext = snapshot_paths(snapshot)
-    validation_path = snapshot / f'validation.{ext}'
-    validation = load_labels(validation_path, as_of_day)
-    silver = pd.read_parquet(snapshot / 'validation_silver.parquet')
-    silver['TransactionID'] = silver.TransactionID.astype('string')
-    silver = silver.set_index('TransactionID', drop=False, verify_integrity=True)
-    if set(silver.index) != set(validation.TransactionID):
-        raise ValueError('Silver reference rows differ from evaluation transaction IDs')
-    model = FraudPredictor.load(version, artifacts_root=str(artifacts_root), model_uri=model_uri)
-    model.self_check()
-    algorithm = validate_operating_candidate(model.meta['algorithm'])
-    silver = silver.loc[validation.TransactionID]
-    risks = []
-    for start in range(0, len(silver), 1000):
-        rows = silver.iloc[start:start + 1000].astype(object)
-        risks.extend(model.score(rows.where(rows.notna(), None).to_dict(orient='records')))
-    pd.DataFrame({'TransactionID': validation.TransactionID, 'risk_score': checked_scores(risks)}).to_csv(
-        scores_path, index=False)
-    kind = 'verified_v1_export' if model_uri and algorithm == 'lightgbm' else f'mlflow_{algorithm}'
-    meta = {'kind': kind, 'algorithm': algorithm,
-            'model_version': version, 'as_of_day': as_of_day,
-            'validation_sha256': sha256(validation_path)}
-    meta_path.write_text(json.dumps(meta, indent=2), encoding='utf-8')
-    return {**meta, 'scored_rows': len(risks)}
-
-
-def main():
-    parser = argparse.ArgumentParser(description='Summarize two score CSVs using the team payment policy.')
-    parser.add_argument('validation', type=Path)
-    parser.add_argument('reference_scores', type=Path)
-    parser.add_argument('candidate_scores', type=Path)
-    parser.add_argument('--as-of-day', type=int, required=True)
-    parser.add_argument('--ml-source', type=Path, required=True)
-    policy_arguments(parser)
-    args = parser.parse_args()
-    use_ml_source(args.ml_source)
-    policy = policy_from_arguments(args)
-    labels = load_labels(args.validation, args.as_of_day)
-    if labels.isFraud.nunique() != 2:
-        raise ValueError('Evaluation requires confirmed labels from both classes')
-    reference = pd.read_csv(args.reference_scores, dtype={'TransactionID': 'string'})
-    candidate = pd.read_csv(args.candidate_scores, dtype={'TransactionID': 'string'})
-    result = compare_policy(labels, reference, candidate, policy)
-    print(json.dumps({**result, 'as_of_day': args.as_of_day,
-                      'validation_sha256': sha256(args.validation)}, indent=2))
-
-
-if __name__ == '__main__':
-    main()

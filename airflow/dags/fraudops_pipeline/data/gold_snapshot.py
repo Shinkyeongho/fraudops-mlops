@@ -1,6 +1,5 @@
-"""Make a reproducible IEEE-CIS snapshot with simulated delayed labels."""
+"""Build Gold snapshots with the team FeatureBuilder, from service rows or from the IEEE-CIS files."""
 
-import argparse
 import json
 from pathlib import Path
 import pickle
@@ -9,8 +8,8 @@ from zipfile import ZipFile
 
 import pandas as pd
 
-from fraudops_retraining_candidate import NON_MODEL_COLUMNS, sha256
-from fraudops_retraining_team import use_ml_source
+from fraudops_pipeline.core.files import sha256
+from fraudops_pipeline.data.snapshot import NON_MODEL_COLUMNS
 
 
 def write_team_gold(silver, output, *, days, as_of_day, previous_cutoff, maturity_days, source_hash,
@@ -32,7 +31,9 @@ def write_team_gold(silver, output, *, days, as_of_day, previous_cutoff, maturit
     # FeatureBuilder uses day internally to derive an identity key, then drops it from Gold.
     excluded = list(NON_MODEL_COLUMNS - {'day'})
     serving_excluded = list(NON_MODEL_COLUMNS - {'TransactionID', 'TransactionDT', 'day'})
-    builder = FeatureBuilder().fit(silver.loc[training].drop(columns=excluded, errors='ignore')) if training.any() else None
+    builder = None
+    if training.any():
+        builder = FeatureBuilder().fit(silver.loc[training].drop(columns=excluded, errors='ignore'))
     names = list(builder.feature_names) if builder else []
     if NON_MODEL_COLUMNS.intersection(names):
         raise ValueError('FeatureBuilder exposed a label or management field as a Gold feature')
@@ -47,12 +48,15 @@ def write_team_gold(silver, output, *, days, as_of_day, previous_cutoff, maturit
                                   ('validation', calibration_end + 1, evaluation_end)):
             scope = transaction_days.between(left, right)
             rows = silver.loc[scope & mature]
-            gold = builder.transform(rows.drop(columns=excluded, errors='ignore')) if builder and len(rows) else pd.DataFrame(
-                index=rows.index, columns=names)
+            if builder and len(rows):
+                gold = builder.transform(rows.drop(columns=excluded, errors='ignore'))
+            else:
+                gold = pd.DataFrame(index=rows.index, columns=names)
             if list(gold.columns) != names:
                 raise ValueError(f'{name} Gold feature order differs from the fitted feature contract')
-            snapshot = gold.assign(TransactionID=rows.TransactionID, day=transaction_days.loc[rows.index], isFraud=rows.isFraud,
-                                   label_status=rows.label_status, label_available_day=available.loc[rows.index],
+            snapshot = gold.assign(TransactionID=rows.TransactionID, day=transaction_days.loc[rows.index],
+                                   isFraud=rows.isFraud, label_status=rows.label_status,
+                                   label_available_day=available.loc[rows.index],
                                    is_new=available.loc[rows.index].gt(previous_cutoff).astype(int))
             if file_format == 'parquet':
                 snapshot.to_parquet(staging / f'{name}.parquet', index=False)
@@ -108,26 +112,3 @@ def build_demo(source, output):
                  'new_training_transactions_after_day': 30, 'joined_to_mysql': False}
         (staging / 'snapshot_audit.json').write_text(json.dumps(audit, indent=2), encoding='utf-8')
         staging.rename(output)
-
-
-if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('zip', type=Path)
-    parser.add_argument('output', type=Path)
-    parser.add_argument('--team-ml-source', type=Path, help='Use team Gold features from this ml directory')
-    parser.add_argument('--days', nargs=4, type=int, metavar=('START', 'TRAIN_END', 'CHOOSE_END', 'EVAL_END'))
-    parser.add_argument('--as-of-day', type=int)
-    parser.add_argument('--previous-label-cutoff', type=int)
-    parser.add_argument('--format', choices=('csv', 'parquet'), default='csv')
-    args = parser.parse_args()
-    if args.team_ml_source is None:
-        if args.format != 'csv' or any(value is not None for value in (args.days, args.as_of_day, args.previous_label_cutoff)):
-            parser.error('Team cutoff and split flags require --team-ml-source')
-        build_demo(args.zip, args.output)
-    else:
-        if any(value is None for value in (args.days, args.as_of_day, args.previous_label_cutoff)):
-            parser.error('Team Gold requires explicit --days, --as-of-day and --previous-label-cutoff')
-        use_ml_source(args.team_ml_source)
-        audit = build_team_demo(args.zip, args.output, days=args.days, as_of_day=args.as_of_day,
-                                previous_cutoff=args.previous_label_cutoff, file_format=args.format)
-        print(json.dumps(audit, indent=2))

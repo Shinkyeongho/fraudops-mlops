@@ -12,4 +12,5 @@ RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu 
 COPY --chown=airflow:root requirements-retraining.txt /tmp/requirements-retraining.txt
 RUN pip install --no-cache-dir 'apache-airflow==3.1.8' -r /tmp/requirements-retraining.txt \
     && pip check
-COPY --chown=airflow:root dags/fraudops_retraining*.py /opt/airflow/dags/
+COPY --chown=airflow:root dags/.airflowignore dags/fraudops_retraining*.py /opt/airflow/dags/
+COPY --chown=airflow:root dags/fraudops_pipeline/ /opt/airflow/dags/fraudops_pipeline/

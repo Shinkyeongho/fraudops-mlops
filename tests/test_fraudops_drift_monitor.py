@@ -14,9 +14,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'airflow' / 'dags'))
 sys.path.insert(0, str(ROOT))
 
-from fraudops_drift_report import (COLUMNS, band_edges, band_rates, build_report, default_windows,
-                                              distribution_entry, no_change_psi, psi, read_windows)
-from fraudops_retraining_policy import default_policy, normalize_policy
+from fraudops_pipeline.monitoring.drift_report import (COLUMNS, band_edges, band_rates, build_report,
+                                                       default_windows, distribution_entry, no_change_psi, psi,
+                                                       read_windows)
+from fraudops_pipeline.rules.score_policy import default_policy, normalize_policy
 
 UTC = timezone.utc
 NOW = datetime(2026, 12, 21, 8, 30, tzinfo=UTC)
@@ -220,7 +221,7 @@ class DagTests(unittest.TestCase):
             os.environ.pop(name, None)
 
     def test_measure_reads_granted_columns_once_and_records_the_policy(self):
-        from fraudops_drift_monitor import measure
+        from fraudops_pipeline.monitoring.drift_run import measure
 
         queries = []
         rows = [tuple(row) for row in fixture_rows().itertuples(index=False)]
@@ -239,7 +240,7 @@ class DagTests(unittest.TestCase):
                          {'caution': 0.10, 'action': 0.25, 'minimum_rows': 1000})
 
     def test_fixed_baseline_from_environment_and_conf_takes_precedence(self):
-        from fraudops_drift_monitor import measure
+        from fraudops_pipeline.monitoring.drift_run import measure
 
         rows = [tuple(row) for row in fixture_rows().itertuples(index=False)]
         policy = normalize_policy({'policy_id': 1, 'signal': 51, 'auth': 71, 'block': 81}, 'database')
@@ -256,7 +257,7 @@ class DagTests(unittest.TestCase):
         self.assertEqual(given['baseline']['start'], '2026-12-11T00:00:00Z')
 
     def test_settings_refuse_unknown_or_loose_values(self):
-        from fraudops_drift_monitor import settings
+        from fraudops_pipeline.monitoring.drift_run import settings
 
         for conf in ({'minimum_rows': 10}, {'run_purpose': 'demo'}, {'baseline_days': 7}):
             with self.subTest(conf=conf), self.assertRaises(ValueError):

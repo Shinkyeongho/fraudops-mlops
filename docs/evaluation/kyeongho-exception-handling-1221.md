@@ -6,12 +6,12 @@
 
 | 번호 | 점검 내용 | 처리 | 코드 |
 | --- | --- | --- | --- |
-| 7 | 재시도 후 최종 실패해도 알림 없음 | 태스크 실패 콜백을 추가했다. Airflow가 마지막 재시도까지 실패했을 때만 호출하며, 실행 1건당 메일 1통만 보낸다. 메일 발송이 실패하면 로그만 남기고 DAG의 실패 상태는 유지한다. 본문에는 DAG ID, Run ID, 실패 작업, 원인 코드, 오류 종류, 실패 시각, 로그 링크만 넣고 오류 메시지 전문·거래 정보·접속 정보는 넣지 않는다. | [실패 처리](../../airflow/dags/fraudops_retraining_failures.py) |
+| 7 | 재시도 후 최종 실패해도 알림 없음 | 태스크 실패 콜백을 추가했다. Airflow가 마지막 재시도까지 실패했을 때만 호출하며, 실행 1건당 메일 1통만 보낸다. 메일 발송이 실패하면 로그만 남기고 DAG의 실패 상태는 유지한다. 본문에는 DAG ID, Run ID, 실패 작업, 원인 코드, 오류 종류, 실패 시각, 로그 링크만 넣고 오류 메시지 전문·거래 정보·접속 정보는 넣지 않는다. | [실패 처리](https://github.com/Shinkyeongho/fraudops-mlops/blob/fce59f1/airflow/dags/fraudops_retraining_failures.py) |
 | 8 | 시간 제한 없음 | 작업별 제한(조회 10분, 검사·생략 15분, 학습 60분, 결과 5분)과 전체 실행 제한(180분, 아래 2차 검토로 120분에서 변경)을 두었다. 학습 60분은 12-16 전체 스냅샷 두 후보 실행 시간(약 8분)에 여유를 둔 값이다. `FRAUDOPS_*_TIMEOUT_MINUTES`로 조정한다. | [재학습 DAG](../../airflow/dags/fraudops_retraining.py) |
-| 9 | 데이터 오류까지 재시도 | 입력·계약 오류와 파일 누락은 재시도하지 않고 바로 실패시킨다. DB·연결·시간 초과·분류되지 않은 오류는 기존대로 1회 재시도한다. 12-17 장애 주입 시험의 오류는 재시도 대상으로 유지된다. | [실패 처리](../../airflow/dags/fraudops_retraining_failures.py) |
-| 10 | 평가 구간 최소 건수 없음 | 평가 구간 확정 사기가 200건 미만이면 학습 전에 `skipped_insufficient_evaluation_labels`로 생략하고 부족 건수를 `missing.evaluation_fraud`에 남긴다. 재현율이 약 40%일 때 사기 200건이면 표준오차는 약 3.5%p다. 고정 백테스트 평가 구간은 2,209건이다. `FRAUDOPS_MIN_EVALUATION_FRAUD`로 조정한다. | [후보 입력 검사](../../airflow/dags/fraudops_retraining_candidate.py) |
-| 11 | 실패 원인이 기록되지 않음 | 실패한 요청의 `status.json`에 `error_code`, `error_type`, `failed_phase`, `failed_at`을 기록한다. 원인 코드는 `input_validation`, `data_missing`, `request_locked`, `db_unavailable`, `registry_unavailable`, `timeout`, `connection`, `unexpected`다. 오류 메시지 원문은 저장하지 않는다. | [서비스 요청](../../airflow/dags/fraudops_retraining_service.py) · [관리자 요청](../../airflow/dags/fraudops_retraining_admin.py) |
-| 참고 | 승격 후에도 비교 기준이 v1 | `FRAUDOPS_REFERENCE_VERSION=champion`이면 요청 시점에 Registry `@champion`을 한 번 조회해 `request.json`에 고정한다. 같은 요청을 재실행해도 같은 기준과 비교한다. 숫자를 지정하면 기존처럼 해당 버전을 사용한다. | [서비스 요청](../../airflow/dags/fraudops_retraining_service.py) |
+| 9 | 데이터 오류까지 재시도 | 입력·계약 오류와 파일 누락은 재시도하지 않고 바로 실패시킨다. DB·연결·시간 초과·분류되지 않은 오류는 기존대로 1회 재시도한다. 12-17 장애 주입 시험의 오류는 재시도 대상으로 유지된다. | [실패 처리](https://github.com/Shinkyeongho/fraudops-mlops/blob/fce59f1/airflow/dags/fraudops_retraining_failures.py) |
+| 10 | 평가 구간 최소 건수 없음 | 평가 구간 확정 사기가 200건 미만이면 학습 전에 `skipped_insufficient_evaluation_labels`로 생략하고 부족 건수를 `missing.evaluation_fraud`에 남긴다. 재현율이 약 40%일 때 사기 200건이면 표준오차는 약 3.5%p다. 고정 백테스트 평가 구간은 2,209건이다. `FRAUDOPS_MIN_EVALUATION_FRAUD`로 조정한다. | [후보 입력 검사](https://github.com/Shinkyeongho/fraudops-mlops/blob/fce59f1/airflow/dags/fraudops_retraining_candidate.py) |
+| 11 | 실패 원인이 기록되지 않음 | 실패한 요청의 `status.json`에 `error_code`, `error_type`, `failed_phase`, `failed_at`을 기록한다. 원인 코드는 `input_validation`, `data_missing`, `request_locked`, `db_unavailable`, `registry_unavailable`, `timeout`, `connection`, `unexpected`다. 오류 메시지 원문은 저장하지 않는다. | [서비스 요청](https://github.com/Shinkyeongho/fraudops-mlops/blob/fce59f1/airflow/dags/fraudops_retraining_service.py) · [관리자 요청](https://github.com/Shinkyeongho/fraudops-mlops/blob/fce59f1/airflow/dags/fraudops_retraining_admin.py) |
+| 참고 | 승격 후에도 비교 기준이 v1 | `FRAUDOPS_REFERENCE_VERSION=champion`이면 요청 시점에 Registry `@champion`을 한 번 조회해 `request.json`에 고정한다. 같은 요청을 재실행해도 같은 기준과 비교한다. 숫자를 지정하면 기존처럼 해당 버전을 사용한다. | [서비스 요청](https://github.com/Shinkyeongho/fraudops-mlops/blob/fce59f1/airflow/dags/fraudops_retraining_service.py) |
 
 ## 실행 설정
 
@@ -49,8 +49,8 @@
 
 | 항목 | 처리 | 코드 |
 | --- | --- | --- |
-| 서빙 묶음 해시 | 재학습이 등록하는 묶음에도 `manifest.json`(파일 5개의 SHA-256)을 기록한다. 초기 학습 묶음과 같은 형식이라 `FraudPredictor.load`가 pickle을 열기 전에 손상·교체를 확인한다. 이미 만들어진 묶음은 바꾸지 않으며 기존처럼 경고만 남는다. | [Registry 등록](../../airflow/dags/fraudops_retraining_registry.py) |
-| `ScoreError` 재시도 | 입력 계약·샘플 점수·묶음 해시 불일치인 `ScoreError`는 클래스 이름으로 `input_validation`에 분류해 재시도하지 않는다. `ValueError` 상속 여부와 관계없이 같은 결과가 나온다. `MemoryError`(`unexpected`)와 `OSError`(`connection`)는 기존대로 1회 재시도한다. | [실패 처리](../../airflow/dags/fraudops_retraining_failures.py) |
+| 서빙 묶음 해시 | 재학습이 등록하는 묶음에도 `manifest.json`(파일 5개의 SHA-256)을 기록한다. 초기 학습 묶음과 같은 형식이라 `FraudPredictor.load`가 pickle을 열기 전에 손상·교체를 확인한다. 이미 만들어진 묶음은 바꾸지 않으며 기존처럼 경고만 남는다. | [Registry 등록](https://github.com/Shinkyeongho/fraudops-mlops/blob/fce59f1/airflow/dags/fraudops_retraining_registry.py) |
+| `ScoreError` 재시도 | 입력 계약·샘플 점수·묶음 해시 불일치인 `ScoreError`는 클래스 이름으로 `input_validation`에 분류해 재시도하지 않는다. `ValueError` 상속 여부와 관계없이 같은 결과가 나온다. `MemoryError`(`unexpected`)와 `OSError`(`connection`)는 기존대로 1회 재시도한다. | [실패 처리](https://github.com/Shinkyeongho/fraudops-mlops/blob/fce59f1/airflow/dags/fraudops_retraining_failures.py) |
 | 합성 Registry 재현 스크립트 | 위 표 10번(평가 사기 최소 200건)을 넣으면서 합성 데이터(평가 사기 20건)가 학습 전에 생략돼 스크립트가 중단되던 문제를 고쳤다. 스크립트 안에서만 기준을 10건으로 낮추고 운영 기본값 200은 그대로다. 이 스크립트는 pytest 자동 수집 대상이 아니어서 앞선 시험에서 놓쳤다. | [합성 Registry 재현](../../tests/retraining_registry_smoke.py) |
 
 ### 시험 결과
@@ -75,9 +75,9 @@
 
 | 지적 | 원인 (Airflow 3.1.8) | 처리 | 코드 |
 | --- | --- | --- | --- |
-| 작업 시간 초과 시 `status.json`이 `running`으로 남음 | `AirflowTaskTimeout`은 `BaseException`을 상속해(`airflow/exceptions.py:92`) `except Exception`에 잡히지 않는다. | 서비스·관리자 요청의 상태 기록을 `except BaseException`으로 바꿔 `failed`·`timeout`·실패 단계를 남기고 원래 오류를 다시 던진다. 재시도하면 다음 시도가 `running`으로 다시 기록한다. | [서비스 요청](../../airflow/dags/fraudops_retraining_service.py) · [관리자 요청](../../airflow/dags/fraudops_retraining_admin.py) |
-| 학습이 두 번 다 멈추면 메일이 오지 않음 | 학습 60분×2 + 대기 1분 = 121분으로 전체 제한 120분에 먼저 걸린다. 전체 제한에 걸리면 스케줄러가 실행 중 작업을 실패가 아닌 생략(skipped)으로 바꾸고 DAG 실패 콜백만 부른다(`jobs/scheduler_job_runner.py:2006-2050`, `msg="timed_out"`). 작업 프로세스는 SIGTERM으로 종료되는데, SDK의 SIGTERM 처리기는 예외를 내지 않아(`sdk/execution_time/task_runner.py:1072-1079`) 요청 상태 기록 코드도 거치지 않는다. | ① 전체 제한 기본값을 180분으로 늘렸다. 모든 시도가 제한까지 가는 최장 경로가 178분(조회 10×2+1, 검사 15×2+1, 학습 60×2+1, 결과 5)이라 작업 단위 실패와 알림이 먼저 난다. ② DAG 실패 콜백을 추가했다. 전체 제한으로 멈춘 실행이면 요청 상태를 `failed`·`timeout`·`DagRunTimeout`으로 바꾸고 메일 1통을 보낸다. 일반 작업 실패(`task_failure`)는 오류 정보가 있는 작업 콜백에 맡겨 중복 메일을 막는다. | [재학습 DAG](../../airflow/dags/fraudops_retraining.py) · [실패 처리](../../airflow/dags/fraudops_retraining_failures.py) |
-| (급하지 않음) 메일 발송이 한 번 실패하면 같은 실행에서 다시 보내지 않음 | 발송 전에 실행별 표시 파일을 만들고 실패해도 남겨 두었다. | 발송이 실패하면 표시 파일을 지워, 같은 실행의 다음 실패 콜백(재실행 등)이 다시 보낼 수 있게 했다. | [실패 처리](../../airflow/dags/fraudops_retraining_failures.py) |
+| 작업 시간 초과 시 `status.json`이 `running`으로 남음 | `AirflowTaskTimeout`은 `BaseException`을 상속해(`airflow/exceptions.py:92`) `except Exception`에 잡히지 않는다. | 서비스·관리자 요청의 상태 기록을 `except BaseException`으로 바꿔 `failed`·`timeout`·실패 단계를 남기고 원래 오류를 다시 던진다. 재시도하면 다음 시도가 `running`으로 다시 기록한다. | [서비스 요청](https://github.com/Shinkyeongho/fraudops-mlops/blob/fce59f1/airflow/dags/fraudops_retraining_service.py) · [관리자 요청](https://github.com/Shinkyeongho/fraudops-mlops/blob/fce59f1/airflow/dags/fraudops_retraining_admin.py) |
+| 학습이 두 번 다 멈추면 메일이 오지 않음 | 학습 60분×2 + 대기 1분 = 121분으로 전체 제한 120분에 먼저 걸린다. 전체 제한에 걸리면 스케줄러가 실행 중 작업을 실패가 아닌 생략(skipped)으로 바꾸고 DAG 실패 콜백만 부른다(`jobs/scheduler_job_runner.py:2006-2050`, `msg="timed_out"`). 작업 프로세스는 SIGTERM으로 종료되는데, SDK의 SIGTERM 처리기는 예외를 내지 않아(`sdk/execution_time/task_runner.py:1072-1079`) 요청 상태 기록 코드도 거치지 않는다. | ① 전체 제한 기본값을 180분으로 늘렸다. 모든 시도가 제한까지 가는 최장 경로가 178분(조회 10×2+1, 검사 15×2+1, 학습 60×2+1, 결과 5)이라 작업 단위 실패와 알림이 먼저 난다. ② DAG 실패 콜백을 추가했다. 전체 제한으로 멈춘 실행이면 요청 상태를 `failed`·`timeout`·`DagRunTimeout`으로 바꾸고 메일 1통을 보낸다. 일반 작업 실패(`task_failure`)는 오류 정보가 있는 작업 콜백에 맡겨 중복 메일을 막는다. | [재학습 DAG](../../airflow/dags/fraudops_retraining.py) · [실패 처리](https://github.com/Shinkyeongho/fraudops-mlops/blob/fce59f1/airflow/dags/fraudops_retraining_failures.py) |
+| (급하지 않음) 메일 발송이 한 번 실패하면 같은 실행에서 다시 보내지 않음 | 발송 전에 실행별 표시 파일을 만들고 실패해도 남겨 두었다. | 발송이 실패하면 표시 파일을 지워, 같은 실행의 다음 실패 콜백(재실행 등)이 다시 보낼 수 있게 했다. | [실패 처리](https://github.com/Shinkyeongho/fraudops-mlops/blob/fce59f1/airflow/dags/fraudops_retraining_failures.py) |
 
 DAG 실패 콜백은 DAG 처리기(dag-processor)에서 실행된다. 팀 Kubernetes 구성은 Airflow를 `standalone` 한 컨테이너로 띄워 같은 환경 변수와 저장소(`FRAUDOPS_RETRAIN_OUTPUT`)를 쓴다. Airflow가 넘기는 콜백 정보는 두 가지 형태(마지막 작업 정보가 있는 경우, `dag`·`run_id`·`reason`만 있는 경우)이며 둘 다 시험했다.
 

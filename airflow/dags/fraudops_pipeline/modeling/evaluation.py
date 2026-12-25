@@ -1,10 +1,12 @@
 """Compare models on identical, chronologically held-out transactions."""
 
-import json
-
 import numpy as np
 import pandas as pd
 from sklearn.metrics import average_precision_score, confusion_matrix, precision_recall_curve
+
+from fraudops_pipeline.core.files import read_json, sha256
+from fraudops_pipeline.rules.model_contract import reference_algorithm
+from fraudops_pipeline.rules.score_policy import default_policy
 
 
 def checked_scores(values):
@@ -31,8 +33,6 @@ def pick_threshold(labels, scores):
 
 
 def evaluate(labels, scores, threshold, score_policy=None):
-    from fraudops_retraining_policy import default_policy
-
     policy = score_policy or default_policy()
     labels = np.asarray(labels)
     scores = checked_scores(scores)
@@ -44,8 +44,8 @@ def evaluate(labels, scores, threshold, score_policy=None):
              'block_or_above': scores >= block}
     bands = {name: {'normal': int((mask & (labels == 0)).sum()), 'fraud': int((mask & (labels == 1)).sum())}
              for name, mask in masks.items()}
-    # policy_bands keeps the earlier names, with the same counts, until the screen reads score_bands
-    # (request item 4). Its counts follow the run's policy, not the numbers in the names.
+    # policy_bands keeps the earlier names, with the same counts, until the screen reads score_bands.
+    # Its counts follow the run's policy, not the numbers in the names.
     legacy = dict(zip(('below_71', 'pass_71_to_below_81', 'block_81_or_above'), bands.values()))
     return {'pr_auc': float(average_precision_score(labels, scores)), 'threshold': threshold,
             'precision': tp / max(1, tp + fp), 'recall': tp / (tp + fn), 'f1': 2 * tp / (2 * tp + fp + fn),
@@ -54,21 +54,17 @@ def evaluate(labels, scores, threshold, score_policy=None):
 
 
 def compare_reference(snapshot, validation, candidate, independent_threshold, as_of_day, score_policy=None):
-    from fraudops_retraining_candidate import sha256
-
     score_path = snapshot / 'reference_scores.csv'
     meta_path = snapshot / 'reference.json'
     if not score_path.exists() and not meta_path.exists():
         return {'status': 'not_evaluated', 'reason': 'reference_scores_missing'}
     if not independent_threshold:
         raise ValueError('Reference comparison requires a separate calibration.csv')
-    meta = json.loads(meta_path.read_text(encoding='utf-8-sig'))
+    meta = read_json(meta_path)
     if meta['validation_sha256'] != sha256(snapshot / 'validation.csv') or meta['as_of_day'] != as_of_day:
         raise ValueError('Reference was scored on a different validation snapshot')
     kind = meta['kind']
     version = str(meta['model_version'])
-    from fraudops_retraining_contract import reference_algorithm
-
     algorithm = reference_algorithm(meta, allow_offline=True)
     scores = pd.read_csv(score_path, dtype={'TransactionID': 'string'})
     reference = evaluate(validation.isFraud, align_scores(validation.TransactionID, scores), meta['threshold'],

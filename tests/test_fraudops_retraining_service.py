@@ -11,9 +11,11 @@ import pandas as pd
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'airflow'/'dags'))
-from fraudops_retraining_service import assess_rows, prepare_service_snapshot, run_service_request, validate_request
-from fraudops_retraining_team import use_ml_source
-from fraudops_retraining_policy import default_policy
+from fraudops_pipeline.data.service_rows import assess_rows, prepare_service_snapshot
+from fraudops_pipeline.requests.service import run_service_request
+from fraudops_pipeline.rules.service_request import validate_request
+from fraudops_pipeline.rules.team_ml import use_ml_source
+from fraudops_pipeline.rules.score_policy import default_policy
 
 
 def fixture():
@@ -61,7 +63,7 @@ class ServiceRequestTests(unittest.TestCase):
         self.assertEqual(result['evidence_source'],'injected_fixture')
 
     def test_two_candidate_request_keeps_insufficient_label_skip(self):
-        with patch('fraudops_retraining_service.run_candidate') as train:
+        with patch('fraudops_pipeline.modeling.comparison_store.run_candidate') as train:
             result = run_service_request(self.request, self.root, run_id='both-skip',
                                          candidate_model='both', settings=self.settings,
                                          row_loader=lambda *_: fixture())
@@ -75,9 +77,9 @@ class ServiceRequestTests(unittest.TestCase):
                 counts = {'new_confirmed': new_confirmed, 'new_fraud': 50,
                           'train_rows': 10250, 'train_fraud': total_fraud}
                 selection = {'included_transaction_ids': [1]}
-                with patch('fraudops_retraining_service.assess_rows',
+                with patch('fraudops_pipeline.requests.service.assess_rows',
                            return_value=(selection, counts, None, None)), \
-                     patch('fraudops_retraining_service.run_candidate') as train:
+                     patch('fraudops_pipeline.modeling.comparison_store.run_candidate') as train:
                     result = run_service_request(
                         {**request, 'request_id': f'gate-{total_fraud}-{new_confirmed}'}, self.root,
                         run_id='boundary', settings=self.settings, row_loader=lambda *_: fixture(), phase='assess')
@@ -105,7 +107,8 @@ class ServiceRequestTests(unittest.TestCase):
         self.assertEqual(counts['train_fraud'],2)
 
     def test_new_request_reuses_only_a_completed_identical_comparison(self):
-        from fraudops_retraining_candidate import sha256, snapshot_paths
+        from fraudops_pipeline.core.files import sha256
+        from fraudops_pipeline.data.snapshot import snapshot_paths
 
         counts = {'new_confirmed': 10000, 'new_fraud': 300, 'train_fraud': 300, 'train_rows': 10000}
         selection = {'included_transaction_ids': [1]}
@@ -133,9 +136,9 @@ class ServiceRequestTests(unittest.TestCase):
             return self.run_service({**self.request, 'request_id': request_id})
 
         with patch('importlib.metadata.version', return_value='fixture-version'), \
-             patch('fraudops_retraining_service.assess_rows', return_value=(selection, counts, None, None)), \
-             patch('fraudops_retraining_service.prepare_service_snapshot', side_effect=prepare), \
-             patch('fraudops_retraining_service.run_candidate', side_effect=[
+             patch('fraudops_pipeline.requests.service.assess_rows', return_value=(selection, counts, None, None)), \
+             patch('fraudops_pipeline.requests.service.prepare_service_snapshot', side_effect=prepare), \
+             patch('fraudops_pipeline.modeling.comparison_store.run_candidate', side_effect=[
                  RuntimeError('fixture training failure')]) as fit:
             with self.assertRaisesRegex(RuntimeError, 'fixture training failure'):
                 request('first')
@@ -158,10 +161,17 @@ class ServiceRequestTests(unittest.TestCase):
             self.assertFalse(changed['reused_comparison'])
             self.assertNotEqual(first['comparison_key'], changed['comparison_key'])
             self.assertEqual(fit.call_count, 3)
+            # A comparison finished under a lower minimum must not answer for the higher one.
+            with patch.dict(os.environ, {'FRAUDOPS_MIN_EVALUATION_FRAUD': '5000'}):
+                stricter = request('fourth')
+            self.assertFalse(stricter['reused_comparison'])
+            self.assertNotEqual(changed['comparison_key'], stricter['comparison_key'])
+            self.assertEqual(fit.call_count, 4)
+            self.assertTrue(request('fifth')['reused_comparison'])
 
     def test_same_request_is_reused_and_changed_request_rejected(self):
         first=self.run_service()
-        with patch('fraudops_retraining_service.query_service_rows',side_effect=AssertionError('must not query')):
+        with patch('fraudops_pipeline.requests.service.query_service_rows',side_effect=AssertionError('must not query')):
             second=run_service_request(self.request,self.root,run_id='second',settings=self.settings)
         self.assertEqual(second['state'],first['state'])
         with self.assertRaisesRegex(ValueError,'different inputs'):
@@ -204,12 +214,12 @@ class ServiceRequestTests(unittest.TestCase):
         self.assertEqual(result['selection']['excluded_transactions'][0]['reason'],'transaction_not_found')
 
     def test_fetch_and_assess_reuse_cached_query_without_training(self):
-        with patch('fraudops_retraining_service.run_candidate') as train:
+        with patch('fraudops_pipeline.modeling.comparison_store.run_candidate') as train:
             fetched=run_service_request(self.request,self.root,run_id='staged',settings=self.settings,
                 row_loader=lambda *_:fixture(),phase='fetch')
             self.assertEqual(fetched['phase'],'queried')
             self.assertNotIn('counts',fetched)
-            with patch('fraudops_retraining_service.query_service_rows',side_effect=AssertionError('second query')):
+            with patch('fraudops_pipeline.requests.service.query_service_rows',side_effect=AssertionError('second query')):
                 checked=run_service_request(self.request,self.root,run_id='staged',settings=self.settings,phase='assess')
             self.assertEqual(checked['state'],'skipped')
             self.assertEqual(checked['evidence_source'],'injected_fixture')
@@ -222,7 +232,7 @@ class ServiceRequestTests(unittest.TestCase):
         rows.labeled_at='2026-12-03T00:00:00Z'
         request={**self.request,'selected_transaction_ids':[1]}
         with patch('config.RETRAIN_MIN_NEW_LABELS', 2), patch('config.RETRAIN_MIN_NEW_FRAUD', 1):
-            with patch('fraudops_retraining_service.run_candidate') as train:
+            with patch('fraudops_pipeline.modeling.comparison_store.run_candidate') as train:
                 checked=run_service_request(request,self.root,run_id='staged',settings=self.settings,
                     row_loader=lambda *_:rows,phase='assess')
         train.assert_not_called()

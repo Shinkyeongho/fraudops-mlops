@@ -106,7 +106,7 @@ v1 검증 구간 단계 비율(서정길님 [threshold-policy-bands.csv](../thre
 
 ## 4. 감시 DAG
 
-- **구성**: [`fraudops_drift_monitor`](../../../../airflow/dags/fraudops_drift_monitor.py)는 `measure_distribution`에서 `finalize_result`로 이어집니다. 최종 태스크 반환값(XCom `return_value`)이 [인계서](../../../drift-monitoring-handoff.md)와 [백엔드 응답 모델](../../../../backend/drift.py)의 `schema_version 1`입니다. 계산은 [`fraudops_drift_report.py`](../../../../airflow/dags/fraudops_drift_report.py)에 있습니다.
+- **구성**: [`fraudops_drift_monitor`](../../../../airflow/dags/fraudops_drift_monitor.py)는 `measure_distribution`에서 `finalize_result`로 이어집니다. 최종 태스크 반환값(XCom `return_value`)이 [인계서](../../../drift-monitoring-handoff.md)와 [백엔드 응답 모델](../../../../backend/drift.py)의 `schema_version 1`입니다. 계산은 [`fraudops_drift_report.py`](https://github.com/Shinkyeongho/fraudops-mlops/blob/fce59f1/airflow/dags/fraudops_drift_report.py)에 있습니다.
 - **조회**: 실행마다 DB를 한 번 조회하며, 기준·비교 두 구간만 읽고 그 사이 기간은 읽지 않습니다. 인계서가 정한 컬럼만 읽고(`predictions`는 `prediction_id, transaction_id, risk_score, model_version`), 결제 정책(`score_policies`)도 시작할 때 한 번 읽습니다. 재현율은 그 정책의 추가 인증·차단 점수로 계산하고, 결과의 `score_policy`에 기록합니다.
 - **집계 단위**: 거래 한 건과 모델 숫자 버전 하나를 단위로 하고, 점수가 있는 첫 예측만 씁니다. 버전이 다른 점수는 섞지 않습니다. 결과에는 집계값만 있고 거래 원본·피처는 없습니다.
 - **실행 방식**: 정기 실행은 기본으로 꺼져 있습니다(`FRAUDOPS_DRIFT_SCHEDULE`). 시험 결과를 정기 실행이 덮어쓰지 않게 하려는 것입니다. 정기 실행을 켜면 고정 기준 기간(`FRAUDOPS_DRIFT_BASELINE_START/END`)이 있어야 하고, 비교 기간은 실행일 자정 전 7일입니다. 조회 실패는 1회 재시도하고, 최종 실패만 기존 재학습과 같은 메일 콜백으로 알립니다.

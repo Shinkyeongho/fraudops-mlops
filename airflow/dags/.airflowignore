@@ -1,0 +1,2 @@
+# Helper code of the DAGs, not DAG files: Airflow imports it on use instead of scanning it.
+fraudops_pipeline/

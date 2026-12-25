@@ -12,12 +12,14 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'airflow/dags'))
-from fraudops_retraining_contract import reference_algorithm, validate_model_features
-from fraudops_retraining_admin import run_admin_request
-from fraudops_retraining_candidate import sha256
-from fraudops_retraining_evaluation import compare_reference, evaluate
-from fraudops_retraining_service import run_service_request
-from fraudops_retraining_team import fit_team_candidate, score_registered_reference, use_ml_source
+from fraudops_pipeline.rules.model_contract import reference_algorithm, validate_model_features
+from fraudops_pipeline.requests.admin import run_admin_request
+from fraudops_pipeline.core.files import sha256
+from fraudops_pipeline.modeling.evaluation import compare_reference, evaluate
+from fraudops_pipeline.requests.service import run_service_request
+from fraudops_pipeline.modeling.reference import score_registered_reference
+from fraudops_pipeline.modeling.team_candidate import fit_team_candidate
+from fraudops_pipeline.rules.team_ml import use_ml_source
 
 
 class FixedCandidate:
@@ -107,7 +109,7 @@ class XGBoostCompatibilityTests(unittest.TestCase):
                 root / 'reference_scores.csv', index=False)
             (root / 'reference.json').write_text(json.dumps({'kind': 'mlflow_xgboost', 'algorithm': 'xgboost',
                 'model_version': '2', 'validation_sha256': sha256(root / 'validation.parquet'), 'as_of_day': 3}))
-            with patch('fraudops_retraining_team.make_model', return_value=FixedCandidate()):
+            with patch('fraudops_pipeline.modeling.team_candidate.make_model', return_value=FixedCandidate()):
                 result = fit_team_candidate(root, (frame, frame, ['C1'], frame), bundle, 3, 'lightgbm')
             self.assertEqual(result['comparison']['reference_algorithm'], 'xgboost')
             self.assertIn('approved', result['comparison'])

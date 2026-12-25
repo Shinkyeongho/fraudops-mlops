@@ -1,65 +1,25 @@
-"""Failure handling shared by the retraining DAG: cause codes, retry policy and final-failure alerts.
+"""Retry policy of the tasks and the alert mail of a run that finally failed.
 
-Rules (feedback 12-21 items 7, 9, 11):
-- Data and request errors fail immediately; retrying cannot fix them.
-- Connection, timeout and other runtime errors keep the task's configured retry.
-- Only the final failure of a run sends one alert. A failed alert is logged, never changes the
-  task's original failed state, and gives its claim back so a later callback of the run can retry.
-- A run stopped by dagrun_timeout is reported by the DAG callback: Airflow skips its running task,
-  so no task callback runs and the request status is set to failed here.
-- Status files and alerts record a cause code, the exception type and the phase.
-  They never include the exception message, transaction contents, labels or credentials.
+- Data and request errors fail at once; retrying cannot fix them. Connection, timeout and other
+  runtime errors keep the task's configured retry.
+- One run sends one alert, after its last retry. A failed alert is logged, never changes the task's
+  state, and gives its claim back so that a later callback of the run can try again.
+- A run stopped by dagrun_timeout is reported by the DAG callback: Airflow skips its running task, so
+  no task callback runs and the request status is set to failed here.
 """
 
 from datetime import datetime, timezone
 import importlib
-import json
 import logging
 import os
 from pathlib import Path
 
+from fraudops_pipeline.core.files import short_key, write_json
+from fraudops_pipeline.data.request_store import REQUEST_FOLDERS, RequestFolder
+from fraudops_pipeline.rules.error_codes import (NON_RETRYABLE, TIMEOUT, UNEXPECTED, classify_error,
+                                                 failure_fields)
+
 LOGGER = logging.getLogger(__name__)
-
-# Cause codes written to status.json and to the alert mail.
-INPUT_VALIDATION = 'input_validation'   # request, snapshot or schema contract violated
-DATA_MISSING = 'data_missing'           # required file or column not found
-REQUEST_LOCKED = 'request_locked'       # the same request is already running
-DB_UNAVAILABLE = 'db_unavailable'       # MySQL connection or query failure
-REGISTRY_UNAVAILABLE = 'registry_unavailable'  # MLflow Tracking/Registry failure
-TIMEOUT = 'timeout'
-CONNECTION = 'connection'
-UNEXPECTED = 'unexpected'
-
-NON_RETRYABLE = {INPUT_VALIDATION, DATA_MISSING}
-
-
-def classify_error(error):
-    """Return a stable cause code for an exception without reading its message."""
-    module = type(error).__module__ or ''
-    names = {klass.__name__ for klass in type(error).__mro__}
-    if 'Timeout' in names and module.startswith('filelock'):
-        return REQUEST_LOCKED
-    if module.startswith('pymysql') or module.startswith('sqlalchemy'):
-        return DB_UNAVAILABLE
-    if module.startswith('mlflow'):
-        return REGISTRY_UNAVAILABLE
-    if 'ScoreError' in names:  # ml/serving/predictor.py: input contract, sample score or bundle hash check failed
-        return INPUT_VALIDATION
-    if isinstance(error, TimeoutError) or 'AirflowTaskTimeout' in names:
-        return TIMEOUT
-    if isinstance(error, (FileNotFoundError, NotADirectoryError)):
-        return DATA_MISSING
-    if isinstance(error, (ConnectionError, OSError)):
-        return CONNECTION
-    if isinstance(error, (ValueError, TypeError, KeyError, IndexError)):
-        return INPUT_VALIDATION
-    return UNEXPECTED
-
-
-def failure_fields(error, phase):
-    """Fields stored with a failed status; safe to show to administrators."""
-    return {'error_type': type(error).__name__, 'error_code': classify_error(error), 'failed_phase': phase,
-            'failed_at': datetime.now(timezone.utc).isoformat(timespec='seconds')}
 
 
 def _fail_exception():
@@ -84,7 +44,7 @@ def run_with_retry_policy(phase, function, *args, **kwargs):
 
 
 def _load_sender():
-    """Return backend.smtp_mail.send_mail(*, to, subject, body) shipped in the Airflow runtime image (cf6dce6)."""
+    """Return backend.smtp_mail.send_mail(*, to, subject, body), which the Airflow runtime image contains."""
     module_name = os.getenv('FRAUDOPS_MAILER_MODULE', 'backend.smtp_mail')
     try:
         return importlib.import_module(module_name).send_mail
@@ -99,8 +59,8 @@ def _original_error(context):
     return error
 
 
-def _claim_alert(run_id):
-    """Create one marker per run so a run sends at most one alert, even if callbacks repeat.
+def _claim_alert(run_id, folder):
+    """Create one marker per run and folder so a run sends at most one mail of a kind, even if callbacks repeat.
 
     Returns the marker path (None when no output folder is configured), or False when another
     callback of the same run already claimed it.
@@ -108,9 +68,7 @@ def _claim_alert(run_id):
     root = os.getenv('FRAUDOPS_RETRAIN_OUTPUT')
     if not root:
         return None
-    import hashlib
-
-    marker = Path(root) / 'failure-alerts' / f'{hashlib.sha256(run_id.encode()).hexdigest()[:24]}.sent'
+    marker = Path(root) / folder / f'{short_key(run_id)}.sent'
     marker.parent.mkdir(parents=True, exist_ok=True)
     try:
         marker.touch(exist_ok=False)
@@ -146,15 +104,15 @@ def build_alert(context):
                        log_url=getattr(ti, 'log_url', None), lead='재학습 DAG가 자동 재시도 후 최종 실패했습니다.')
 
 
-def _send_once(run_id, make_alert):
-    """Send one alert per run. A failed send gives the claim back so a later callback can retry."""
+def send_once(run_id, make_alert, folder='failure-alerts'):
+    """Send one mail per run and folder. A failed send gives the claim back so a later call can try again."""
     recipient = os.getenv('FRAUDOPS_ALERT_EMAIL_TO')
     send_mail = _load_sender()
     if not recipient or send_mail is None:
         LOGGER.warning('alert_not_sent run_id=%s reason=%s', run_id,
                        'recipient_not_configured' if not recipient else 'mailer_not_available')
         return False
-    marker = _claim_alert(run_id)
+    marker = _claim_alert(run_id, folder)
     if marker is False:
         LOGGER.info('alert_already_sent run_id=%s', run_id)
         return False
@@ -172,37 +130,33 @@ def notify_final_failure(context):
     """Task on_failure_callback. Airflow calls it only after the last retry has failed."""
     try:
         run_id = context['dag_run'].run_id
-        if _send_once(run_id, lambda: build_alert(context)):
+        if send_once(run_id, lambda: build_alert(context)):
             LOGGER.info('alert_sent run_id=%s task=%s', run_id, context['ti'].task_id)
     except Exception as error:  # an alert failure must not mask the original task failure
         LOGGER.error('alert_failed error_type=%s', type(error).__name__)
 
 
-def _request_status_path(conf):
-    """status.json of the service or admin request a run works on, or None for snapshot runs."""
-    import hashlib
-
+def _request_folder(conf):
+    """The folder of the request that a run works on, or None for snapshot runs."""
     root = os.getenv('FRAUDOPS_RETRAIN_OUTPUT')
-    for key, folder in (('service_request', 'service-requests'), ('admin_request', 'admin-requests')):
-        payload = conf.get(key)
+    for kind in REQUEST_FOLDERS:
+        payload = conf.get(kind)
         request_id = payload.get('request_id') if isinstance(payload, dict) else None
         if root and isinstance(request_id, str):
-            return Path(root) / folder / hashlib.sha256(request_id.encode()).hexdigest()[:24] / 'status.json'
+            return RequestFolder(root, kind, request_id)
     return None
 
 
 def mark_interrupted_request(conf, run_id, fields):
     """Record a run that Airflow stopped from outside. Its task never reached an except block."""
-    from fraudops_retraining_admin import write_status
-
-    path = _request_status_path(conf or {})
-    if path is None or not path.exists():
+    folder = _request_folder(conf or {})
+    if folder is None:
         return False
-    status = json.loads(path.read_text(encoding='utf-8'))
+    status = folder.status()
     if status.get('state') != 'running' or run_id not in status.get('dag_run_ids', []):
         return False
     status.update(state='failed', **fields)
-    write_status(path, status)
+    write_json(folder.status_path, status)
     return True
 
 
@@ -230,7 +184,7 @@ def notify_run_failure(context):
                 else '재학습 DAG 실행이 실패로 끝났습니다.')
         alert = lambda: _alert_text(dag_id=dag_id, run_id=run_id, task_id=task_id, fields=fields,  # noqa: E731
                                     log_url=getattr(ti, 'log_url', None), lead=lead)
-        if _send_once(run_id, alert):
+        if send_once(run_id, alert):
             LOGGER.info('alert_sent run_id=%s reason=%s', run_id, reason)
     except Exception as error:  # a callback failure must not hide the run failure
         LOGGER.error('alert_failed error_type=%s', type(error).__name__)
