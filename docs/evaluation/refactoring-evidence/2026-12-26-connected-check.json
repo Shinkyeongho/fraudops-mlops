@@ -1,0 +1,209 @@
+{
+ "checked_on": "2026-12-26",
+ "original_commit": "fce59f1",
+ "refactored_commit": "6818b09",
+ "environment": {
+  "note": "A test environment made for this check. The team servers were not used.",
+  "kubernetes": "k3s v1.34.1",
+  "mysql": "8.4.13",
+  "mlflow_server": "3.18.1",
+  "airflow": "3.1.8",
+  "backend_packages": {
+   "python": "3.13",
+   "pandas": "3.1.2",
+   "lightgbm": "4.7.0",
+   "mlflow": "3.18.1"
+  },
+  "airflow_packages": {
+   "python": "3.12",
+   "pandas": "2.3.3",
+   "torch": "left out"
+  }
+ },
+ "initial_training_full_data": {
+  "data": "IEEE-CIS, all 590,540 transactions",
+  "cpus": 1,
+  "torch": "2.15.0+cpu",
+  "mlflow_records_compared": 130,
+  "mlflow_records_different": 0,
+  "files_different": 0,
+  "files_same_except_time_fields": [
+   "artifacts/meta.json",
+   "artifacts/metrics.json",
+   "artifacts/model_comparison.csv",
+   "artifacts/models/1/manifest.json",
+   "artifacts/models/1/meta.json",
+   "data/bronze/train_identity.parquet",
+   "data/bronze/train_transaction.parquet"
+  ],
+  "files_identical": {
+   "artifacts/champion_by_split.csv": "31e7f39fd4a888f5885426e42f6964b4c0b37fdc17d3a3471cf464bd7336431c",
+   "artifacts/champion_policy_by_split.csv": "0d11ef81d76ec9687dd3c2391fc47c05fc771fd1fbcd950ccfb1615b8db32093",
+   "artifacts/feature_builder.json": "6add8f98c18fbe6480aedd24d036abfc5757681a8f02c723928bc9340f502b4f",
+   "artifacts/feature_builder.pkl": "5e8dc3544916ac52c46c1d395a745b8276545d2ba5d3731106f59ed7fd433fec",
+   "artifacts/feature_list.json": "edb09c773316fc43ae72ebab3983999b591cf9e221eee4107456ae0b50117269",
+   "artifacts/figures/01_model_comparison.png": "bb3bf5abd762463defc8f383563516af9b618ed402d33c6436b350c328b7a170",
+   "artifacts/figures/02_pr_curve.png": "e5abe38f940a56df3735f794e325b6438d09222d403a3d8ef744f869611ecc6b",
+   "artifacts/figures/03_confusion_matrix.png": "2c18ec214a6d631b9081e59f1522b6c8669ee7321ec871c7a074975c5ec5a930",
+   "artifacts/figures/04_score_distribution.png": "3b41482782a76846431062514697d7461aa2f54375567f129cfbae3ed669fdb1",
+   "artifacts/figures/05_feature_importance.png": "f288a1b8e814264d4d6bc75b9635ee907109cbceaed1a4946099217d9d53afcd",
+   "artifacts/figures/06_metrics_by_split.png": "5b87d205922eda71bf520ab30057f8fc73b372b2891c7255ccd80a0ef439cbe7",
+   "artifacts/models/1/feature_builder.pkl": "5e8dc3544916ac52c46c1d395a745b8276545d2ba5d3731106f59ed7fd433fec",
+   "artifacts/models/1/feature_list.json": "edb09c773316fc43ae72ebab3983999b591cf9e221eee4107456ae0b50117269",
+   "artifacts/models/1/input_schema.json": "8b3fc74d62e1454ebd5dad445445c125d54b0023dd7fe88259b945f6e1644935",
+   "artifacts/models/1/samples.json": "f8599d739e9ec0dd940797f38af2f4acb738b65843551a4a44dd0c4705755523",
+   "artifacts/uid_stats.parquet": "3d9b1c232cef16f23484a2a4a08b9b3cbeb3039b48953219cb2d9a6697637a13",
+   "artifacts/valid_predictions.parquet": "ebf649157f586f82d6ef3b7f8e7d838b6d049caba5adc392d6299e31d4e0e951",
+   "data/gold/final.parquet": "909dc1ab93880605fbba5bd20f3bfe128de4f6f2ed7f00e2e79bbd26bf351cf2",
+   "data/gold/sim.parquet": "1b696844aa699c25bf75aebf5bbced3dccb34250f87bdf7b17593bcb5fd92ae3",
+   "data/gold/train.parquet": "3a5746b1a7afac28815f374951281e4ac1fe9c8041d2aaf704007c2c51be923b",
+   "data/gold/valid.parquet": "b1b14fce2a60e6cec4dde63eeb7139af859257491f74b1750d9345e3e49a8323",
+   "data/silver/train.parquet": "39386699c12e8556889068e6900a2f35e0533fe7018b4f7251e183b2b0af393d"
+  },
+  "validation_metrics": {
+   "logistic_regression": {
+    "pr_auc": 0.4882,
+    "roc_auc": 0.8714,
+    "precision": 0.1985,
+    "recall": 0.7001,
+    "f1": 0.3094
+   },
+   "decision_tree": {
+    "pr_auc": 0.4425,
+    "roc_auc": 0.8509,
+    "precision": 0.1238,
+    "recall": 0.7686,
+    "f1": 0.2133
+   },
+   "random_forest": {
+    "pr_auc": 0.5562,
+    "roc_auc": 0.9083,
+    "precision": 0.2778,
+    "recall": 0.7004,
+    "f1": 0.3978
+   },
+   "lightgbm": {
+    "pr_auc": 0.6664,
+    "roc_auc": 0.9289,
+    "precision": 0.4186,
+    "recall": 0.7001,
+    "f1": 0.5239
+   },
+   "pytorch_mlp": {
+    "pr_auc": 0.5573,
+    "roc_auc": 0.899,
+    "precision": 0.2666,
+    "recall": 0.7001,
+    "f1": 0.3862
+   }
+  }
+ },
+ "backend_with_model_v1": {
+  "payments": 400,
+  "reads": 57,
+  "different": 0
+ },
+ "connected_run": {
+  "replayed_payments": {
+   "total": 58,
+   "approved": 52,
+   "auth_required": 1,
+   "blocked": 5
+  },
+  "retraining": [
+   {
+    "run_id": "fraudops-review-91e3be63addaaa8494cfed1d78d5301c",
+    "result": "skipped, selected transactions outside_data_range. The Airflow pod was evicted for low disk space during this run and the run continued after the restart."
+   },
+   {
+    "run_id": "fraudops-review-fd823105f9673988e5d98c98b14deb77",
+    "result": "failed, a period setting that was not UTC midnight; failure mail sent"
+   },
+   {
+    "run_id": "fraudops-review-77106f824fb75545ea7f18a735db80bf",
+    "result": "skipped, selected transactions held_out_transaction"
+   },
+   {
+    "run_id": "fraudops-review-455b4ffe31173b9549e9446cfa37fa27",
+    "result": "failed, stored inputs with and without has_identity"
+   },
+   {
+    "run_id": "fraudops-review-7fd62968ba7f213ce30bdb22344d57c5",
+    "selected": "lightgbm",
+    "evaluation_rows": 19577,
+    "evaluation_fraud": 752,
+    "v1_pr_auc": 0.486587,
+    "candidates": {
+     "lightgbm": {
+      "pr_auc": 0.548032,
+      "approved": true,
+      "fraud_below_auth": 486,
+      "normal_blocked": 35,
+      "failed_checks": []
+     },
+     "xgboost": {
+      "pr_auc": 0.543753,
+      "approved": false,
+      "fraud_below_auth": 516,
+      "normal_blocked": 29,
+      "failed_checks": [
+       "81점+ Recall 유지",
+       "71점+ Recall 유지"
+      ]
+     }
+    },
+    "result": "completed; registration stopped at the score check (largest gap 1.40e-05, also with the original code)"
+   },
+   {
+    "run_id": "fraudops-review-3e68070b6d1263cc4c0acbff22f2ea2a",
+    "selected": "lightgbm",
+    "evaluation_rows": 19577,
+    "evaluation_fraud": 752,
+    "v1_pr_auc": 0.486587,
+    "candidates": {
+     "lightgbm": {
+      "pr_auc": 0.542142,
+      "approved": true,
+      "fraud_below_auth": 480,
+      "normal_blocked": 38,
+      "failed_checks": []
+     },
+     "xgboost": {
+      "pr_auc": 0.546568,
+      "approved": false,
+      "fraud_below_auth": 512,
+      "normal_blocked": 28,
+      "failed_checks": [
+       "81점+ Recall 유지",
+       "71점+ Recall 유지"
+      ]
+     }
+    },
+    "result": "completed with the two problems fixed; registered as version 2 (largest gap 8.5e-17)"
+   }
+  ],
+  "transitions": [
+   {
+    "action": "promote",
+    "from": 1,
+    "to": 2,
+    "requested_at": "2026-12-25T18:33:37Z",
+    "finished_at": "2026-12-25T18:33:59Z",
+    "payments_scored_after": 7
+   },
+   {
+    "action": "rollback",
+    "from": 2,
+    "to": 1,
+    "requested_at": "2026-12-25T18:34:44Z",
+    "finished_at": "2026-12-25T18:35:07Z",
+    "payments_scored_after": 6
+   }
+  ],
+  "drift_monitor": {
+   "run_id": "stack-drift-3",
+   "state": "success"
+  },
+  "page_errors": 0
+ }
+}
