@@ -6,9 +6,6 @@ backend/**
 !airflow/dags/
 !airflow/dags/fraudops_retraining*.py
 !airflow/dags/fraudops_drift*.py
-!airflow/dags/.airflowignore
-!airflow/dags/fraudops_pipeline/
-!airflow/dags/fraudops_pipeline/**
 !ml/
 !ml/config.py
 !ml/training/

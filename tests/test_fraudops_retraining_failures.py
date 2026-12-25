@@ -16,8 +16,8 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'airflow' / 'dags'))
 from fraudops_retraining import retraining_dag
-from fraudops_pipeline.monitoring import alerts as failures
-from fraudops_pipeline.requests.service import resolve_reference_version, run_service_request
+import fraudops_retraining_failures as failures
+from fraudops_retraining_service import resolve_reference_version, run_service_request
 
 
 def failure_context(error, run_id='manual__2026-12-21T03:00:00+00:00', task_id='fetch_transactions'):
@@ -260,7 +260,7 @@ class ReferenceVersionTests(unittest.TestCase):
         with patch.dict(os.environ, {'MLFLOW_TRACKING_URI': 'http://mlflow.test',
                                      'FRAUDOPS_ML_SOURCE': str(ROOT / 'ml')}), \
                 patch('mlflow.set_tracking_uri'), patch('mlflow.MlflowClient', return_value=client):
-            from fraudops_pipeline.rules.team_ml import use_ml_source
+            from fraudops_retraining_team import use_ml_source
 
             use_ml_source(os.environ['FRAUDOPS_ML_SOURCE'])
             self.assertEqual(resolve_reference_version('champion'), '3')
@@ -312,7 +312,7 @@ class TimeoutStatusTests(unittest.TestCase):
 
     def test_admin_request_timeout_is_recorded_as_failed(self):
         from airflow.exceptions import AirflowTaskTimeout
-        from fraudops_pipeline.requests import admin
+        import fraudops_retraining_admin as admin
 
         payload = {'request_id': 'admin-5', 'transaction_ids': [5], 'id_namespace': 'snapshot_transaction_id'}
         with TemporaryDirectory() as directory, \

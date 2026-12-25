@@ -4,8 +4,8 @@ import shutil
 from tempfile import TemporaryDirectory
 
 import pandas as pd
-from fraudops_pipeline.core.files import sha256
-from fraudops_pipeline.modeling.team_candidate import fit_candidate_group
+from fraudops_retraining_candidate import sha256
+from fraudops_retraining_team import fit_candidate_group
 from config import CANDIDATE_PARAMS
 
 source = Path('/snapshot')

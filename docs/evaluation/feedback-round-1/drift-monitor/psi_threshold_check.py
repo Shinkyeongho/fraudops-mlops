@@ -16,7 +16,7 @@ import numpy as np
 from scipy import stats
 
 sys.path.insert(0, str(Path(sys.argv[1]).resolve()))  # airflow/dags
-from fraudops_pipeline.monitoring.drift_report import psi  # noqa: E402
+from fraudops_drift_report import psi  # noqa: E402
 
 B = 10
 rng = np.random.default_rng(20261221)
@@ -56,6 +56,6 @@ for n, m, reps in [(16, 100, 20000), (100, 100, 20000), (400, 400, 20000), (1000
 
 anchors = {f'{s:.2f}_sd': population_psi(s) for s in (0.1, 0.2, 0.25, 0.3, 0.32, 0.4, 0.5, 0.6)}
 print(json.dumps(anchors))
-out = {'bins': B, 'seed': 20261221, 'function': 'airflow/dags/fraudops_pipeline/monitoring/drift_report.py psi()',
+out = {'bins': B, 'seed': 20261221, 'function': 'airflow/dags/fraudops_drift_report.py psi()',
        'cases': cases, 'population_psi_by_mean_shift': anchors}
 Path(sys.argv[2]).write_text(json.dumps(out, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')

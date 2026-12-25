@@ -2,9 +2,8 @@
 사용(저장소 루트, PYTHONPATH=.:airflow/dags): python docs/evaluation/feedback-round-1/drift-monitor/grant_check.py"""
 from datetime import datetime, timezone
 
-from fraudops_pipeline.monitoring.drift_report import query_rows, read_windows
-from fraudops_pipeline.rules.score_policy import read_database_policy
-from fraudops_pipeline.rules.settings import database_connection
+from fraudops_drift_report import query_rows, read_windows
+from fraudops_retraining_policy import database_connection, read_database_policy
 
 print('checked_at', datetime.now(timezone.utc).isoformat(timespec='seconds'))
 windows = read_windows({'baseline_start': '2026-11-23T00:00:00Z', 'baseline_end': '2026-12-19T00:00:00Z',

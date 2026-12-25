@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -18,12 +19,11 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'airflow' / 'dags'))
 
-from fraudops_pipeline.rules import score_policy as policy_module
-from fraudops_pipeline.modeling.evaluation import evaluate
-from fraudops_pipeline.rules.score_policy import (default_policy, fix_run_policy, normalize_policy, policy_bands,
-                                                  read_database_policy, resolve_policy, same_contract)
-from fraudops_pipeline.modeling.team_candidate import compare_policy, fit_team_candidate
-from fraudops_pipeline.rules.team_ml import use_ml_source
+import fraudops_retraining_policy as policy_module
+from fraudops_retraining_evaluation import evaluate
+from fraudops_retraining_policy import (default_policy, fix_run_policy, normalize_policy, policy_bands,
+                                        read_database_policy, resolve_policy, same_contract)
+from fraudops_retraining_team import compare_policy, fit_team_candidate, use_ml_source
 
 V1 = normalize_policy({'policy_id': 1, 'signal': 51, 'auth': 71, 'block': 81}, 'database')
 V2 = normalize_policy({'policy_id': 2, 'signal': 51, 'auth': 66, 'block': 81}, 'database')
@@ -183,7 +183,7 @@ class PolicyComparisonTests(unittest.TestCase):
         self.assertEqual(changed['score_policy'], V2)
 
     def test_team_candidate_records_policy_in_metrics_and_comparison(self):
-        from fraudops_pipeline.core.files import sha256
+        from fraudops_retraining_candidate import sha256
 
         frame = pd.DataFrame({'TransactionID': ['a', 'b', 'c', 'd'], 'isFraud': [0, 1, 0, 1], 'C1': [1, 2, 1, 2]})
         with TemporaryDirectory() as directory:
@@ -198,7 +198,7 @@ class PolicyComparisonTests(unittest.TestCase):
                 root / 'reference_scores.csv', index=False)
             (root / 'reference.json').write_text(json.dumps({'kind': 'verified_v1_export', 'model_version': '1',
                 'validation_sha256': sha256(root / 'validation.parquet'), 'as_of_day': 302}), encoding='utf-8')
-            with patch('fraudops_pipeline.modeling.team_candidate.make_model', return_value=ScoresAt68()):
+            with patch('fraudops_retraining_team.make_model', return_value=ScoresAt68()):
                 report = fit_team_candidate(root, (frame, frame, ['C1'], frame), bundle, 302, 'lightgbm', V2)
         self.assertEqual(report['policy_metrics']['policy_version'], 'v2-51-66-81')
         self.assertEqual(report['policy_metrics']['at_step_up']['recall'], 1.0)  # 0.68 is at or above 66
@@ -214,7 +214,7 @@ class PolicyRunTests(unittest.TestCase):
         self.root = Path(self.temp.name)
 
     def test_service_request_keeps_the_policy_read_at_its_first_phase(self):
-        from fraudops_pipeline.requests.service import run_service_request
+        from fraudops_retraining_service import run_service_request
 
         settings = {'train_start': '2026-12-01T00:00:00Z', 'train_end': '2026-12-04T00:00:00Z',
                     'calibration_end': '2026-12-05T00:00:00Z', 'evaluation_end': '2026-12-06T00:00:00Z',
@@ -233,9 +233,8 @@ class PolicyRunTests(unittest.TestCase):
         self.assertEqual(contract['score_policy'], V1)
 
     def test_comparison_made_at_other_points_is_not_reused(self):
-        from fraudops_pipeline.modeling.comparison_store import train_or_reuse
-        from fraudops_pipeline.core.files import sha256
-        from fraudops_pipeline.data.snapshot import snapshot_paths
+        from fraudops_retraining_service import train_or_reuse
+        from fraudops_retraining_candidate import sha256, snapshot_paths
 
         snapshot = self.root / 'snapshot'
         snapshot.mkdir()
@@ -254,7 +253,7 @@ class PolicyRunTests(unittest.TestCase):
 
         with patch.dict(os.environ, {'FRAUDOPS_ML_SOURCE': str(ROOT / 'ml')}), \
              patch('importlib.metadata.version', return_value='fixture'), \
-             patch('fraudops_pipeline.modeling.comparison_store.run_candidate', side_effect=train) as fit:
+             patch('fraudops_retraining_service.run_candidate', side_effect=train) as fit:
             first = train_or_reuse(snapshot, self.root, 7, 'lightgbm', '1', counts, V1)
             again = train_or_reuse(snapshot, self.root, 7, 'lightgbm', '1', counts, V1)
             changed = train_or_reuse(snapshot, self.root, 7, 'lightgbm', '1', counts, V2)
@@ -264,7 +263,7 @@ class PolicyRunTests(unittest.TestCase):
         self.assertEqual(fit.call_count, 2)
 
     def test_admin_request_retry_keeps_its_first_policy(self):
-        from fraudops_pipeline.requests.admin import run_admin_request
+        from fraudops_retraining_admin import run_admin_request
 
         snapshot = self.root / 'snapshot'
         snapshot.mkdir()
@@ -274,17 +273,16 @@ class PolicyRunTests(unittest.TestCase):
                       'label_available_day': [4]}).to_csv(snapshot / 'validation.csv', index=False)
         (snapshot / 'feature_list.json').write_text('["C1"]')
         payload = {'request_id': 'admin-policy', 'id_namespace': 'snapshot_transaction_id', 'transaction_ids': ['1']}
-        with patch('fraudops_pipeline.requests.admin.run_candidate', side_effect=RuntimeError('stop')):
+        with patch('fraudops_retraining_admin.run_candidate', side_effect=RuntimeError('stop')):
             with self.assertRaises(RuntimeError):
                 run_admin_request(snapshot, self.root / 'out', payload, 4, run_id='run-1', score_policy=V1)
-        with patch('fraudops_pipeline.requests.admin.run_candidate', return_value={
+        with patch('fraudops_retraining_admin.run_candidate', return_value={
                 'status': 'skipped_insufficient_labels', 'counts': {}}) as fit:
             run_admin_request(snapshot, self.root / 'out', payload, 4, run_id='run-2', score_policy=V2)
         self.assertEqual(fit.call_args.kwargs['score_policy'], V1)
 
     def run_dag(self, conf, compared, current, registered=None):
-        from fraudops_pipeline.requests import snapshot as snapshot_run
-        from fraudops_pipeline.requests.run import Run
+        from fraudops_retraining import execute_snapshot_request
 
         result = {'status': 'candidate_ready', 'counts': {}, 'score_policy': compared,
                   'comparison': {'approved': True, 'status': 'serving_review_required'}}
@@ -292,12 +290,12 @@ class PolicyRunTests(unittest.TestCase):
         with patch.dict(os.environ, {'FRAUDOPS_RETRAIN_OUTPUT': str(self.root / 'out'),
                                      'FRAUDOPS_RETRAIN_SNAPSHOT': str(self.root / 'snapshot'),
                                      'FRAUDOPS_MODEL_ARTIFACTS': str(self.root / 'artifacts')}), \
-             patch('fraudops_pipeline.requests.snapshot.run_candidate', side_effect=lambda snapshot, output, *args, **kwargs: (
+             patch('fraudops_retraining.run_candidate', side_effect=lambda snapshot, output, *args, **kwargs: (
                  output.mkdir(parents=True), result)[1]) as fit, \
-             patch('fraudops_pipeline.requests.snapshot.current_policy', return_value=current), \
-             patch('fraudops_pipeline.modeling.registry.register_challenger', return_value=registered) as register:
+             patch('fraudops_retraining.current_policy', return_value=current), \
+             patch('fraudops_retraining_registry.register_challenger', return_value=registered) as register:
             (self.root / 'out').mkdir(exist_ok=True)
-            response = snapshot_run.train(Run('dag-run', conf), {})
+            response = execute_snapshot_request(SimpleNamespace(conf=conf, run_id='dag-run'))
         return response, fit, register
 
     def test_registration_is_blocked_when_the_policy_changed_after_comparison(self):
@@ -321,7 +319,7 @@ class PolicyRunTests(unittest.TestCase):
         self.assertEqual(response['score_policy'], default_policy())
 
     def test_registry_refuses_a_result_without_a_current_policy(self):
-        from fraudops_pipeline.modeling.registry import PolicyChanged, check_policy_current
+        from fraudops_retraining_registry import PolicyChanged, check_policy_current
 
         check_policy_current({'score_policy': V1}, V1)
         with self.assertRaisesRegex(PolicyChanged, 'v1-51-71-81 -> v2-51-66-81'):
@@ -330,7 +328,7 @@ class PolicyRunTests(unittest.TestCase):
             check_policy_current({}, V1)
 
     def test_service_requests_cannot_pass_their_own_points(self):
-        from fraudops_pipeline.requests.kinds import validate_conf
+        from fraudops_retraining import validate_conf
 
         with self.assertRaisesRegex(ValueError, 'from the database'):
             validate_conf({'service_request': {}, 'score_policy': {'signal': 51, 'auth': 66, 'block': 81}})

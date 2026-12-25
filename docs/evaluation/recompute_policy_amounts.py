@@ -9,9 +9,8 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'airflow' / 'dags'))
-from fraudops_pipeline.core.files import sha256
-from fraudops_pipeline.modeling.team_candidate import compare_policy
-from fraudops_pipeline.rules.team_ml import use_ml_source
+from fraudops_retraining_candidate import sha256
+from fraudops_retraining_team import compare_policy, use_ml_source
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--snapshot', type=Path, required=True)

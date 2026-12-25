@@ -9,7 +9,7 @@
 - DAG 이름은 fraudops_retraining, 태스크는 train_candidate다.
 - [백엔드 인수인계 문서](../../airflow/README-service-retraining.md)
 - [DAG 입력 JSON 예시](../../airflow/service-request.example.json)
-- [서비스 조회·조건 판정·학습 연결 코드](https://github.com/Shinkyeongho/fraudops-mlops/blob/fce59f1/airflow/dags/fraudops_retraining_service.py)
+- [서비스 조회·조건 판정·학습 연결 코드](../../airflow/dags/fraudops_retraining_service.py)
 - [기존 DAG 진입 경로](../../airflow/dags/fraudops_retraining.py)
 - [테스트 코드](../../tests/test_fraudops_retraining_service.py)
 

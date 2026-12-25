@@ -10,11 +10,9 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'airflow' / 'dags'))
-from fraudops_pipeline.data.snapshot import load_labels, prepare_inputs
-from fraudops_pipeline.modeling.candidate import run_candidate
-from fraudops_pipeline.modeling.pytorch_baseline import predict_candidate
-from fraudops_pipeline.modeling.evaluation import evaluate
-from fraudops_pipeline.data.mysql_export import write_snapshot
+from fraudops_retraining_candidate import load_labels, predict_candidate, prepare_inputs, run_candidate
+from fraudops_retraining_evaluation import evaluate
+from fraudops_retraining_inputs import write_snapshot
 
 
 class RetrainingCandidateTest(unittest.TestCase):

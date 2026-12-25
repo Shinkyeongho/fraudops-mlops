@@ -13,12 +13,9 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'airflow' / 'dags'))
 
-from fraudops_pipeline.core.files import sha256
-from fraudops_pipeline.data.snapshot import NON_MODEL_COLUMNS, load_features, prepare_inputs
-from fraudops_pipeline.modeling.candidate import run_candidate
-from fraudops_pipeline.data.gold_snapshot import write_team_gold
-from fraudops_pipeline.modeling.team_candidate import compare_policy, fit_team_candidate
-from fraudops_pipeline.rules.team_ml import use_ml_source
+from fraudops_retraining_candidate import NON_MODEL_COLUMNS, load_features, prepare_inputs, run_candidate, sha256
+from fraudops_retraining_demo import write_team_gold
+from fraudops_retraining_team import compare_policy, fit_team_candidate, use_ml_source
 
 
 class DeterministicCandidate:
@@ -126,7 +123,7 @@ class TeamRetrainingTest(unittest.TestCase):
             (root / 'train.parquet').touch()
             frame.to_parquet(validation, index=False)
             data = (frame, frame, ['C1'], frame)
-            with patch('fraudops_pipeline.modeling.team_candidate.make_model', return_value=DeterministicCandidate()):
+            with patch('fraudops_retraining_team.make_model', return_value=DeterministicCandidate()):
                 first = fit_team_candidate(root, data, bundle, 302, 'lightgbm')
                 self.assertEqual(first['comparison']['status'], 'not_evaluated')
                 pd.DataFrame({'TransactionID': ['d', 'c', 'b', 'a'], 'risk_score': [.20, .90, .20, .90]}).to_csv(

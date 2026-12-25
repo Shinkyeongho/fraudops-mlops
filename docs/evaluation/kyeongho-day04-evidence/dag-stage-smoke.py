@@ -18,7 +18,7 @@ os.environ.update(
     FRAUDOPS_NEW_LABELS_AFTER='2026-12-02T12:00:00Z', FRAUDOPS_LABEL_SOURCES='["review"]',
 )
 header = '''# Test harness only: inject synthetic service rows into the unchanged DAG graph.
-from fraudops_pipeline.requests import service as _service
+import fraudops_retraining_service as _service
 from test_fraudops_retraining_service import fixture as _fixture
 _original_service_request = _service.run_service_request
 def _fixture_service_request(*args, **kwargs):

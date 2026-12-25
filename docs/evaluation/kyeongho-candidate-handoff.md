@@ -81,7 +81,7 @@
 ## 6. 현재 공유 가능한 완료 자료
 
 - [수정·검증 보고서](kyeongho-xgboost-compatibility.md)
-- [피처 계약 검사](https://github.com/Shinkyeongho/fraudops-mlops/blob/fce59f1/airflow/dags/fraudops_retraining_contract.py)
+- [피처 계약 검사](../../airflow/dags/fraudops_retraining_contract.py)
 - [추가 회귀 테스트](../../tests/test_fraudops_retraining_xgboost.py)
 - [합성 Registry 재현 코드](../../tests/retraining_registry_smoke.py)
 - [피처 계약 테스트 로그](kyeongho-xgboost-evidence/feature-contract-unit-tests.txt)

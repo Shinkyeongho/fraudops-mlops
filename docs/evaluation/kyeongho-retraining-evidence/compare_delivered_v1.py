@@ -8,7 +8,7 @@ import pandas as pd
 
 sys.path.insert(0, '/repo/ml')
 sys.path.insert(0, '/repo/airflow/dags')
-from fraudops_pipeline.modeling.team_candidate import compare_policy
+from fraudops_retraining_team import compare_policy
 from training.evaluate import approve
 
 out = Path('/results')

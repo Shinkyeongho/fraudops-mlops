@@ -9,7 +9,7 @@ from filelock import FileLock, Timeout
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'airflow' / 'dags'))
-from fraudops_pipeline.requests.admin import normalize_request, run_admin_request, selected_transactions
+from fraudops_retraining_admin import normalize_request, run_admin_request, selected_transactions
 
 
 class AdminRequestTests(unittest.TestCase):
@@ -58,7 +58,7 @@ class AdminRequestTests(unittest.TestCase):
 
     def test_duplicate_request_reuses_execution_and_conflicts_are_rejected(self):
         first = self.run_request()
-        with patch('fraudops_pipeline.requests.admin.run_candidate') as fit:
+        with patch('fraudops_retraining_admin.run_candidate') as fit:
             second = self.run_request(run_id='run-2')
         fit.assert_not_called()
         self.assertEqual(second['result_path'], first['result_path'])
@@ -67,13 +67,13 @@ class AdminRequestTests(unittest.TestCase):
             self.run_request({**self.payload,'transaction_ids':['1']})
 
     def test_no_eligible_selection_does_not_train(self):
-        with patch('fraudops_pipeline.requests.admin.run_candidate') as fit:
+        with patch('fraudops_retraining_admin.run_candidate') as fit:
             status = self.run_request({**self.payload,'transaction_ids':['5','99']})
         fit.assert_not_called()
         self.assertEqual(status['reason'],'no_eligible_selected_transactions')
 
     def test_failure_is_recorded_and_retry_can_finish(self):
-        with patch('fraudops_pipeline.requests.admin.run_candidate',side_effect=RuntimeError('fixture failure')):
+        with patch('fraudops_retraining_admin.run_candidate',side_effect=RuntimeError('fixture failure')):
             with self.assertRaises(RuntimeError):
                 self.run_request()
         status_path = next((self.root/'out').glob('admin-requests/*/status.json'))
@@ -98,7 +98,7 @@ class AdminRequestTests(unittest.TestCase):
     def test_candidate_comparison_is_preserved_without_overriding_approval(self):
         result = {'status':'candidate_ready', 'counts':{'new_confirmed':10000,'new_fraud':300},
                   'comparison':{'status':'rejected_metrics','approved':False}}
-        with patch('fraudops_pipeline.requests.admin.run_candidate',return_value=result) as fit:
+        with patch('fraudops_retraining_admin.run_candidate',return_value=result) as fit:
             status = self.run_request()
         self.assertEqual(status['state'],'completed')
         self.assertFalse(status['comparison']['approved'])

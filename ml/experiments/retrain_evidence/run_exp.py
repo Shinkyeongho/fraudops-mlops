@@ -109,7 +109,7 @@ for name, m in mlcamp.items():
 
 # ⑤ 경호 ③ 구성 그대로 (airflow 코드 fit_candidate, 원천 숫자 6피처, 10 epoch)
 sys.path.insert(0, str(REPO / "airflow" / "dags"))
-from fraudops_pipeline.modeling.pytorch_baseline import fit_candidate, predict_candidate
+from fraudops_retraining_candidate import fit_candidate, predict_candidate
 import tempfile
 names6 = ["TransactionAmt", "C1", "C2", "C5", "C6", "dist1"]
 def frame(d): return d[["TransactionID", *names6, "isFraud"]].reset_index(drop=True)

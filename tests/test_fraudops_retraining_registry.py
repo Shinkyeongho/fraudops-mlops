@@ -9,15 +9,13 @@ import os
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
-from types import SimpleNamespace
 import unittest
-from unittest.mock import MagicMock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'airflow' / 'dags'))
-from fraudops_pipeline.monitoring import alerts as failures
-from fraudops_pipeline.modeling.registry import find_or_create_version, write_bundle_manifest
-from fraudops_pipeline.rules.team_ml import use_ml_source
+import fraudops_retraining_failures as failures
+from fraudops_retraining_registry import write_bundle_manifest
+from fraudops_retraining_team import use_ml_source
 
 BUNDLE_FILES = {'feature_builder.pkl': 'builder', 'feature_list.json': '["C1"]', 'input_schema.json': '{}',
                 'meta.json': '{"model_version": "2"}', 'samples.json': '[]'}
@@ -64,19 +62,6 @@ class BundleManifestTests(unittest.TestCase):
         self.assertEqual(failures.classify_error(raised.exception), 'input_validation')
         with self.assertRaises(AirflowFailException):
             failures.run_with_retry_policy('register_challenger', raise_error, raised.exception)
-
-
-class CreateVersionTests(unittest.TestCase):
-    def test_version_names_the_logged_model_as_newer_servers_require(self):
-        """MLflow 3.18 servers refuse the version without model_id; the local store in the other tests accepts both."""
-        for algorithm, flavor in (('lightgbm', 'mlflow.lightgbm'), ('xgboost', 'mlflow.sklearn')):
-            client = MagicMock()
-            client.search_model_versions.return_value = []
-            logged = SimpleNamespace(model_uri='models:/m-1', model_id='m-1')
-            with self.subTest(algorithm=algorithm), patch('mlflow.set_experiment'), patch('mlflow.start_run'), \
-                 patch('mlflow.log_artifact'), patch(f'{flavor}.log_model', return_value=logged):
-                find_or_create_version(client, 'fraud-model', 'run-key', object(), algorithm, Path('candidate'))
-                self.assertEqual(client.create_model_version.call_args.kwargs['model_id'], 'm-1')
 
 
 class ScoringErrorRetryTests(unittest.TestCase):

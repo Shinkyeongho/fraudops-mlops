@@ -16,8 +16,8 @@ $files = "type=bind,source=$($handoff.FullName),target=/handoff"
 $ieee = "type=bind,source=$archive,target=/ieee.zip,readonly"
 $image = 'fraudops-retraining:handoff-20261211'
 
-docker run --rm -w /opt/airflow/dags --mount $files --mount $ieee $image python -m fraudops_pipeline.cli build-demo /ieee.zip /handoff/snapshot
-docker run --rm -w /opt/airflow/dags --mount $files $image python -m fraudops_pipeline.cli score-reference /handoff/snapshot --as-of-day 183
+docker run --rm --mount $files --mount $ieee $image python /opt/airflow/dags/fraudops_retraining_demo.py /ieee.zip /handoff/snapshot
+docker run --rm --mount $files $image python /opt/airflow/dags/fraudops_retraining_inputs.py score-reference /handoff/snapshot --as-of-day 183
 '{"as_of_day":183}' | Set-Content -Encoding ascii (Join-Path $handoff.FullName 'ready.json')
 
 docker run --rm --mount $files -e AIRFLOW__CORE__LOAD_EXAMPLES=False `
@@ -35,11 +35,11 @@ docker run --rm --mount $files -e AIRFLOW__CORE__LOAD_EXAMPLES=False `
 
 `origin/main`의 백엔드 스키마를 사용합니다. 읽기 권한만 있는 DB 계정의 설정을 팀 환경에서 주입합니다. `FRAUDOPS_DB_HOST`, `FRAUDOPS_DB_PORT`, `FRAUDOPS_DB_USER`, `FRAUDOPS_DB_PASSWORD`, `FRAUDOPS_DB_NAME`을 사용합니다. PyMySQL 연결은 UTC 세션에서 읽습니다. `label_source` 허용값은 실제 검토 결과를 확정 라벨로 쓰는 담당자와 합의합니다.
 
-다음 명령은 **컨테이너 또는 Python 환경 내부**의 `/opt/airflow/dags`(저장소에서는 `airflow/dags`)에서 실행하는 예시입니다. 팀 `ml/`은 신뢰한 checkout을, 피처 파일은 비교할 숫자 버전의 팀 산출물을 사용합니다.
+다음 명령은 **컨테이너 또는 Python 환경 내부** 기준 예시입니다. 팀 `ml/`은 신뢰한 checkout을, 피처 파일은 비교할 숫자 버전의 팀 산출물을 사용합니다.
 
 ```text
-python -m fraudops_pipeline.cli export-mysql /handoff/team-snapshot --origin 2026-06-01 --days 1 100 110 120 150 --new-after 120 --source admin_confirmed --feature-builder /artifacts/3/feature_builder.pkl --ml-source /team/ml
-python -m fraudops_pipeline.cli score-reference /handoff/team-snapshot --as-of-day 150 --mlflow-version 3 --threshold 0.185
+python /opt/airflow/dags/fraudops_retraining_inputs.py export-mysql /handoff/team-snapshot --origin 2026-06-01 --days 1 100 110 120 150 --new-after 120 --source admin_confirmed --feature-builder /artifacts/3/feature_builder.pkl --ml-source /team/ml
+python /opt/airflow/dags/fraudops_retraining_inputs.py score-reference /handoff/team-snapshot --as-of-day 150 --mlflow-version 3 --threshold 0.185
 ```
 
 위 날짜, 모델 버전 3, 라벨 출처와 임계값은 형식 예시입니다. 실제 값은 팀이 확인한 운영 환경을 사용합니다. `score-reference`는 환경의 `MLFLOW_TRACKING_URI`에서 해당 숫자 버전을 읽습니다. 두 명령을 완료한 뒤 스냅샷을 고정하고 DAG를 실행합니다.
@@ -69,10 +69,10 @@ docker load -i fraudops-retraining.tar
 
 ## 팀 Gold 준비 경로
 
-`build-demo` 명령에 `--team-ml-source`를 넘기면 팀의 `silver.build()`와 `FeatureBuilder`를 사용합니다. 이 옵션을 생략하면 위의 기존 6개 피처 데모를 재현합니다. 아래는 학습 생략 검증에 사용한 인자입니다. 컨테이너에 저장소의 `ml/`을 `/team/ml`로, IEEE-CIS ZIP을 `/ieee.zip`으로 각각 읽기 전용 마운트합니다.
+`fraudops_retraining_demo.py`에 `--team-ml-source`를 넘기면 팀의 `silver.build()`와 `FeatureBuilder`를 사용합니다. 이 옵션을 생략하면 위의 기존 6개 피처 데모를 재현합니다. 아래는 학습 생략 검증에 사용한 인자입니다. 컨테이너에 저장소의 `ml/`을 `/team/ml`로, IEEE-CIS ZIP을 `/ieee.zip`으로 각각 읽기 전용 마운트합니다.
 
 ```text
-python -m fraudops_pipeline.cli build-demo /ieee.zip /handoff/gold-skip --team-ml-source /team/ml --days 1 2 3 4 --as-of-day 122 --previous-label-cutoff 122
+python /opt/airflow/dags/fraudops_retraining_demo.py /ieee.zip /handoff/gold-skip --team-ml-source /team/ml --days 1 2 3 4 --as-of-day 122 --previous-label-cutoff 122
 ```
 
 `--days`는 학습 시작일·학습 종료일·선택 종료일·평가 종료일입니다. DAG에서는 같은 `as_of_day`로 실행합니다. 이전 라벨 마감일을 현재와 같게 두면 새로 확보한 라벨이 0건이므로 모델 학습이 생략됩니다. 팀 Gold에서는 학습 시점 정보로만 새 전처리기를 적합하고, 집계 범위·라벨 제외 건수·피처 목록을 남깁니다. 데이터와 전처리 산출물은 로컬 스냅샷에 둡니다.
@@ -80,7 +80,7 @@ python -m fraudops_pipeline.cli build-demo /ieee.zip /handoff/gold-skip --team-m
 정책 비교 명령은 확정 라벨 스냅샷과 두 점수 파일을 거래 ID로 대조하고, 공용 `policy_metrics()`로 집계합니다. 점수 CSV에는 `TransactionID,risk_score`가 필요하며 원점수 범위는 0~1입니다.
 
 ```text
-python -m fraudops_pipeline.cli compare-scores validation.csv reference_scores.csv candidate_scores.csv --as-of-day 124 --ml-source /team/ml
+python /opt/airflow/dags/fraudops_retraining_team.py validation.csv reference_scores.csv candidate_scores.csv --as-of-day 124 --ml-source /team/ml
 ```
 
 이 경로의 12월 14일 기록은 [팀 Gold와 라벨 부족 시 학습 생략 검증](evaluation/kyeongho-retraining.md)에 정리했습니다.
@@ -92,9 +92,9 @@ python -m fraudops_pipeline.cli compare-scores validation.csv reference_scores.c
 컨테이너 내부 명령 예입니다. `ml/`은 `/team/ml`에 마운트하고 `FRAUDOPS_ML_SOURCE=/team/ml`을 설정합니다. Parquet 스냅샷은 팀 Gold 행과 평가용 Silver 행을 보존합니다.
 
 ```text
-python -m fraudops_pipeline.cli build-demo /ieee.zip /handoff/team-gold --team-ml-source /team/ml --days 1 145 161 182 --as-of-day 302 --previous-label-cutoff 221 --format parquet
-python -m fraudops_pipeline.cli score-team-v1 /handoff/team-gold --as-of-day 302 --mlflow-version 1 --artifacts-root /handoff/v1-artifacts --ml-source /team/ml
-python -m fraudops_pipeline.cli train-candidate /handoff/team-gold /handoff/candidate-run --as-of-day 302 --ml-source /team/ml
+python /opt/airflow/dags/fraudops_retraining_demo.py /ieee.zip /handoff/team-gold --team-ml-source /team/ml --days 1 145 161 182 --as-of-day 302 --previous-label-cutoff 221 --format parquet
+python /opt/airflow/dags/fraudops_retraining_inputs.py score-team-v1 /handoff/team-gold --as-of-day 302 --mlflow-version 1 --artifacts-root /handoff/v1-artifacts --ml-source /team/ml
+python /opt/airflow/dags/fraudops_retraining_candidate.py /handoff/team-gold /handoff/candidate-run --as-of-day 302 --ml-source /team/ml
 ```
 
 v1 점수 명령은 `MLFLOW_TRACKING_URI`의 숫자 버전과 그 버전의 서빙 패키지를 사용합니다. 정길님이 제공한 로컬 v1 번들을 쓰면 `--artifacts-root`는 `artifacts/models`를, `--model-uri`는 번들 안 MLflow 모델 디렉터리를 가리킵니다. 버전과 표본 점수를 확인한 후 동일 거래의 점수를 산출합니다. 참고 점수 CSV를 직접 받으면 `reference_scores.csv`에는 `TransactionID,risk_score`, `reference.json`에는 `kind: verified_v1_export`, 숫자 `model_version`, `as_of_day`, `validation_sha256`를 기록합니다. 팀 비교 전에 기준 점수와 후보의 거래 ID 집합 및 파일 해시가 일치해야 합니다.

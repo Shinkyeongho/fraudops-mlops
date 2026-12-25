@@ -12,7 +12,7 @@
 | 등록 후 샘플 검증 | 5건, 최대 절대 차이 `1.1102230246251565e-16`, 기본 허용 오차 `1e-6` |
 | 운영 별칭 | 등록 전후 `fraud-model@champion`은 버전 `1`이었다. |
 
-Airflow의 MLflow 3.6.0 클라이언트로 보낸 첫 등록 요청은 `models:/m-…` 소스에 `model_id`가 필요하다는 오류로 중단됐다. 이미 기록된 Run과 모델을 재사용해 `model_id`를 명시하고 숫자 버전을 생성했다. 이어 등록 코드에서 서빙 산출물 재로드, 샘플 점수 대조, `@challenger` 조회를 완료했다. [등록 코드](https://github.com/Shinkyeongho/fraudops-mlops/blob/fce59f1/airflow/dags/fraudops_retraining_registry.py) · [인계 파일 체크섬](../../../docs/evaluation/kyeongho-challenger-monitoring/SHA256SUMS.txt)
+Airflow의 MLflow 3.6.0 클라이언트로 보낸 첫 등록 요청은 `models:/m-…` 소스에 `model_id`가 필요하다는 오류로 중단됐다. 이미 기록된 Run과 모델을 재사용해 `model_id`를 명시하고 숫자 버전을 생성했다. 이어 등록 코드에서 서빙 산출물 재로드, 샘플 점수 대조, `@challenger` 조회를 완료했다. [등록 코드](../../../airflow/dags/fraudops_retraining_registry.py) · [인계 파일 체크섬](../../../docs/evaluation/kyeongho-challenger-monitoring/SHA256SUMS.txt)
 
 Airflow 등록 단계의 `self_check` 출력은 다음과 같다.
 

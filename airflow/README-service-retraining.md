@@ -40,13 +40,11 @@ service_request에는 위 4개 필드가 필요하며, 거래 ID는 양의 정�
 
 candidate_model은 lightgbm(기본값), xgboost 또는 both다. both를 지정하면 같은 Gold 스냅샷에서 두 후보를 학습하고, 선택 구간 AP 순위와 평가 구간 승인 결과를 합쳐 finalize_result에 반환한다. comparison.decision은 propose 또는 keep_champion이고 selected는 추천 알고리즘 또는 null이다. 각 후보의 결과 경로는 그룹 result.json이 있는 디렉터리 기준이다. comparison.approved는 적용 검토 후보가 있다는 뜻이다.
 
-각 후보의 segments에는 금액대(amount), 상품(product), 카드 주소 유무(address), 신원 정보 유무(identity)별로 기준 모델과 후보의 놓친 사기(fraud_below_auth)와 차단한 정상 거래(normal_blocked)가 들어 있다. enough_fraud가 false인 묶음은 사기가 평가 최소 건수보다 적어 차이가 우연일 수 있다. 이 값은 검토 자료이며 승인 조건에는 쓰지 않는다. 원본 형식의 평가 거래(validation_silver.parquet)가 있는 스냅샷에서만 계산한다.
-
 파일 기반 Gold 실행에서도 {"as_of_day":302,"candidate_model":"both"}를 사용할 수 있다. 기준 모델 점수와 메타데이터가 필요하다. 두 후보 모드는 비교만 수행하며 register_challenger 옵션이나 기존 admin_request 경로와 함께 사용할 수 없다. 관리자·서비스 요청의 pytorch_mlp는 학습 전에 거절하며, 교육용 PyTorch 코드는 별도 파일 실행 경로에서 사용한다.
 
 ## 환경 변수
 
-서비스 요청의 학습·비교 결과는 FRAUDOPS_RETRAIN_OUTPUT 아래 candidate-comparisons에 저장된다. 준비한 스냅샷과 기준 점수, 비교하는 모델 버전, 기준일, 후보 종류, 평가 최소 사기 건수(FRAUDOPS_MIN_EVALUATION_FRAUD), 관련 코드와 라이브러리 버전으로 비교 키를 계산한다. 다른 request_id에서도 비교 키가 같고 완료 결과가 있으면 그 결과를 재사용한다. status.json의 comparison_key, reused_comparison 및 result_path를 참고한다. result.json의 versions에는 결과를 만든 코드(커밋과 내용 해시), Python과 라이브러리 버전, CPU 기능이 남는다. 후보로 등록하면 같은 값이 서빙 묶음의 meta.json과 MLflow 실행 태그(fraudops.*)에도 기록된다. 동일 후보 학습이 진행 중이면 같은 키의 잠금이 중복 실행을 막고, 기존 태스크 재시도 정책이 적용된다. 서비스 실행 인스턴스끼리 이 동작을 공유하려면 같은 결과 디렉터리가 필요하다.
+서비스 요청의 학습·비교 결과는 FRAUDOPS_RETRAIN_OUTPUT 아래 candidate-comparisons에 저장된다. 준비한 스냅샷과 기준 점수, 비교하는 모델 버전, 기준일, 후보 종류, 관련 코드와 라이브러리 버전으로 비교 키를 계산한다. 다른 request_id에서도 비교 키가 같고 완료 결과가 있으면 그 결과를 재사용한다. status.json의 comparison_key, reused_comparison 및 result_path를 참고한다. 동일 후보 학습이 진행 중이면 같은 키의 잠금이 중복 실행을 막고, 기존 태스크 재시도 정책이 적용된다. 서비스 실행 인스턴스끼리 이 동작을 공유하려면 같은 결과 디렉터리가 필요하다.
 
 라벨 부족이나 부적격 선택은 기존대로 생략 처리한다. 실패한 비교는 다음 실행에서 재시도할 수 있다. 현재 저장하는 비교 결과는 운영 모델의 라벨 기준 시각을 갱신하지 않는다.
 
@@ -73,7 +71,6 @@ DB 연결과 배포 설정은 백엔드 담당자가 주입한다. 계정은 SEL
 | MLFLOW_TRACKING_USERNAME / MLFLOW_TRACKING_PASSWORD | 팀 테스트 MLflow에서 인증을 사용하는 경우 컨테이너에 주입 |
 | MLFLOW_TRACKING_SERVER_CERT_PATH | 팀 테스트 HTTPS의 CA 파일을 읽기 전용으로 마운트한 컨테이너 내부 경로 |
 | FRAUDOPS_REFERENCE_MODEL_URI | 선택 사항. 신뢰된 로컬 기준 모델 경로를 직접 사용할 때 지정 |
-| FRAUDOPS_CODE_VERSION | 선택 사항. 이미지를 만든 git 커밋. airflow-runtime.Dockerfile을 빌드할 때 --build-arg FRAUDOPS_CODE_VERSION=$(git rev-parse HEAD)로 넣음 |
 
 분할 경계는 UTC 자정이고 학습 시작 < 학습 종료 < 선택 종료 < 평가 종료 ≤ as_of_time 순서다. 신규 라벨 마감은 자정이 아니어도 되며 labeled_at의 정확한 시각으로 비교한다. 서비스 거래의 학습·평가 구간은 created_at으로 나누고, 모델 입력의 상대 TransactionDT와 파생 피처는 공용 서빙 전처리 규칙을 유지한다. 범위 설정은 정길님과 합의한 운영 구간을 사용한다.
 
@@ -128,7 +125,7 @@ fetch_transactions는 입력 검증과 조회, check_data는 거래·라벨·건
 
 ## 실행 방법
 
-현재 코드를 dags에, 공용 ml/을 FRAUDOPS_ML_SOURCE에 배치하고 requirements-retraining.txt를 설치한다. Dockerfile.retraining은 DAG 파일과 fraudops_pipeline 폴더를 함께 복사한다. 2026-12-15 XGBoost 호환성 수정 이미지는 fraudops-retraining:xgb-contract-20261215이며, 이미지 내부 코드로 피처 계약을 포함한 테스트 43개와 합성 Registry 시험을 확인했다. [호환성 검증 보고서](../docs/evaluation/kyeongho-xgboost-compatibility.md)를 참고한다. 실제 팀 DB·공유 MLflow·백엔드 이미지의 연결 검증은 별도다.
+현재 코드를 dags에, 공용 ml/을 FRAUDOPS_ML_SOURCE에 배치하고 requirements-retraining.txt를 설치한다. Dockerfile.retraining의 COPY 패턴은 신규 service/admin/contract 모듈도 포함한다. 2026-12-15 XGBoost 호환성 수정 이미지는 fraudops-retraining:xgb-contract-20261215이며, 이미지 내부 코드로 피처 계약을 포함한 테스트 43개와 합성 Registry 시험을 확인했다. [호환성 검증 보고서](../docs/evaluation/kyeongho-xgboost-compatibility.md)를 참고한다. 실제 팀 DB·공유 MLflow·백엔드 이미지의 연결 검증은 별도다.
 
 PowerShell에서 환경 변수와 입력 JSON을 준비한 후 실행한다.
 
@@ -140,8 +137,7 @@ airflow dags test fraudops_retraining 2026-12-14 --conf $conf
 운영에서는 같은 conf로 fraudops_retraining DAG를 트리거한다. 백엔드가 받은 실제 DAG Run ID를 요청 ID에 연결한다. 로컬 직접 검증이 필요하면 service_request 내부 객체만 request-4.json에 저장한 뒤 다음을 실행할 수도 있다. 직접 실행은 DB 조회·동일 처리 함수를 사용하지만 Airflow DAG 실행 증빙과는 구분한다.
 
 ```text
-cd airflow/dags
-python -m fraudops_pipeline.cli service-request --request-file <저장위치>/request-4.json --output <결과경로> --run-id verify-transaction-4
+python airflow/dags/fraudops_retraining_service.py --request-file request-4.json --output <결과경로> --run-id verify-transaction-4
 ```
 
 ## 재실행과 결과 확인

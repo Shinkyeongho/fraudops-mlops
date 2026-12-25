@@ -13,7 +13,7 @@ import pandas as pd
 
 subprocess.run(['airflow', 'db', 'migrate'], check=True)
 from fraudops_retraining import retraining_dag
-from fraudops_pipeline.requests.service import run_service_request
+from fraudops_retraining_service import run_service_request
 
 output = Path(os.environ['FRAUDOPS_RETRAIN_OUTPUT'])
 settings = {
@@ -43,7 +43,7 @@ def read_status():
     return json.loads(next(output.glob('service-requests/*/status.json')).read_text())
 
 query = Mock(side_effect=RuntimeError('injected DB outage'))
-with patch('fraudops_pipeline.requests.service.run_service_request',
+with patch('fraudops_retraining_service.run_service_request',
            new=partial(run_service_request, settings=settings, row_loader=query)):
     failed = run(0)
     failed_status = read_status()

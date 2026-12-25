@@ -3,13 +3,11 @@ import unittest
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'airflow' / 'dags'))
-from fraudops_pipeline.requests import snapshot as snapshot_run
-from fraudops_pipeline.requests.kinds import validate_conf
-from fraudops_pipeline.requests.run import Run
-from fraudops_retraining import retraining_dag
+from fraudops_retraining import execute_snapshot_request, retraining_dag, snapshot_check, validate_conf
 
 
 class RetrainingDagTests(unittest.TestCase):
@@ -32,9 +30,9 @@ class RetrainingDagTests(unittest.TestCase):
 
     def test_legacy_skip_check_preserves_existing_threshold_gate(self):
         with patch.dict('os.environ', {'FRAUDOPS_RETRAIN_SNAPSHOT': '/prepared'}):
-            with patch('fraudops_pipeline.requests.snapshot.prepare_inputs', return_value=(
+            with patch('fraudops_retraining.prepare_inputs', return_value=(
                 {'status': 'skipped_insufficient_labels', 'counts': {'new_confirmed': 1}, 'input_sha256': {}}, None)):
-                result = snapshot_run.check(Run('skip-check', {'as_of_day': 122}))
+                result = snapshot_check({'as_of_day': 122})
         self.assertFalse(result['should_train'])
         self.assertEqual(result['counts']['new_confirmed'], 1)
 
@@ -45,9 +43,9 @@ class RetrainingDagTests(unittest.TestCase):
                 (root / name).write_text('changed input')
             with patch.dict('os.environ', {'FRAUDOPS_RETRAIN_SNAPSHOT': str(root),
                                           'FRAUDOPS_RETRAIN_OUTPUT': str(root / 'output')}):
-                with patch('fraudops_pipeline.requests.snapshot.run_candidate') as fit:
+                with patch('fraudops_retraining.run_candidate') as fit:
                     with self.assertRaisesRegex(ValueError, 'changed between'):
-                        snapshot_run.train(Run('mutation', {'as_of_day': 122}), {'input_sha256': {}})
+                        execute_snapshot_request(SimpleNamespace(conf={'as_of_day': 122}, run_id='mutation'), {})
                 fit.assert_not_called()
 
 
