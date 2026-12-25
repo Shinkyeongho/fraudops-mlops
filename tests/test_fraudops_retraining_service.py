@@ -208,6 +208,27 @@ class ServiceRequestTests(unittest.TestCase):
         self.assertTrue(all(str(key).endswith('_99.0') for key in builder.uid_stats.index))
         self.assertEqual(counts['new_fraud'],1)
 
+    def snapshot_of(self, stored, schema):
+        """The train split and its preprocessor after adding values to the stored inputs of transactions 1, 2 and 5."""
+        use_ml_source(ROOT/'ml')
+        rows=fixture()
+        for i,extra in stored.items():
+            at=rows.index[rows.transaction_id.eq(i)][0]
+            rows.loc[at,'model_features']=json.dumps({**json.loads(rows.loc[at,'model_features']),**extra})
+        _,_,rows,records=assess_rows(rows,self.request,self.settings)
+        numbers={c:'float64' for c in ['TransactionDT','TransactionAmt','card1','card2','addr1','D1']}
+        (self.root/'schema.json').write_text(json.dumps({**numbers,**schema}))
+        with patch.dict(os.environ,{'FRAUDOPS_INPUT_SCHEMA':str(self.root/'schema.json')}):
+            prepare_service_snapshot(rows,records,self.settings,self.request,self.root/'gold','fixture-hash')
+        with (self.root/'gold'/'feature_builder.pkl').open('rb') as artifact:
+            return pd.read_parquet(self.root/'gold'/'train.parquet'),pickle.load(artifact)
+
+    def test_inputs_with_and_without_has_identity_can_be_in_one_request(self):
+        train,_=self.snapshot_of({1:{'DeviceType':'mobile'},2:{'has_identity':0},5:{'has_identity':1}},
+                                 {'DeviceType':'object','has_identity':'int8'})
+        self.assertEqual(train.TransactionID.tolist(),['1','2'])
+        self.assertEqual(train.has_identity.tolist(),[1,0])
+
     def test_empty_db_still_returns_shortages_and_missing_transaction(self):
         result=self.run_service(loader=lambda *_:fixture().iloc[:0])
         self.assertEqual(result['missing'],{'new_confirmed':10000,'train_fraud':300})

@@ -115,12 +115,22 @@ def prepare_service_snapshot(rows, records, settings, request, output, source_ha
     return as_of
 
 
-def _write_service_snapshot(rows, records, settings, request, output, source_hash):
+def serving_inputs(records):
+    """Stored inputs converted by the serving code, one row for each record.
+
+    Payments may be stored with or without has_identity, and the serving code fills it in only when no
+    record of the batch has it, so the two kinds are converted separately.
+    """
     from serving.predictor import to_frame
 
     schema = read_json(os.environ['FRAUDOPS_INPUT_SCHEMA'])
-    silver = to_frame(records.tolist(), schema)
-    silver.index = rows.index
+    groups = records.groupby(records.map(lambda record: 'has_identity' in record))
+    frames = [to_frame(group.tolist(), schema).set_axis(group.index) for _, group in groups]
+    return pd.concat(frames).loc[records.index]
+
+
+def _write_service_snapshot(rows, records, settings, request, output, source_hash):
+    silver = serving_inputs(records)
     origin = utc(settings['train_start'])
     created = pd.to_datetime(rows.created_at, utc=True)
     labeled = pd.to_datetime(rows.labeled_at, utc=True)
