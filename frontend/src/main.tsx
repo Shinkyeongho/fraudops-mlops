@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { RetrainingReview, type ReviewSelection } from './RunHistory';
 import { LiveComparison, useCurrentModel, useLatestComparison } from './LiveModelMetrics';
 import { createRoot } from 'react-dom/client';
@@ -15,7 +15,6 @@ import {
 } from 'react-router-dom';
 import {
   Activity,
-  ArrowDownLeft,
   ArrowRight,
   Bell,
   Check,
@@ -56,7 +55,6 @@ import { ThemeSelector } from './theme';
 import './theme.css';
 import { Replay } from './Replay';
 import { ErrorCostView, ModelHealthStrip, defaultCosts } from './ModelErrors';
-// 거래 시연(Simulation.tsx)은 /replay 와 겹쳐서 모의 결제 화면에서 뺌 (12-16)
 import { PaymentCheck } from './PaymentCheck';
 import {
   ConnectionView,
@@ -64,7 +62,6 @@ import {
   ModelView,
   PipelineStrip,
   StatusTicker,
-  Tag,
   TodoBanner,
   useSystemStatus,
 } from './OpsViews';
@@ -84,8 +81,7 @@ function App() {
     [checking, setChecking] = useState(true),
     [demo, setDemo] = useState(false),
     [sessionError, setSessionError] = useState('');
-  const [transactions, setTransactions] = useState(initialTransactions),
-    [alerts, setAlerts] = useState(initialAlerts);
+  const [alerts, setAlerts] = useState(initialAlerts);
   const navigate = useNavigate();
   useEffect(() => {
     let active = true;
@@ -129,7 +125,6 @@ function App() {
     setUser(null);
     setDemo(false);
     setAlerts(initialAlerts);
-    setTransactions(initialTransactions);
     navigate('/admin/login', { replace: true });
   };
   if (checking)
@@ -142,7 +137,7 @@ function App() {
   if (!user)
     return (
       <Routes>
-        <Route path="/payment" element={<Payment demo={false} api={api} onCreate={() => {}} />} />
+        <Route path="/payment" element={<PaymentCheck />} />
         <Route
           path="/admin/login"
           element={
@@ -172,14 +167,9 @@ function App() {
       user={user}
       logout={logout}
       api={api}
-      transactions={transactions}
+      transactions={initialTransactions}
       alerts={alerts}
       setAlerts={setAlerts}
-      onCreate={t => {
-        setTransactions(ts => [t, ...ts]);
-        if (t.reason === 'HIGH_RISK')
-          setAlerts(as => [{ ...t, alert_id: Date.now(), created_at: new Date().toISOString(), read_at: null }, ...as]);
-      }}
     />
   );
 }
@@ -338,7 +328,6 @@ type ConsoleProps = {
   transactions: Transaction[];
   alerts: Alert[];
   setAlerts: React.Dispatch<React.SetStateAction<Alert[]>>;
-  onCreate: (t: Transaction) => void;
 };
 function Console(p: ConsoleProps) {
   const [remoteAlerts, setRemoteAlerts] = useState<Alert[]>([]),
@@ -521,7 +510,7 @@ function Console(p: ConsoleProps) {
           <Route path="/admin/drift" element={<DriftView demo={p.demo} api={p.api} />} />
           <Route path="/admin/connections" element={<ConnectionView status={status} />} />
           <Route path="/replay" element={<Replay />} />
-          <Route path="/payment" element={<Payment demo={p.demo} api={p.api} onCreate={p.onCreate} />} />
+          <Route path="/payment" element={<PaymentCheck />} />
           <Route path="*" element={<Navigate to="/admin" replace />} />
         </Routes>
         <footer className="o-foot">
@@ -1039,14 +1028,12 @@ function Transactions({
   demo,
   api,
   samples,
-  compact = false,
   reviewMode = false,
   selection,
 }: {
   demo: boolean;
   api: Api;
   samples: Transaction[];
-  compact?: boolean;
   reviewMode?: boolean;
   selection?: ReviewSelection;
 }) {
@@ -1098,27 +1085,25 @@ function Transactions({
   }, [demo, api, review, items.length]);
   return (
     <>
-      {!compact && (
-        <Heading
-          title={reviewMode ? '재학습 검토' : '거래 내역'}
-          subtitle={
-            (reviewMode
-              ? '처음 보는 값이 들어온 거래를 확인하고 재학습 대상으로 고릅니다.'
-              : '서버의 최신 거래 판정과 인증 상태를 확인하세요.') +
-            (demo
-              ? ''
-              : items.length > 25
-                ? ' · 이전 거래를 펼쳐서 자동 갱신 멈춤'
-                : ` · 20초마다 자동 갱신${polled ? ` (마지막 ${polled.toLocaleTimeString('ko-KR')})` : ''}`)
-          }
-        >
-          <button className="secondary" disabled={busy} onClick={() => (demo ? undefined : load())}>
-            <RefreshCw size={15} />
-            새로고침
-          </button>
-        </Heading>
-      )}
-      {!compact && !demo && !reviewMode && (
+      <Heading
+        title={reviewMode ? '재학습 검토' : '거래 내역'}
+        subtitle={
+          (reviewMode
+            ? '처음 보는 값이 들어온 거래를 확인하고 재학습 대상으로 고릅니다.'
+            : '서버의 최신 거래 판정과 인증 상태를 확인하세요.') +
+          (demo
+            ? ''
+            : items.length > 25
+              ? ' · 이전 거래를 펼쳐서 자동 갱신 멈춤'
+              : ` · 20초마다 자동 갱신${polled ? ` (마지막 ${polled.toLocaleTimeString('ko-KR')})` : ''}`)
+        }
+      >
+        <button className="secondary" disabled={busy} onClick={() => (demo ? undefined : load())}>
+          <RefreshCw size={15} />
+          새로고침
+        </button>
+      </Heading>
+      {!demo && !reviewMode && (
         <div className="tabs">
           <button className={!review ? 'active' : ''} onClick={() => setReview(false)}>
             전체 거래
@@ -1138,7 +1123,7 @@ function Transactions({
       {busy && !items.length ? (
         <div className="empty">거래 불러오는 중…</div>
       ) : (
-        <div className={compact ? '' : 'panel'}>
+        <div className="panel">
           <TransactionTable items={demo ? samples : items} review={review && !demo} selection={selection} />
         </div>
       )}
@@ -1448,13 +1433,6 @@ function Detail({
       ) : (
         !error && <div className="empty">거래 조회 중…</div>
       )}
-    </>
-  );
-}
-function Payment({ demo, api, onCreate }: { demo: boolean; api: Api; onCreate: (t: Transaction) => void }) {
-  return (
-    <>
-      <PaymentCheck />
     </>
   );
 }
