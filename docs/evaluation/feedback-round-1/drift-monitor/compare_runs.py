@@ -5,7 +5,7 @@ import sqlite3
 import sys
 
 sys.path.insert(0, sys.argv[3])
-from backend.drift import DriftReport  # noqa: E402
+from backend.admin.drift_report import DriftReport  # noqa: E402
 
 BANDS = ('normal', 'risk_signal', 'step_up_auth', 'block')
 

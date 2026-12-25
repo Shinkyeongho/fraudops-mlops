@@ -3,7 +3,7 @@ from unittest.mock import Mock
 import pytest
 
 from backend import smtp_mail
-from backend.email_otp import EmailOTP
+from backend.checkout.email_otp import EmailOTP
 
 
 @pytest.fixture
@@ -55,7 +55,7 @@ def test_send_mail_rejects_missing_configuration_before_connecting(monkeypatch, 
 
 
 def test_checkout_deliver_keeps_otp_message(monkeypatch):
-    from backend import email_otp
+    from backend.checkout import email_otp
 
     monkeypatch.setenv("FRAUDOPS_EMAIL_DEMO_TOKEN", "t" * 32)
     monkeypatch.setenv("FRAUDOPS_EMAIL_DEMO_ADDRESS", "checkout@example.test")

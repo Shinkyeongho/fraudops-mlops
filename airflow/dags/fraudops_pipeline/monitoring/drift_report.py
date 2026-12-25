@@ -1,7 +1,7 @@
 """Aggregate drift report for one serving model: amount, score and payment-band PSI, recall once labels exist.
 
 Contract: docs/drift-monitoring-handoff.md (finalize_result return value, schema_version 1) and the
-backend model in backend/drift.py. The report holds counts and aggregates only, never transaction
+backend model in backend/admin/drift_report.py. The report holds counts and aggregates only, never transaction
 rows, features or labels of individual transactions.
 
 Rules

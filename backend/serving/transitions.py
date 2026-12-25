@@ -1,32 +1,17 @@
 """Durable administrator requests for promotion and rollback."""
 
-from datetime import UTC, datetime
 from typing import Annotated, Literal
 
 from fastapi import HTTPException
 from pydantic import BaseModel, StringConstraints, model_validator
-from sqlalchemy import Column, DateTime, String, Table, insert, select, update
+from sqlalchemy import insert, select, update
 from sqlalchemy.exc import IntegrityError
 
-from backend.storage import schema
-
+from backend.db.clock import iso_utc, utc_now
+from backend.db.tables import model_transitions as transitions
 
 Version = Annotated[str, StringConstraints(pattern=r"^[1-9][0-9]{0,19}$")]
-transitions = Table(
-    "model_transitions", schema,
-    Column("id", String(32), primary_key=True),
-    Column("action", String(16), nullable=False),
-    Column("state", String(24), nullable=False),
-    Column("requested_by", String(64), nullable=False),
-    Column("reason", String(500), nullable=False),
-    Column("expected_version", String(20), nullable=False),
-    Column("requested_version", String(20)),
-    Column("previous_version", String(20)),
-    Column("target_version", String(20)),
-    Column("error", String(64)),
-    Column("requested_at", DateTime, nullable=False),
-    Column("finished_at", DateTime),
-)
+FINAL_STATES = {"applied", "failed", "rejected"}
 
 
 class TransitionRequest(BaseModel):
@@ -44,10 +29,6 @@ class TransitionRequest(BaseModel):
         return self
 
 
-def utc_now():
-    return datetime.now(UTC).replace(tzinfo=None)
-
-
 def history(db):
     rows = db.execute(select(transitions).order_by(transitions.c.requested_at.desc(), transitions.c.id.desc())
                       .limit(25)).mappings()
@@ -55,8 +36,7 @@ def history(db):
 
 
 def serialize(row):
-    return {**row, **{name: row[name].replace(tzinfo=UTC).isoformat() if row[name] else None
-                      for name in ("requested_at", "finished_at")}}
+    return {**row, "requested_at": iso_utc(row.requested_at), "finished_at": iso_utc(row.finished_at)}
 
 
 def submit(engine, key, actor, payload):
@@ -76,10 +56,10 @@ def submit(engine, key, actor, payload):
 
 
 def next_transition(db):
-    active = db.execute(select(transitions).where(transitions.c.state.in_(("running", "restoring")))
-                        .order_by(transitions.c.requested_at, transitions.c.id).limit(1)).mappings().first()
-    return active or db.execute(select(transitions).where(transitions.c.state == "queued")
-                                .order_by(transitions.c.requested_at, transitions.c.id).limit(1)).mappings().first()
+    """Unfinished work first, then the oldest request."""
+    oldest = select(transitions).order_by(transitions.c.requested_at, transitions.c.id).limit(1)
+    active = db.execute(oldest.where(transitions.c.state.in_(("running", "restoring")))).mappings().first()
+    return active or db.execute(oldest.where(transitions.c.state == "queued")).mappings().first()
 
 
 def previous_version(db, current):
@@ -89,7 +69,7 @@ def previous_version(db, current):
 
 
 def record(db, key, **fields):
-    if fields.get("state") in {"applied", "failed", "rejected"}:
+    if fields.get("state") in FINAL_STATES:
         fields["finished_at"] = utc_now()
     db.execute(update(transitions).where(transitions.c.id == key).values(**fields))
     db.commit()

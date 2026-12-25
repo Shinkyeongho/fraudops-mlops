@@ -1,7 +1,8 @@
+"""Administrator state in Redis, for more than one backend replica."""
+
 from secrets import token_hex
 
-from backend.admin_sessions import LOGIN_ATTEMPTS, LOGIN_WINDOW_SECONDS, MAX_SESSIONS, SESSION_SECONDS
-
+from backend.admin.sessions import LOGIN_ATTEMPTS, LOGIN_WINDOW_SECONDS, MAX_SESSIONS, SESSION_SECONDS
 
 RECORD_ATTEMPT = """
 local clock = redis.call('TIME')
@@ -13,7 +14,6 @@ redis.call('ZADD', KEYS[1], now, ARGV[3])
 redis.call('EXPIRE', KEYS[1], window)
 return 1
 """
-
 
 CREATE_SESSION = """
 local clock = redis.call('TIME')

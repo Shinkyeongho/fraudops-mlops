@@ -4,18 +4,19 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 
+from backend.admin.airflow import AirflowClient
+from backend.admin.drift_report import RUNS_PATH
+from backend.db.payments import Store
 from backend.main import create_app
-from backend.retraining import AirflowRetraining, DRIFT_RUNS_PATH
-from backend.scoring import DemoScorer
-from backend.storage import Store
+from backend.serving.scoring import DemoScorer
 
 
 @pytest.fixture
 def endpoint(monkeypatch):
     monkeypatch.setenv("FRAUDOPS_ADMIN_KEY", "fixture-admin")
-    airflow = AirflowRetraining()
-    monkeypatch.setattr(airflow, "_token", lambda: "fixture-token")
-    app = create_app(store=Store(create_engine("sqlite://")), scorer=DemoScorer(), retraining=airflow)
+    airflow = AirflowClient()
+    monkeypatch.setattr(airflow, "token", lambda: "fixture-token")
+    app = create_app(store=Store(create_engine("sqlite://")), scorer=DemoScorer(), airflow=airflow)
     with TestClient(app) as client:
         yield client, airflow
 
@@ -37,14 +38,14 @@ def test_admin_drift_report_preserves_last_success_and_missing_labels(endpoint, 
     }
     def request(path, *, token, allowed_status):
         assert token == "fixture-token" and allowed_status == (404,)
-        if path == DRIFT_RUNS_PATH + "?limit=10&order_by=-id":
+        if path == RUNS_PATH + "?limit=10&order_by=-id":
             return {"dag_runs": [{"dag_run_id": "latest", "state": "failed"},
                                  {"dag_run_id": "scheduled__2026-12-17T00:00:00+00:00", "state": "success"}]}
-        assert path == (DRIFT_RUNS_PATH + "/scheduled__2026-12-17T00%3A00%3A00%2B00%3A00"
+        assert path == (RUNS_PATH + "/scheduled__2026-12-17T00%3A00%3A00%2B00%3A00"
                         "/taskInstances/finalize_result/xcomEntries/return_value")
         return {"value": json.dumps(report)}
 
-    monkeypatch.setattr(airflow, "_request", request)
+    monkeypatch.setattr(airflow, "request", request)
     assert client.get(URL).status_code == 401
     response = client.get(URL, headers=HEADERS)
     assert response.status_code == 200
@@ -60,7 +61,7 @@ def test_admin_drift_report_preserves_last_success_and_missing_labels(endpoint, 
 
 def test_drift_report_without_dag_returns_waiting(endpoint, monkeypatch):
     client, airflow = endpoint
-    monkeypatch.setattr(airflow, "_request", lambda *args, **kwargs: None)
+    monkeypatch.setattr(airflow, "request", lambda *args, **kwargs: None)
     response = client.get(URL, headers=HEADERS)
     assert response.status_code == 200
     assert response.json() == {"status": "awaiting_result", "latest_run": None, "report_run_id": None, "report": None}

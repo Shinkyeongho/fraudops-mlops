@@ -19,7 +19,7 @@
 | --- | --- | --- |
 | 결제·이메일 인증 | 로컬 테스트에서 75점 거래는 이메일 인증에 성공하면 같은 거래 ID로 진행됐습니다. 81점 거래는 즉시 차단됐고, 별도 인증 시험의 다섯 번째 오입력은 결제 차단으로 이어졌습니다. | [프론트 검증 15·17단계](../../frontend/docs/evaluation/README.md#단계별-결과) |
 | 알림·대시보드 | 테스트 서버에서 즉시 차단 1건과 이메일 인증 실패 차단 2건이 발생했습니다. 고위험 차단 집계는 1건이며, 알림 하나를 읽은 뒤 미확인 알림이 3건에서 2건으로 줄었습니다. | [프론트 검증 18단계](../../frontend/docs/evaluation/README.md#단계별-결과) |
-| 잘못된 입력과 모델 응답 지연 | 로컬 Kubernetes 결제 API는 금액 누락과 잘못된 형식에 HTTP `422`로 응답했습니다. 별도 로컬 FastAPI 지연 주입 시험에서는 거래가 `HELD`(`PREDICTION_TIMEOUT`)로 저장되고 일별 보류 집계가 1건 늘었습니다. | [잘못된 입력의 응답 기록](../../infrastructure/kubernetes/evidence/backend-replay-2026-12-21.json) · [점수 산출과 시간 제한 코드](../../backend/scoring.py) · [결제 판정 코드](../../backend/main.py) |
+| 잘못된 입력과 모델 응답 지연 | 로컬 Kubernetes 결제 API는 금액 누락과 잘못된 형식에 HTTP `422`로 응답했습니다. 별도 로컬 FastAPI 지연 주입 시험에서는 거래가 `HELD`(`PREDICTION_TIMEOUT`)로 저장되고 일별 보류 집계가 1건 늘었습니다. | [잘못된 입력의 응답 기록](../../infrastructure/kubernetes/evidence/backend-replay-2026-12-21.json) · [점수 산출과 시간 제한 코드](../../backend/serving/scoring.py) · [결제 판정 코드](../../backend/checkout/submit.py) |
 | 운영 모델과 파드 응답 | 결제 응답의 `model_version`과 각 파드의 `/health/model`을 대조했습니다. 두 파드가 v1의 서빙 샘플 점수를 반환했습니다. | [파드별 모델·거래 응답 기록](../../infrastructure/kubernetes/evidence/backend-failover.md#검증-결과) |
 
 ## 거래 재생과 응답 시간

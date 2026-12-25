@@ -5,11 +5,12 @@ from types import SimpleNamespace
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 
-from backend.admin_sessions import AdminSessions
+from backend.admin.airflow import AirflowClient
+from backend.admin.retraining import DAG_PATH, RUNS_PATH
+from backend.admin.sessions import AdminSessions
+from backend.db.payments import Store
 from backend.main import create_app
-from backend.retraining import AirflowRetraining, DAG_PATH, RUNS_PATH
-from backend.scoring import DemoScorer
-from backend.storage import Store
+from backend.serving.scoring import DemoScorer
 
 
 def test_admin_retraining_request_is_idempotent_and_reads_final_result(monkeypatch):
@@ -19,9 +20,9 @@ def test_admin_retraining_request_is_idempotent_and_reads_final_result(monkeypat
     store = Store(create_engine("sqlite://"))
     confirmed = SimpleNamespace(is_fraud=1, labeled_at=datetime(2026, 12, 16), reasons=["NEW_CATEGORY"],
                                 review_model_version="1", detected_at=None)
-    monkeypatch.setattr(store, "review_details", lambda ids: {4: confirmed})
-    airflow = AirflowRetraining()
-    monkeypatch.setattr(airflow, "_token", lambda: "fixture-token")
+    monkeypatch.setattr("backend.api.retraining.review_details", lambda engine, ids: {4: confirmed})
+    airflow = AirflowClient()
+    monkeypatch.setattr(airflow, "token", lambda: "fixture-token")
     runs = {}
     paused = True
     final_value = {"state": "skipped", "reason": "skipped_insufficient_labels",
@@ -44,9 +45,9 @@ def test_admin_retraining_request_is_idempotent_and_reads_final_result(monkeypat
             return {"value": final_value}
         return runs.get(path.rsplit("/", 1)[1])
 
-    monkeypatch.setattr(airflow, "_request", request)
+    monkeypatch.setattr(airflow, "request", request)
     sessions = AdminSessions("tester", "fixture-password", origins={"http://testserver"}, secure_cookie=False)
-    app = create_app(store=store, scorer=DemoScorer(), admin_sessions=sessions, retraining=airflow)
+    app = create_app(store=store, scorer=DemoScorer(), admin_sessions=sessions, airflow=airflow)
     path = "/admin/retraining/requests"
     with TestClient(app) as client:
         assert client.post(path, json=body, headers=headers).status_code == 401

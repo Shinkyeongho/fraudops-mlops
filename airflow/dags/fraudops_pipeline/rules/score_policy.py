@@ -2,7 +2,7 @@
 
 The backend keeps the policy in score_policies (database/015_score_policies.sql). Rows are only
 appended and the row with the largest id is current; its version is v<id>-<signal>-<auth>-<block>
-(backend/score_policy.py). A retraining run reads it once when it starts and keeps the answer in a
+(backend/checkout/score_policy.py). A retraining run reads it once when it starts and keeps the answer in a
 file, so retries and later tasks compare with the same points even if an administrator changes the
 policy during the run.
 

@@ -5,12 +5,14 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.pool import StaticPool
 
-from backend.admin_sessions import AdminSessions
+from backend.admin.sessions import AdminSessions
+from backend.db.payments import Store
+from backend.db.tables import schema
 from backend.main import create_app
-from backend.model_rollout import TransitionRequest, history, next_transition, record, submit
-from backend.model_rollout_worker import Deployment, ReleaseError, advance
-from backend.scoring import DemoScorer
-from backend.storage import Store, schema
+from backend.serving.deployment import Deployment, ReleaseError
+from backend.serving.rollout import advance
+from backend.serving.scoring import DemoScorer
+from backend.serving.transitions import TransitionRequest, history, next_transition, record, submit
 
 
 class ServingFixture:
@@ -155,7 +157,7 @@ def test_deployment_checks_the_version_on_every_ready_endpoint(monkeypatch):
         return SimpleNamespace(request=lambda method, path: None, close=lambda: None,
                                getresponse=lambda: SimpleNamespace(status=200, read=lambda limit: versions[address]))
 
-    monkeypatch.setattr("backend.model_rollout_worker.HTTPConnection", connection)
+    monkeypatch.setattr("backend.serving.deployment.HTTPConnection", connection)
     assert not deployment.verified(data, "2")
     versions["10.0.0.2"] = versions["10.0.0.1"]
     assert deployment.verified(data, "2")

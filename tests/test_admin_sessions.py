@@ -5,10 +5,11 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.pool import StaticPool
 
-from backend.admin_sessions import AdminSessions, COOKIE_NAME
+from backend.admin.sessions import AdminSessions, COOKIE_NAME
+from backend.db.payments import Store
+from backend.db.tables import schema
 from backend.main import create_app
-from backend.scoring import DemoScorer, MLflowScorer
-from backend.storage import Store, schema
+from backend.serving.scoring import DemoScorer, MLflowScorer
 
 
 ORIGIN = "http://192.168.0.34:8000"
@@ -71,7 +72,7 @@ def test_current_model_reports_the_loaded_version_independently_of_the_registry(
             raise MissingAlias(alias)
         return versions[alias]
 
-    monkeypatch.setattr(scorer, "_registry_version", registry_version)
+    monkeypatch.setattr(scorer.registry, "version", registry_version)
     app = create_app(store=Store(create_engine("sqlite://")), scorer=scorer)
     headers = {"X-API-Key": "model-test-key"}
     path = "/admin/models/current"
@@ -94,7 +95,7 @@ def test_current_model_reports_the_loaded_version_independently_of_the_registry(
         def unavailable(_alias):
             raise ConnectionError("registry unavailable")
 
-        monkeypatch.setattr(scorer, "_registry_version", unavailable)
+        monkeypatch.setattr(scorer.registry, "version", unavailable)
         second = http.get(path, headers=headers).json()
         assert second["registry_version"] is None
         assert second["challenger_version"] is None

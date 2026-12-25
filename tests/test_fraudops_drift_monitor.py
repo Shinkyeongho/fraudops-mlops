@@ -170,7 +170,7 @@ class ReportTests(unittest.TestCase):
         self.assertGreaterEqual(at_66['recall_at_71'], at_71['recall_at_71'])
 
     def test_report_passes_the_backend_contract(self):
-        from backend.drift import DriftReport
+        from backend.admin.drift_report import DriftReport
 
         for rows, options in ((None, {}), (None, {'run_purpose': 'monitoring'}), (large_rows(0.0), {}),
                               (large_rows(0.8), {'run_purpose': 'monitoring'})):

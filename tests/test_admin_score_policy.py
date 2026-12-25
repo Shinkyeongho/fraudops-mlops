@@ -5,10 +5,11 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, delete
 
-from backend.admin_sessions import AdminSessions
+from backend.admin.sessions import AdminSessions
+from backend.db.payments import Store
+from backend.db.tables import schema, score_policies
 from backend.main import create_app
-from backend.scoring import DemoScorer
-from backend.storage import Store, schema, score_policies
+from backend.serving.scoring import DemoScorer
 
 
 ORIGIN = "http://testserver"

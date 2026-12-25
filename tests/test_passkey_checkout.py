@@ -11,9 +11,10 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.pool import StaticPool
 
+from backend.db.payments import Store
+from backend.db.tables import schema
 from backend.main import create_app
-from backend.scoring import DemoScorer
-from backend.storage import Store, schema
+from backend.serving.scoring import DemoScorer
 
 ORIGIN = "http://localhost:5173"
 PG = {"X-API-Key": "pg-test"}

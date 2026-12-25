@@ -15,8 +15,8 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
 }
 // 샘플 모드 데이터: 실제 API 응답이 아님.
 // 출처: 팀 레포 fraudops-mlops ml/serving/examples/expected_scores.json (커밋 9fddb2e).
-//   거래 ID = 해당 요청 파일의 IEEE 원본 TransactionID, risk_score = expected_score x 100 (backend/main.py serialize와 같은 환산).
-//   status/reason = backend/main.py choose_action 규칙, policy_version = backend/main.py POLICY_VERSION.
+//   거래 ID = 해당 요청 파일의 IEEE 원본 TransactionID, risk_score = expected_score x 100 (backend/api/responses.py serialize와 같은 환산).
+//   status/reason = backend/checkout/decision.py choose_action 규칙, policy_version = backend/main.py POLICY_VERSION.
 //   model_version은 이 3건에 대해 확인된 값이 없어 null(버전 미확인)로 둔다.
 export const SAMPLE_POLICY_VERSION = 'draft-v1-block-81';
 export const sampleSources: Record<number, string> = {
@@ -31,7 +31,7 @@ export const initialTransactions: Transaction[] = [
 ];
 // 알림 생성 시각은 출처가 없으므로 비워 둔다(화면에는 '—').
 export const initialAlerts: Alert[] = [{ ...initialTransactions[0], alert_id: 1, created_at: '', read_at: null }];
-// 팀 정책(backend/main.py choose_action, ml/config.py POLICY_BANDS): 표시 점수 = floor(확률 x 100), 0~100 정수.
+// 팀 정책(backend/checkout/decision.py choose_action, ml/config.py POLICY_BANDS): 표시 점수 = floor(확률 x 100), 0~100 정수.
 // 50 미만 정상 / 51~70 정상+위험 신호 / 71~80 PASS 추가 인증 / 81 이상 차단. 반올림하지 않아 80.9가 81로 보이지 않는다.
 export const POLICY_BANDS_LABEL = '0~50 정상 · 51~70 정상+위험 신호 · 71~80 PASS 추가 인증 · 81~100 차단';
 export const score = (n: number | null) => n === null ? '점수 없음' : String(Math.floor(n + 1e-9));

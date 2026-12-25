@@ -1,10 +1,15 @@
 """The packages under airflow/dags/fraudops_pipeline only use the layers below them."""
 
-import ast
 from pathlib import Path
+import sys
 import unittest
 
-PACKAGE = Path(__file__).resolve().parents[1] / 'airflow' / 'dags' / 'fraudops_pipeline'
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tests'))
+
+from layers import circle, upward_imports  # noqa: E402
+
+PACKAGE = ROOT / 'airflow' / 'dags' / 'fraudops_pipeline'
 # Each layer may use itself and the layers named here. requests and monitoring do not use each other.
 ALLOWED = {
     'core': set(),
@@ -17,32 +22,12 @@ ALLOWED = {
 PROJECT_WORDS = ('fraudops', 'fraud_', 'isFraud', 'FRAUDOPS_', 'transaction')
 
 
-def imported_layers(path):
-    """Layers named in the import statements, including the ones inside functions."""
-    for node in ast.walk(ast.parse(path.read_text(encoding='utf-8'))):
-        if isinstance(node, ast.ImportFrom):
-            modules = [f'{node.module}.{alias.name}' for alias in node.names]
-        elif isinstance(node, ast.Import):
-            modules = [alias.name for alias in node.names]
-        else:
-            continue
-        for module in modules:
-            if module.startswith('fraudops_pipeline.'):
-                yield module.split('.')[1], node.lineno
-
-
 class PipelineLayersTest(unittest.TestCase):
     def test_every_folder_has_a_layer(self):
-        folders = {path.parent.name for path in PACKAGE.glob('*/*.py')}
-        self.assertEqual(folders, set(ALLOWED))
+        self.assertEqual({path.parent.name for path in PACKAGE.glob('*/*.py')}, set(ALLOWED))
 
     def test_imports_only_go_down(self):
-        wrong = [f'{path.relative_to(PACKAGE)}:{line} uses {used}'
-                 for layer, allowed in ALLOWED.items()
-                 for path in sorted((PACKAGE / layer).glob('*.py'))
-                 for used, line in imported_layers(path)
-                 if used != layer and used not in allowed]
-        self.assertEqual(wrong, [])
+        self.assertEqual(upward_imports(PACKAGE, ALLOWED), [])
 
     def test_core_has_no_project_values(self):
         found = [f'{path.name}: {word}' for path in sorted((PACKAGE / 'core').glob('*.py'))
@@ -51,19 +36,7 @@ class PipelineLayersTest(unittest.TestCase):
         self.assertEqual(found, [])
 
     def test_modules_do_not_import_each_other_in_a_circle(self):
-        uses = {}
-        for path in PACKAGE.glob('*/*.py'):
-            name = '.'.join(('fraudops_pipeline', path.parent.name, path.stem))
-            uses[name] = {node.module for node in ast.walk(ast.parse(path.read_text(encoding='utf-8')))
-                          if isinstance(node, ast.ImportFrom)}
-
-        def visit(name, trail):
-            self.assertNotIn(name, trail, ' -> '.join((*trail, name)))
-            for used in uses.get(name, set()) & set(uses):
-                visit(used, (*trail, name))
-
-        for name in uses:
-            visit(name, ())
+        self.assertEqual(circle(PACKAGE), ())
 
 
 if __name__ == '__main__':

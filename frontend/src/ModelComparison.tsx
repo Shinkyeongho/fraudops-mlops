@@ -39,7 +39,7 @@ const errorCases = [
 
 const approveRules = ['AP +0.005 이상', '81점+ 재현율 유지', '71점+ 재현율 유지', '81점+ 정밀도 하락 2%p 이내', '81점+ 비율 변화 30% 이내'];
 
-// 팀 정책(backend/main.py choose_action): 점수는 0~100 정수.
+// 팀 정책(backend/checkout/decision.py choose_action): 점수는 0~100 정수.
 const band = (s: number) => s >= 81 ? ['차단', 'blocked'] : s >= 71 ? ['PASS 추가 인증', 'auth_required'] : s >= 51 ? ['정상 + 위험 신호', 'proceed'] : ['정상', 'proceed'];
 const n = (v: number) => v.toLocaleString('en-US');
 const diff = (a: number, b: number, money = false) => { const d = b - a; return (d > 0 ? '+' : d < 0 ? '−' : '') + (money ? '$' : '') + n(Math.abs(d)); };

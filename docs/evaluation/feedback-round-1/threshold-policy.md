@@ -135,5 +135,5 @@ python docs/evaluation/feedback-round-1/threshold_policy.py \
 
 - 계산 코드: [threshold_policy.py](threshold_policy.py)
 - 전체 수치: [기준별](threshold-policy-thresholds.csv) · [점수대별](threshold-policy-bands.csv) · [비용 가정별](threshold-policy-sensitivity.csv)
-- 서버 판정 코드: `backend/main.py`의 `choose_action()`
+- 서버 판정 코드: `backend/checkout/decision.py`의 `choose_action()`
 - 이전 비교표: [seo-data-model.md 3-3-1](../seo-data-model.md) (기준 하나로 바로 차단한다고 보고 계산해 예시 비용이 이 문서와 다름)

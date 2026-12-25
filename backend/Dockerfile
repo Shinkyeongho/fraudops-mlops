@@ -16,7 +16,7 @@ RUN python -m pip install --no-cache-dir -r backend/requirements.txt \
     pandas==3.1.2 numpy==2.5.5 scipy==1.18.1 lightgbm==4.7.0 scikit-learn==1.10.0 \
     xgboost-cpu==3.4.1
 
-COPY *.py backend/
+COPY . backend/
 COPY --from=ml /config.py ml/
 COPY --from=ml /preprocessing/__init__.py /preprocessing/features.py /preprocessing/silver.py ml/preprocessing/
 COPY --from=ml /serving/__init__.py /serving/predictor.py ml/serving/

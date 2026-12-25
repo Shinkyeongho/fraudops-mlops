@@ -6,9 +6,11 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, insert
 from sqlalchemy.pool import StaticPool
 
+from backend.db.payments import Store
+from backend.db.tables import fraud_labels, schema
 from backend.main import create_app
-from backend.scoring import Score, new_category_reasons
-from backend.storage import Store, fraud_labels, schema
+from backend.serving.review_signals import new_category_reasons
+from backend.serving.scoring import Score
 
 
 def test_review_checks_only_configured_values_from_normalized_model_input():
