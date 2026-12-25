@@ -14,23 +14,28 @@ const payOrigin = process.env.FRAUDOPS_PAY_ORIGIN || adminOrigin;
 export default defineConfig({
   plugins: [react(), replayRows()],
   server: {
-    host: 'localhost', port: 5173, strictPort: true,
+    host: 'localhost',
+    port: 5173,
+    strictPort: true,
     proxy: {
       '/api': { target: adminOrigin, changeOrigin: true, rewrite: p => p.replace(/^\/api/, '') },
       // '^/pay/'로 써야 /payment 화면 주소는 프록시로 안 넘어감 / Regex keeps the /payment page out of the proxy
       '^/pay/': {
-        target: payOrigin, changeOrigin: true, rewrite: p => p.replace(/^\/pay/, ''),
-        configure: proxy => proxy.on('proxyReq', (req, incoming) => {
-          // 모의 인증 결과 경로는 시연 키, 나머지는 결제 키 (vite가 /pay를 먼저 떼므로 둘 다 확인) / Demo PASS path uses the demo key
-          const demo = /^(\/pay)?\/demo\/pass\//.test(incoming.url || '');
-          const key = demo ? process.env.FRAUDOPS_PASS_DEMO_KEY : process.env.FRAUDOPS_PG_KEY;
-          req.removeHeader('x-api-key');
-          req.removeHeader('authorization');
-          if (key) req.setHeader('X-API-Key', key);
-          // 이메일 인증 결제는 시연 계정 토큰이 필요 / Email OTP checkout needs the demo account token
-          const token = process.env.FRAUDOPS_EMAIL_DEMO_TOKEN;
-          if (!demo && token) req.setHeader('Authorization', `Bearer ${token}`);
-        }),
+        target: payOrigin,
+        changeOrigin: true,
+        rewrite: p => p.replace(/^\/pay/, ''),
+        configure: proxy =>
+          proxy.on('proxyReq', (req, incoming) => {
+            // 모의 인증 결과 경로는 시연 키, 나머지는 결제 키 (vite가 /pay를 먼저 떼므로 둘 다 확인) / Demo PASS path uses the demo key
+            const demo = /^(\/pay)?\/demo\/pass\//.test(incoming.url || '');
+            const key = demo ? process.env.FRAUDOPS_PASS_DEMO_KEY : process.env.FRAUDOPS_PG_KEY;
+            req.removeHeader('x-api-key');
+            req.removeHeader('authorization');
+            if (key) req.setHeader('X-API-Key', key);
+            // 이메일 인증 결제는 시연 계정 토큰이 필요 / Email OTP checkout needs the demo account token
+            const token = process.env.FRAUDOPS_EMAIL_DEMO_TOKEN;
+            if (!demo && token) req.setHeader('Authorization', `Bearer ${token}`);
+          }),
       },
     },
   },
