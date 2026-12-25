@@ -398,7 +398,7 @@ Airflow는 조회·검사·학습 단계에 시간 제한을 두고, DB 연결�
 | 모델 서빙 입력 확인 | [모델 입력 계약](ml/docs/input-contract.md) · [서빙 예측기](ml/serving/predictor.py) | 거래 입력의 필수 필드, 전처리와 샘플 점수 검증 방식 |
 | 재학습 코드 구조 확인 | [재학습·드리프트 코드 리팩토링 기록](docs/refactoring.md) | 역할별 폴더와 부르는 방향, 바꾼 이유, 리팩토링 전과 같은 동작인지 확인한 결과 |
 | 재학습 요청과 비교 수치 확인 | [재학습 DAG](airflow/dags/fraudops_retraining.py) · [비교 수치 JSON](docs/evaluation/kyeongho-policy-amount-results.json) | 학습·생략·결과 확정 태스크와 기존 평가 데이터에서 재집계한 미탐 금액·혼동행렬 |
-| 화면과 API 응답 대조 | [관리자 API 연결 코드](frontend/src/api.ts) · [프론트 기능별 연동 상태](frontend/docs/evaluation/frontend-requirements-status.md) | 공통 요청 처리와 거래·대시보드 응답 타입, 화면별 기존 검증 범위 |
+| 화면과 API 응답 대조 | [관리자 API 연결 코드](frontend/src/api/client.ts) · [프론트 기능별 연동 상태](frontend/docs/evaluation/frontend-requirements-status.md) | 공통 요청 처리와 거래·대시보드 응답 타입, 화면별 기존 검증 범위 |
 | 이중화 시험 확인 | [배포 매니페스트](infrastructure/kubernetes/local-stack.yaml) · [파드 장애 전환 검증](infrastructure/kubernetes/evidence/backend-failover.md) | 파드 2개와 공유 세션 구성, 장애 시 결제·인증 응답과 복구 결과 |
 
 ### 5-3 예외처리
