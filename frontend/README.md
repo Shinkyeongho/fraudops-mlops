@@ -28,12 +28,43 @@
 
 | 원칙 | 화면에서 한 것 | 근거 |
 | --- | --- | --- |
-| 숫자는 한 곳에서 | 평가 숫자를 `src/backtestResults.ts` 하나로 모으고, 표·혼동행렬·설명 문장을 모두 여기서 계산 | [17fcbe9](https://github.com/GitJANG961013/fraudops-mlops/commit/17fcbe9) · [1bba371](https://github.com/GitJANG961013/fraudops-mlops/commit/1bba371) |
+| 숫자는 한 곳에서 | 평가 숫자를 `src/data/backtestResults.ts` 하나로 모으고, 표·혼동행렬·설명 문장을 모두 여기서 계산 | [17fcbe9](https://github.com/GitJANG961013/fraudops-mlops/commit/17fcbe9) · [1bba371](https://github.com/GitJANG961013/fraudops-mlops/commit/1bba371) |
 | 실제와 예시를 구분 | 서버 값은 '연결됨', 문서 값은 '예시', 없는 기능은 '미연동', 확인하지 못한 값은 '미확인' | [09c1dab](https://github.com/GitJANG961013/fraudops-mlops/commit/09c1dab) |
 | 성능을 비용으로 | 재현율·정밀도를 놓친 금액과 고객 불편 비용으로 바꿔 임계값을 비교 | `/admin/errors` |
 | 모델 교체는 운영 흐름으로 | 자동 평가, 담당자 승인, 자동 교체, 복구, 이력을 한 화면에서 처리 | [a55afc6](https://github.com/GitJANG961013/fraudops-mlops/commit/a55afc6) · [03b4f01](https://github.com/GitJANG961013/fraudops-mlops/commit/03b4f01) |
-| 같은 결제는 한 번만 | 결과를 받지 못한 결제는 같은 Idempotency-Key로 다시 보내, 새로고침 뒤에도 중복 저장되지 않음 | `src/PaymentCheck.tsx` |
+| 같은 결제는 한 번만 | 결과를 받지 못한 결제는 같은 Idempotency-Key로 다시 보내, 새로고침 뒤에도 중복 저장되지 않음 | `src/features/payment/usePaymentFlow.ts` |
 | 시간 순서 지키기 | 학습·평가 구간을 거래일 일차로 표시하고, 원본 거래를 시간순으로 재생 | `/replay` |
+
+## 폴더 구조
+
+화면 설계와 구현은 백선영이 맡았고, 폴더와 파일은 신경호가 다시 나눴습니다([리팩토링 기록](../docs/refactoring-repository.md)).
+
+```text
+src/
+├── main.tsx     # 시작점. CSS를 정해진 순서로 불러옴
+├── App.tsx      # 로그인 전, 비밀번호 변경, 콘솔 가운데 보여 줄 화면을 고름
+├── console/     # 메뉴와 주소(screens.tsx), 상단 막대, 새 알림
+├── features/    # 화면별 폴더: 대시보드, 거래, 알림, 드리프트, 재학습, 모델, 비용, 결제, 재생, 상태, 로그인
+├── shared/      # 여러 화면이 쓰는 표, 제목, 딱지, 날짜와 금액 표시
+├── data/        # 백테스트 결과와 샘플 값
+├── api/         # 요청, 반복 조회, 중복 요청 방지 키
+└── styles/      # CSS
+```
+
+위쪽 폴더만 아래쪽을 씁니다. [`tests/layers.test.mjs`](tests/layers.test.mjs)가 이 방향과 쓰이지 않는 파일을 검사합니다.
+
+- **화면 추가**: `features/`에 폴더를 만들고 [`console/screens.tsx`](src/console/screens.tsx)의 표에 한 항목을 더하면 주소와 메뉴가 함께 생깁니다.
+- **상태 점검 추가**: [`features/status/checks.ts`](src/features/status/checks.ts)의 표에 한 줄을 더합니다.
+
+## 화면 시험
+
+```powershell
+npm.cmd run build
+npx.cmd playwright install chromium
+npm.cmd test
+```
+
+가짜 서버를 두고 브라우저로 34가지 사용 순서를 눌러 봅니다. 단계마다 화면 글자, HTML, 서버로 보낸 요청이 리팩토링 전 화면의 기록과 같아야 통과합니다. 화면을 일부러 바꿨으면 `node tests/make-golden.mjs dist`로 기록을 새로 만듭니다.
 
 ## 검증 기록
 

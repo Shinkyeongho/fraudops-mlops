@@ -1,0 +1,148 @@
+# 저장소 전체 리팩토링 기록
+
+팀 프로젝트(`fce59f1`)의 백엔드, 전처리·최초 학습, 화면 코드를 신경호가 다시 정리한 기록입니다. 원래 코드는 백엔드 장기욱, 전처리·최초 학습 서정길, 화면 백선영이 만들었습니다. 신경호가 만든 재학습·드리프트 코드는 [별도 기록](refactoring.md)에 있습니다.
+
+화면, API 응답, 저장되는 값, 학습 결과는 그대로 두고 구조만 바꿨습니다. 코드 작성과 시험 실행에는 Claude를 사용했습니다.
+
+| 영역 | 항목 | 이전 (`fce59f1`) | 이후 (`30952e5`) |
+| --- | --- | --- | --- |
+| 백엔드 | 파이썬 파일 | 14개가 한 폴더에 있음 | 47개, 역할별 폴더 5개 |
+| | 가장 긴 함수 | 304줄 (`create_app`) | 47줄 |
+| | 줄 수 | 2,289줄 | 2,848줄 |
+| 전처리·최초 학습 | 가장 긴 함수 | 105줄 | 36줄 |
+| | 줄 수 | 2,174줄 | 2,307줄 |
+| 화면 | 타입스크립트 파일 | 19개가 한 폴더에 있음 | 95개, 역할별 폴더 5개 |
+| | 가장 긴 함수 | 397줄 | 176줄 |
+| | 100줄이 넘는 함수 | 24개 | 9개 |
+| | 서로를 불러오는 파일 쌍 | 1쌍 | 없음 (시험으로 검사) |
+| | 줄 수 | 7,804줄 | 7,613줄 |
+
+화면은 이전 코드도 같은 모양 맞추기 도구(Prettier)를 거친 뒤에 쟀습니다. 화면 줄 수가 준 것은 쓰지 않는 파일 3개(1,010줄)를 뺐기 때문이고, 남은 코드는 백엔드처럼 늘었습니다.
+
+## 백엔드
+
+```text
+backend/
+├── main.py       # 부품을 만들어 주소 파일에 넘겨줌
+├── api/          # HTTP 주소와 응답
+├── checkout/     # 결제 판정, 점수 기준, 추가 인증
+├── serving/      # 점수 계산, 모델 버전 조회와 전환
+├── admin/        # 관리자 세션, Airflow 요청, 드리프트 조회
+└── db/           # 테이블, 조회, 상태 이름, 시각
+```
+
+`api`가 나머지를 부르고, `checkout`과 `serving`은 `db`를 부릅니다. `admin`은 아래 폴더를 부르지 않습니다. [`tests/test_backend_layers.py`](../tests/test_backend_layers.py)가 방향과 순환을 검사합니다.
+
+- **주소 나누기**: 함수 하나(304줄)에 모든 주소가 들어 있었습니다. 주소를 9개 파일로 나누고 `create_app`은 부품을 만들어 넘겨주기만 합니다. DB, 점수 계산기, 세션, Airflow 연결은 밖에서 바꿔 넣을 수 있습니다.
+- **인증 방식 표**: 모의 PASS, 이메일 인증번호, 패스키를 같은 모양의 클래스로 맞추고 [`checkout/methods.py`](../backend/checkout/methods.py)의 표에서 고릅니다. 전에는 주소마다 어떤 방식인지 조건문으로 물었습니다.
+- **공통 값**: 상태 이름, 인증 시간 3분, 모델 이름, UTC 시각 변환을 한 곳에 뒀습니다.
+
+## 전처리·최초 학습
+
+폴더 구조는 이미 역할별이라 그대로 두고, 겹치는 코드와 긴 함수만 정리했습니다. 전처리 규칙, 학습 설정, 지표 계산은 바꾸지 않았습니다.
+
+- **주고받는 결과**: `meta.json`, Gold 구간, 등록한 모델, 정책 지표를 읽고 쓰는 코드가 파일 네 개에 나뉘어 있었습니다. [`training/results.py`](../ml/training/results.py)로 모았습니다.
+- **모델 불러오기**: LightGBM과 sklearn 형식을 고르는 코드 세 벌을 [`serving/predictor.py`](../ml/serving/predictor.py)의 `load_model` 하나로 합쳤습니다.
+- **긴 함수**: 학습은 실험 열기, 후보 학습, 메타 정보, 등록으로 나누고, 그림은 한 장에 함수 하나로 나눴습니다.
+- **추가한 시험**: `ml` 폴더의 방향과, 백엔드 이미지에 필요한 `ml` 파일이 모두 복사되는지를 [`tests/test_training_layers.py`](../tests/test_training_layers.py)가 검사합니다.
+
+## 화면
+
+```text
+frontend/src/
+├── main.tsx, App.tsx   # 시작점
+├── console/            # 화면 등록표, 상단 막대, 새 알림
+├── features/           # 화면별 폴더 11개
+├── shared/             # 여러 화면이 쓰는 표, 제목, 딱지, 날짜와 금액 표시
+├── data/               # 백테스트 결과와 샘플 값
+├── api/                # 요청, 반복 조회, 중복 요청 방지 키
+└── styles/             # CSS
+```
+
+위쪽 폴더만 아래쪽을 씁니다. [`frontend/tests/layers.test.mjs`](../frontend/tests/layers.test.mjs)가 방향, 순환, 쓰이지 않는 파일과 export를 검사합니다.
+
+- **화면 등록표**: 주소와 메뉴가 `main.tsx` 안에 따로 있었습니다. [`console/screens.tsx`](../frontend/src/console/screens.tsx) 표 하나로 합쳐서 화면을 더할 때 한 항목만 적습니다. 시스템 상태 점검도 [`features/status/checks.ts`](../frontend/src/features/status/checks.ts) 표에 한 줄을 더하면 됩니다.
+- **공통 코드**: 주기적으로 다시 조회하는 코드를 `api/polling.ts`로, 중복 요청 방지 키 두 벌을 `api/idempotency.ts`로, 상태별 색 세 벌을 `shared/decision.ts`로 모았습니다.
+- **계산과 그리기 나누기**: 비용 계산, 결제 단계, 모델 전환 상태를 화면을 그리는 코드에서 떼어 냈습니다.
+- **문장 속 숫자**: 비용 비교와 모델 선정 설명에 직접 적혀 있던 숫자를 백테스트 데이터에서 계산합니다. 나오는 문장은 전과 같습니다.
+
+## 같은 동작인지 확인한 방법
+
+코드를 고치기 전에 원본(`fce59f1`)의 동작을 먼저 기록했습니다.
+
+| 영역 | 비교한 것 | 결과 |
+| --- | --- | --- |
+| 백엔드 | 결제, 인증 3종, 관리자 요청, 모델 전환 15가지, 설정 오류 10가지의 응답, 저장된 행, 메일, Airflow 요청, OpenAPI 문서 | SQLite, MySQL 8.4, Redis, 새로 만든 Docker 이미지에서 모두 같음 |
+| 전처리·최초 학습 | 실제 IEEE-CIS 거래의 16분의 1(36,909건)로 전처리부터 서빙 묶음까지 실행 | 학습 시간과 실행 시각을 빼고 결과 파일 29개, MLflow 기록 108개가 같음 |
+| 화면 | 브라우저로 34가지 순서(199단계)를 눌러 본 글자, HTML, 입력값, 보낸 요청 | 모두 같음 |
+| 화면 | 단계별 화면 캡처 199장과 CSS | 캡처 크기가 같고 차이는 글자 가장자리의 1픽셀 안쪽 번짐뿐. CSS는 쓰지 않는 규칙 9개만 빠짐 |
+
+- **비교 시험이 실수를 찾는지**: 화면 코드에 일부러 실수 4가지(화면을 떠나도 계속 조회, 다시 보낼 때 새 키 사용, 점수 반올림, 조회 간격 변경)를 넣었고 모두 찾았습니다.
+- **다시 실행하기**: `python -m pytest tests/test_backend_same_as_original.py`, `cd frontend && npm run build && npm test`. 코드를 올릴 때마다 GitHub Actions도 실행합니다.
+
+### 확인하지 못한 것
+
+- 팀이 함께 쓰던 서버에는 올려 보지 않았습니다.
+- 전처리·최초 학습을 거래 전체로는 돌리지 않았습니다. 전후 비교는 16분의 1로 했습니다.
+- 화면 시험의 서버 응답은 지어낸 값입니다. 새 화면과 새 백엔드를 실제로 연결해 누르는 시험은 하지 않았습니다.
+- 화면 Docker 이미지는 만들지 않았습니다. 이미지가 하는 일(`npm ci`, 빌드, Vite 개발 서버 실행)은 이미지 밖에서 확인했습니다.
+
+## 뺀 것
+
+어느 화면에서도 부르지 않던 파일입니다. `fce59f1`에서 볼 수 있습니다.
+
+| 파일 | 대신하는 것 |
+| --- | --- |
+| `ModelTransitions.tsx` | 모델 관리 화면의 승격·복구 |
+| `ModelComparison.tsx` | 모델 선정 근거와 모델 관리 화면 |
+| `Simulation.tsx`, `card-samples.json`, `export_card_samples.py` | 거래 재생 화면 (`/replay`) |
+
+## 그대로 둔 것
+
+- **`ml/training/evaluate.py`**: 승인 조건은 재학습 코드도 함께 쓰는 기준이라 손대지 않았습니다.
+- **CSS 내용**: 색과 간격은 백선영의 설계입니다. 파일만 `styles/`로 옮기고 순서를 고정했습니다.
+- **대시보드의 조회 간격**: 새 거래가 있으면 5초, 없으면 20초마다 조회하고 탭으로 돌아오면 바로 조회합니다. 간격이 고정된 다른 화면과 달라서 공통 함수로 합치지 않았습니다.
+- **`Replay`와 `usePaymentFlow`**: 170줄이 넘지만 한 화면의 상태가 서로 이어져 있어 더 나누면 순서를 따라가기 어렵습니다.
+- **날짜가 적힌 검증 기록**: 당시 파일 이름을 그대로 뒀습니다. 아래 표로 지금 위치를 찾을 수 있습니다.
+
+## 옛 파일과 새 위치
+
+### 백엔드 (`backend/`)
+
+| 이전 파일 | 지금 위치 |
+| --- | --- |
+| `main.py` | `main.py`, `api/`, `checkout/submit.py`, `checkout/decision.py` |
+| `storage.py` | `db/tables.py`, `db/payments.py`, `db/operations.py`, `db/engine.py` |
+| `admin_sessions.py` | `admin/sessions.py`, `api/sessions.py` |
+| `redis_admin_state.py` | `admin/redis_state.py` |
+| `drift.py` | `admin/drift_report.py` |
+| `retraining.py` | `admin/retraining.py`, `admin/airflow.py`, `api/retraining.py` |
+| `email_otp.py` | `checkout/email_otp.py`, `checkout/demo_account.py`, `api/email_otp.py` |
+| `passkeys.py` | `checkout/passkeys.py`, `api/passkeys.py` |
+| `score_policy.py` | `checkout/score_policy.py`, `api/score_policy.py` |
+| `scoring.py` | `serving/scoring.py`, `serving/registry.py`, `serving/review_signals.py` |
+| `model_rollout.py` | `serving/transitions.py` |
+| `model_rollout_worker.py` | `model_rollout_worker.py`, `serving/deployment.py`, `serving/rollout.py` |
+
+실행 방법(`uvicorn backend.main:app`, `python -m backend.model_rollout_worker`)과 환경 변수는 그대로입니다.
+
+### 화면 (`frontend/src/`)
+
+| 이전 파일 | 지금 위치 |
+| --- | --- |
+| `main.tsx` | `main.tsx`, `App.tsx`, `console/`, `features/`의 `auth`, `dashboard`, `transactions`, `alerts` |
+| `api.ts` | `api/client.ts`, `api/types.ts`, `shared/decision.ts`, `shared/format.ts` |
+| `OpsViews.tsx` | `features/`의 `models`, `drift`, `status` |
+| `ModelErrors.tsx` | `features/costs/` |
+| `ModelEvidence.tsx` | `features/models/evidence/` |
+| `ModelSwitch.tsx` | `features/models/`의 `useModelSwitch.ts`, `SwitchControls.tsx`, `SwitchHistory.tsx` |
+| `ModelCharts.tsx` | `features/models/ModelCharts.tsx` |
+| `LiveModelMetrics.tsx`, `RunHistory.tsx` | `features/retraining/` |
+| `DriftMonitor.tsx` | `features/drift/` |
+| `PaymentCheck.tsx` | `features/payment/` |
+| `Replay.tsx`, `ReplayFeed.tsx` | `features/replay/` |
+| `pipeline.ts` | `features/dashboard/pipeline.ts` |
+| `backtestResults.ts`, `replayHours.json` | `data/` |
+| `style.css`, `simulation.css` | `styles/base.css`, `styles/payment.css` |
+| `theme.tsx` | `shared/theme.tsx` |
+| 다른 CSS 파일 | `styles/`에 같은 이름 |
