@@ -137,7 +137,7 @@ async function play(browser, dist, scenario, shot) {
     if (message.type() === 'error' && !message.text().startsWith('Failed to load resource'))
       errors.push(message.text());
   });
-  await page.clock.install({ time: NOW });
+  await page.clock.install({ time: NOW.getTime() - 60000 }); // 멈출 시각보다 앞에서 시작해야 한다
   await page.clock.pauseAt(NOW);
   await page.addInitScript(freeze);
   await page.route('**/*', route =>
