@@ -4047,6 +4047,127 @@
    false
   ]
  ],
+ "demo_server": [
+  [
+   [],
+   {},
+   {
+    "host": "127.0.0.1",
+    "port": 8010,
+    "proxy_headers": false
+   },
+   404,
+   200,
+   "RISK_SIGNAL"
+  ],
+  [
+   [
+    "--port",
+    "8020"
+   ],
+   {},
+   {
+    "host": "127.0.0.1",
+    "port": 8020,
+    "proxy_headers": false
+   },
+   404,
+   200,
+   "RISK_SIGNAL"
+  ],
+  [
+   [
+    "--mysql"
+   ],
+   {},
+   2,
+   "demo: error: --mysql requires --lan-host."
+  ],
+  [
+   [
+    "--model-bundle",
+    "x"
+   ],
+   {},
+   2,
+   "demo: error: --model-bundle requires --lan-host."
+  ],
+  [
+   [
+    "--lan-host",
+    "192.168.0.35"
+   ],
+   {},
+   2,
+   "demo: error: --lan-host requires --model-bundle or --mock-score."
+  ],
+  [
+   [
+    "--lan-host",
+    "192.168.0.35",
+    "--mock-score",
+    "--frontend-origin",
+    "http://screen.test"
+   ],
+   {},
+   {
+    "host": "192.168.0.35",
+    "port": 8010,
+    "proxy_headers": false
+   },
+   200,
+   200,
+   "RISK_SIGNAL"
+  ],
+  [
+   [
+    "--lan-host",
+    "192.168.0.35",
+    "--mock-score",
+    "--mysql"
+   ],
+   {},
+   2,
+   "demo: error: Mock scoring must use the temporary transaction database."
+  ],
+  [
+   [
+    "--lan-host",
+    "8.8.8.8",
+    "--mock-score"
+   ],
+   {},
+   2,
+   "demo: error: --lan-host must be a private LAN IPv4 address."
+  ],
+  [
+   [
+    "--lan-host",
+    "192.168.0.35",
+    "--model-bundle",
+    "/nonexistent"
+   ],
+   {},
+   2,
+   "demo: error: Expected exactly one model in the local V1 handover bundle."
+  ],
+  [
+   [],
+   {
+    "FRAUDOPS_PG_KEY": ""
+   },
+   2,
+   "demo: error: Set FRAUDOPS_PG_KEY to a test key."
+  ],
+  [
+   [],
+   {
+    "FRAUDOPS_ADMIN_KEY": ""
+   },
+   2,
+   "demo: error: Set FRAUDOPS_ADMIN_KEY to a local test key."
+  ]
+ ],
  "email_checkout": {
   "log": [
    {
@@ -4813,6 +4934,38 @@
    },
    {
     "body": {
+     "detail": "Transaction or challenge not found"
+    },
+    "call": [
+     "GET",
+     "/transactions/1"
+    ],
+    "headers": {
+     "content-type": "application/json"
+    },
+    "status": 404
+   },
+   {
+    "body": {
+     "authentication": null,
+     "model_version": "demo",
+     "policy_version": "v1-51-71-81",
+     "reason": "LOW_RISK",
+     "risk_score": 10.0,
+     "status": "PROCEED",
+     "transaction_id": 1
+    },
+    "call": [
+     "GET",
+     "/admin/transactions/1"
+    ],
+    "headers": {
+     "content-type": "application/json"
+    },
+    "status": 200
+   },
+   {
+    "body": {
      "items": [
       {
        "alert_id": 9,
@@ -5073,7 +5226,7 @@
    "passkey_registrations": [],
    "passkey_transactions": [
     {
-     "account_id": "fraudops-email-demo",
+     "account_id": "fraudops-demo",
      "challenge": "None",
      "transaction_id": "1"
     },
@@ -6109,6 +6262,866 @@
    ]
   }
  },
+ "model_rollout": {
+  "alias already moved": {
+   "calls": [
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ],
+    [
+     "verified",
+     "1"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "challenger"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ],
+    [
+     "roll",
+     "1",
+     "2"
+    ],
+    [
+     "wait",
+     "2"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ]
+   ],
+   "champion": "2",
+   "errors": [],
+   "live": "2",
+   "rows": [
+    {
+     "action": "promote",
+     "error": null,
+     "expected_version": "1",
+     "finished": true,
+     "id": "00000000000000000000000000000000",
+     "previous_version": "1",
+     "reason": "r",
+     "requested_by": "operator",
+     "requested_version": "2",
+     "state": "applied",
+     "target_version": "2"
+    }
+   ]
+  },
+  "alias not written": {
+   "calls": [
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ],
+    [
+     "verified",
+     "1"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "challenger"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ],
+    [
+     "roll",
+     "1",
+     "2"
+    ],
+    [
+     "wait",
+     "2"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ],
+    [
+     "set",
+     "fraud-model",
+     "champion",
+     "2"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ],
+    [
+     "roll",
+     "2",
+     "1"
+    ],
+    [
+     "wait",
+     "1"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ]
+   ],
+   "champion": "1",
+   "errors": [],
+   "live": "1",
+   "rows": [
+    {
+     "action": "promote",
+     "error": "transition_failed",
+     "expected_version": "1",
+     "finished": true,
+     "id": "00000000000000000000000000000000",
+     "previous_version": "1",
+     "reason": "r",
+     "requested_by": "operator",
+     "requested_version": "2",
+     "state": "failed",
+     "target_version": "2"
+    }
+   ]
+  },
+  "applied": {
+   "calls": [
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ],
+    [
+     "verified",
+     "1"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "challenger"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ],
+    [
+     "roll",
+     "1",
+     "2"
+    ],
+    [
+     "wait",
+     "2"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ],
+    [
+     "set",
+     "fraud-model",
+     "champion",
+     "2"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ],
+    [
+     "verified",
+     "2"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ],
+    [
+     "roll",
+     "2",
+     "1"
+    ],
+    [
+     "wait",
+     "1"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ],
+    [
+     "set",
+     "fraud-model",
+     "champion",
+     "1"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ]
+   ],
+   "champion": "1",
+   "errors": [],
+   "live": "1",
+   "rows": [
+    {
+     "action": "promote",
+     "error": null,
+     "expected_version": "1",
+     "finished": true,
+     "id": "00000000000000000000000000000000",
+     "previous_version": "1",
+     "reason": "r",
+     "requested_by": "operator",
+     "requested_version": "2",
+     "state": "applied",
+     "target_version": "2"
+    },
+    {
+     "action": "rollback",
+     "error": null,
+     "expected_version": "2",
+     "finished": true,
+     "id": "11111111111111111111111111111111",
+     "previous_version": "2",
+     "reason": "back",
+     "requested_by": "operator",
+     "requested_version": null,
+     "state": "applied",
+     "target_version": "1"
+    }
+   ]
+  },
+  "candidate by hand": {
+   "calls": [
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ],
+    [
+     "verified",
+     "1"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "challenger"
+    ]
+   ],
+   "champion": "1",
+   "errors": [],
+   "live": "1",
+   "rows": [
+    {
+     "action": "promote",
+     "error": "candidate_not_verified",
+     "expected_version": "1",
+     "finished": true,
+     "id": "00000000000000000000000000000000",
+     "previous_version": null,
+     "reason": "r",
+     "requested_by": "operator",
+     "requested_version": "2",
+     "state": "rejected",
+     "target_version": null
+    }
+   ]
+  },
+  "candidate pending": {
+   "calls": [
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ],
+    [
+     "verified",
+     "1"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "challenger"
+    ]
+   ],
+   "champion": "1",
+   "errors": [],
+   "live": "1",
+   "rows": [
+    {
+     "action": "promote",
+     "error": "candidate_not_verified",
+     "expected_version": "1",
+     "finished": true,
+     "id": "00000000000000000000000000000000",
+     "previous_version": null,
+     "reason": "r",
+     "requested_by": "operator",
+     "requested_version": "2",
+     "state": "rejected",
+     "target_version": null
+    }
+   ]
+  },
+  "no candidate": {
+   "calls": [
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ],
+    [
+     "verified",
+     "1"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "challenger"
+    ]
+   ],
+   "champion": "1",
+   "errors": [],
+   "live": "1",
+   "rows": [
+    {
+     "action": "promote",
+     "error": "candidate_not_verified",
+     "expected_version": "1",
+     "finished": true,
+     "id": "00000000000000000000000000000000",
+     "previous_version": null,
+     "reason": "r",
+     "requested_by": "operator",
+     "requested_version": "2",
+     "state": "rejected",
+     "target_version": null
+    }
+   ]
+  },
+  "not running": {
+   "calls": [],
+   "champion": "1",
+   "errors": [],
+   "live": "3",
+   "rows": [
+    {
+     "action": "promote",
+     "error": "operating_version_changed_or_unready",
+     "expected_version": "1",
+     "finished": true,
+     "id": "00000000000000000000000000000000",
+     "previous_version": null,
+     "reason": "r",
+     "requested_by": "operator",
+     "requested_version": "2",
+     "state": "rejected",
+     "target_version": null
+    }
+   ]
+  },
+  "nothing to roll back to": {
+   "calls": [
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ],
+    [
+     "verified",
+     "1"
+    ]
+   ],
+   "champion": "1",
+   "errors": [],
+   "live": "1",
+   "rows": [
+    {
+     "action": "rollback",
+     "error": "no_previous_version",
+     "expected_version": "1",
+     "finished": true,
+     "id": "00000000000000000000000000000000",
+     "previous_version": null,
+     "reason": "r",
+     "requested_by": "operator",
+     "requested_version": null,
+     "state": "rejected",
+     "target_version": null
+    }
+   ]
+  },
+  "other alias meanwhile": {
+   "calls": [
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ],
+    [
+     "verified",
+     "1"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "challenger"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ],
+    [
+     "roll",
+     "1",
+     "2"
+    ],
+    [
+     "wait",
+     "2"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ]
+   ],
+   "champion": "9",
+   "errors": [
+    [
+     "ReleaseError",
+     "registry_version_changed"
+    ],
+    [
+     "ReleaseError",
+     "registry_version_changed"
+    ]
+   ],
+   "live": "2",
+   "rows": [
+    {
+     "action": "promote",
+     "error": "registry_version_changed",
+     "expected_version": "1",
+     "finished": false,
+     "id": "00000000000000000000000000000000",
+     "previous_version": "1",
+     "reason": "r",
+     "requested_by": "operator",
+     "requested_version": "2",
+     "state": "restoring",
+     "target_version": "2"
+    }
+   ]
+  },
+  "other candidate": {
+   "calls": [
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ],
+    [
+     "verified",
+     "1"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "challenger"
+    ]
+   ],
+   "champion": "1",
+   "errors": [],
+   "live": "1",
+   "rows": [
+    {
+     "action": "promote",
+     "error": "candidate_not_verified",
+     "expected_version": "1",
+     "finished": true,
+     "id": "00000000000000000000000000000000",
+     "previous_version": null,
+     "reason": "r",
+     "requested_by": "operator",
+     "requested_version": "2",
+     "state": "rejected",
+     "target_version": null
+    }
+   ]
+  },
+  "other champion": {
+   "calls": [
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ]
+   ],
+   "champion": "3",
+   "errors": [],
+   "live": "1",
+   "rows": [
+    {
+     "action": "promote",
+     "error": "operating_version_changed_or_unready",
+     "expected_version": "1",
+     "finished": true,
+     "id": "00000000000000000000000000000000",
+     "previous_version": null,
+     "reason": "r",
+     "requested_by": "operator",
+     "requested_version": "2",
+     "state": "rejected",
+     "target_version": null
+    }
+   ]
+  },
+  "recovery fails": {
+   "calls": [
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ],
+    [
+     "verified",
+     "1"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "challenger"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ],
+    [
+     "roll",
+     "1",
+     "2"
+    ],
+    [
+     "wait",
+     "2"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ],
+    [
+     "roll",
+     "2",
+     "1"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ],
+    [
+     "roll",
+     "2",
+     "1"
+    ],
+    [
+     "wait",
+     "1"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ]
+   ],
+   "champion": "1",
+   "errors": [
+    [
+     "OSError",
+     ""
+    ]
+   ],
+   "live": "1",
+   "rows": [
+    {
+     "action": "promote",
+     "error": "rollout_timeout",
+     "expected_version": "1",
+     "finished": true,
+     "id": "00000000000000000000000000000000",
+     "previous_version": "1",
+     "reason": "r",
+     "requested_by": "operator",
+     "requested_version": "2",
+     "state": "failed",
+     "target_version": "2"
+    }
+   ]
+  },
+  "registry down": {
+   "calls": [
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ],
+    [
+     "verified",
+     "1"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "challenger"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ],
+    [
+     "verified",
+     "1"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "challenger"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ],
+    [
+     "roll",
+     "1",
+     "2"
+    ],
+    [
+     "wait",
+     "2"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ],
+    [
+     "set",
+     "fraud-model",
+     "champion",
+     "2"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ]
+   ],
+   "champion": "2",
+   "errors": [
+    [
+     "ConnectionError",
+     ""
+    ]
+   ],
+   "live": "2",
+   "rows": [
+    {
+     "action": "promote",
+     "error": null,
+     "expected_version": "1",
+     "finished": true,
+     "id": "00000000000000000000000000000000",
+     "previous_version": "1",
+     "reason": "r",
+     "requested_by": "operator",
+     "requested_version": "2",
+     "state": "applied",
+     "target_version": "2"
+    }
+   ]
+  },
+  "rollout breaks": {
+   "calls": [
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ],
+    [
+     "verified",
+     "1"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "challenger"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ],
+    [
+     "roll",
+     "1",
+     "2"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ],
+    [
+     "roll",
+     "2",
+     "1"
+    ],
+    [
+     "wait",
+     "1"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ]
+   ],
+   "champion": "1",
+   "errors": [],
+   "live": "1",
+   "rows": [
+    {
+     "action": "promote",
+     "error": "transition_failed",
+     "expected_version": "1",
+     "finished": true,
+     "id": "00000000000000000000000000000000",
+     "previous_version": "1",
+     "reason": "r",
+     "requested_by": "operator",
+     "requested_version": "2",
+     "state": "failed",
+     "target_version": "2"
+    }
+   ]
+  },
+  "rollout fails": {
+   "calls": [
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ],
+    [
+     "verified",
+     "1"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "challenger"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ],
+    [
+     "roll",
+     "1",
+     "2"
+    ],
+    [
+     "wait",
+     "2"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ],
+    [
+     "roll",
+     "2",
+     "1"
+    ],
+    [
+     "wait",
+     "1"
+    ],
+    [
+     "alias",
+     "fraud-model",
+     "champion"
+    ]
+   ],
+   "champion": "1",
+   "errors": [],
+   "live": "1",
+   "rows": [
+    {
+     "action": "promote",
+     "error": "rollout_timeout",
+     "expected_version": "1",
+     "finished": true,
+     "id": "00000000000000000000000000000000",
+     "previous_version": "1",
+     "reason": "r",
+     "requested_by": "operator",
+     "requested_version": "2",
+     "state": "failed",
+     "target_version": "2"
+    }
+   ]
+  }
+ },
  "model_scoring": {
   "errors": [
    "Model timeout must be a positive number of seconds",
@@ -6171,6 +7184,20 @@
     "0.0",
     "7",
     "SCORED",
+    []
+   ],
+   [
+    "timeout",
+    "None",
+    "7",
+    "PREDICTION_TIMEOUT",
+    []
+   ],
+   [
+    "busy",
+    "None",
+    "7",
+    "MODEL_BUSY",
     []
    ],
    [

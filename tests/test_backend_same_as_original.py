@@ -23,7 +23,8 @@ class BackendSameAsOriginalTests(unittest.TestCase):
         cls.current = record_backend()
 
     def test_every_part_was_recorded(self):
-        parts = {scenario.__name__ for scenario in SCENARIOS} | {'model_scoring', 'configuration_errors', 'routes'}
+        parts = {scenario.__name__ for scenario in SCENARIOS} | {
+            'model_scoring', 'model_rollout', 'configuration_errors', 'demo_server', 'routes'}
         self.assertEqual(set(self.original), parts)
         self.assertEqual(set(self.current), parts)
 

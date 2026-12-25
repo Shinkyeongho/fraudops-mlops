@@ -9,6 +9,7 @@ are synthetic.
 """
 
 import base64
+from contextlib import redirect_stderr
 from datetime import datetime, timedelta
 from decimal import Decimal
 import hashlib
@@ -20,6 +21,7 @@ import os
 import pkgutil
 import re
 import smtplib
+from threading import Event
 from types import SimpleNamespace
 from unittest.mock import patch
 from urllib.error import HTTPError, URLError
@@ -29,7 +31,7 @@ import cbor2
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, event, insert, select
+from sqlalchemy import create_engine, event, insert, select, update
 from sqlalchemy.pool import StaticPool
 
 TOKEN = 'demo-token-' + 'd' * 32
@@ -111,8 +113,8 @@ class Recorder:
         def send(message):
             if self.mail_error is not None:
                 raise self.mail_error
-            self.log.append({'mail': {'server': [host, port, timeout], 'headers': [message['From'], message['To'], message['Subject']],
-                                      'body': message.get_content()}})
+            headers = [message['From'], message['To'], message['Subject']]
+            self.log.append({'mail': {'server': [host, port, timeout], 'headers': headers, 'body': message.get_content()}})
             code = re.search(r'\d{6}', message.get_content())
             self.code = code and code[0]
         return SimpleNamespace(login=lambda *account: self.log.append({'smtp_login': list(account)}),
@@ -120,7 +122,8 @@ class Recorder:
 
     def open_airflow(self, request, data=None, timeout=None):
         body = json.loads(request.data) if request.data else None
-        self.log.append({'airflow': [request.get_method(), request.full_url, body, dict(request.header_items()), timeout]})
+        headers = dict(request.header_items())
+        self.log.append({'airflow': [request.get_method(), request.full_url, body, headers, timeout]})
         answer = self.airflow.get((request.get_method(), request.full_url.removeprefix('http://airflow.test')), 404)
         if callable(answer):
             answer = answer(body)
@@ -150,8 +153,11 @@ class Recorder:
         self.now[0] += timedelta(**time)
 
     def result(self):
+        def text(value):
+            return value.hex() if isinstance(value, bytes) else str(value)
+
         with self.engine.connect() as db:
-            rows = {table.name: [{name: value.hex() if isinstance(value, bytes) else str(value) for name, value in row.items()}
+            rows = {table.name: [{name: text(value) for name, value in row.items()}
                                  for row in db.execute(select(table)).mappings()]
                     for table in self.tables.sorted_tables}
         return {'log': self.stable(self.log), 'tables': self.stable(without_secrets(rows)), 'sql': self.sql}
@@ -320,6 +326,11 @@ def email_checkout():
         api.later(minutes=3)
         verify(api.code, route=route, payment=retried)
         api.call('POST', route + '/retry', ACCOUNT)
+        owners = api.tables.tables['passkey_transactions']
+        with api.engine.begin() as db:
+            db.execute(update(owners).where(owners.c.transaction_id == 1).values(account_id='fraudops-demo'))
+        for path, headers in (('/transactions/1', ACCOUNT), ('/admin/transactions/1', ADMIN)):
+            api.call('GET', path, headers)  # a payment of another customer
         api.call('GET', '/admin/alerts', ADMIN)
         api.call('GET', '/admin/transactions', ADMIN)
         api.call('GET', '/admin/dashboard', ADMIN)
@@ -466,8 +477,8 @@ def airflow_requests():
     window = {'start': '2026-12-15T00:00:00Z', 'end': '2026-12-19T00:00:00Z', 'rows': 8}
     report = {'schema_version': 1, 'model_version': '1', 'current': window,
               'baseline': {'start': '2026-12-11T00:00:00Z', 'end': '2026-12-15T00:00:00Z', 'rows': 8},
-              'distribution': [{'field': 'risk_score', 'method': 'psi', 'value': 0.3, 'threshold': 0.1, 'state': 'drifted',
-                                'level': 'action'}],
+              'distribution': [{'field': 'risk_score', 'method': 'psi', 'value': 0.3, 'threshold': 0.1,
+                                'state': 'drifted', 'level': 'action'}],
               'recall_trend': [{'window': window, 'confirmed_rows': 0, 'confirmed_fraud': 0, 'recall_at_71': None,
                                 'recall_at_81': None, 'state': 'label_pending'}]}
 
@@ -518,7 +529,8 @@ def airflow_requests():
         for value in (404, {'value': None}, {'value': 'not json'}, {'value': {'state': 'skipped', 'comparison': {}}},
                       {'value': json.dumps({'state': 'completed', 'comparison': comparison,
                                             'comparison_context': {'data_source': 'mysql'}})},
-                      {'value': {'state': 'completed', 'comparison': comparison, 'comparison_context': 'x', 'counts': {'n': 1}}}):
+                      {'value': {'state': 'completed', 'comparison': comparison, 'comparison_context': 'x',
+                                 'counts': {'n': 1}}}):
             api.airflow['GET', result_path] = value
             api.call('GET', f'{path}/{key}')
 
@@ -560,7 +572,8 @@ def model_scoring():
 
     stub = SimpleNamespace(
         model=SimpleNamespace(predict_proba=predict_proba, feature_name_=['a']), schema={}, model_version='7',
-        fb=SimpleNamespace(feature_names=['a'], transform=lambda frame: frame, cat_maps={'id_31': {'known': 0}}, freq_maps={}),
+        fb=SimpleNamespace(feature_names=['a'], transform=lambda frame: frame, cat_maps={'id_31': {'known': 0}},
+                           freq_maps={}),
         meta={'algorithm': 'lightgbm', 'trained_at': '2026-12-01', 'valid_metrics': {'pr_auc': 0.6},
               'fixed_validation_set': 'valid'}, self_check=lambda: {'model_version': '7'})
 
@@ -578,6 +591,13 @@ def model_scoring():
         for name, value in (('nan', float('nan')), ('outside', 1.2), ('error', ValueError('x')), ('low', 0.0)):
             answers['value'] = value
             note(name, scorer.score(Decimal(10), {}))
+        finish = Event()
+        answers['value'] = finish.wait
+        note('timeout', scorer.score(Decimal(10), {}))
+        note('busy', scorer.score(Decimal(10), {}))
+        finish.set()
+        scorer.worker.submit(lambda: None).result()
+        answers['value'] = 0.0
         stub.fb.cat_maps = None
         note('review failed', scorer.score(Decimal(10), {'id_31': 'other'}))
     stub.model.feature_name_ = ['b']
@@ -601,10 +621,108 @@ def model_scoring():
     return {'scores': records, 'errors': errors}
 
 
+def model_rollout():
+    """Every way a promotion or rollback can end, with the calls made to Kubernetes and MLflow."""
+    advance, release_error = component('advance'), component('ReleaseError')
+    requests_module = import_module(component('TransitionRequest').__module__)
+
+    class MissingAlias(Exception):
+        error_code = 'RESOURCE_DOES_NOT_EXIST'
+
+    class Outside:
+        """Kubernetes and the MLflow registry; `broken` names the call that fails and its error."""
+
+        def __init__(self, live='1', champion='1', broken=(), candidate=('2', 'READY', {'fraudops_run_key': 'x'})):
+            self.live, self.aliases = live, {'champion': champion, 'challenger': candidate}
+            self.broken, self.calls = dict(broken), []
+
+        def call(self, *details):
+            self.calls.append([str(part) for part in details])
+            error = self.broken.pop(' '.join(self.calls[-1]), None)
+            if callable(error):
+                error = error()
+            if error is not None:
+                raise error
+
+        def request(self):
+            return self.live
+
+        version = staticmethod(lambda data: data)
+
+        def verified(self, data, version):
+            self.call('verified', version)
+            return data == version
+
+        def roll(self, expected, target):
+            self.call('roll', expected, target)
+            self.live = target
+
+        def wait(self, target):
+            self.call('wait', target)
+
+        def get_model_version_by_alias(self, name, alias):
+            self.call('alias', name, alias)
+            found = self.aliases[alias]
+            if found is None:
+                raise MissingAlias()
+            version, status, tags = found if isinstance(found, tuple) else (found, 'READY', {})
+            return SimpleNamespace(version=version, status=status, tags=tags)
+
+        def set_registered_model_alias(self, name, alias, version):
+            self.call('set', name, alias, version)
+            self.aliases[alias] = version
+
+    cases = {
+        'applied': Outside(), 'alias already moved': Outside(), 'not running': Outside(live='3'),
+        'other champion': Outside(champion='3'), 'no candidate': Outside(candidate=None),
+        'other candidate': Outside(candidate=('4', 'READY', {'fraudops_run_key': 'x'})),
+        'candidate pending': Outside(candidate=('2', 'PENDING', {'fraudops_run_key': 'x'})),
+        'candidate by hand': Outside(candidate=('2', 'READY', {})),
+        'registry down': Outside(broken={'alias fraud-model challenger': ConnectionError()}),
+        'rollout fails': Outside(broken={'wait 2': release_error('rollout_timeout')}),
+        'rollout breaks': Outside(broken={'roll 1 2': OSError()}),
+        'alias not written': Outside(broken={'set fraud-model champion 2': OSError()}),
+        'recovery fails': Outside(broken={'wait 2': release_error('rollout_timeout'), 'roll 2 1': OSError()}),
+        'other alias meanwhile': Outside(), 'nothing to roll back to': Outside(),
+    }
+    cases['other alias meanwhile'].broken = {
+        'wait 2': lambda: cases['other alias meanwhile'].aliases.update(champion='9')}
+    cases['alias already moved'].broken = {'wait 2': lambda: cases['alias already moved'].aliases.update(champion='2')}
+    found = {}
+    for name, outside in cases.items():
+        engine = create_engine('sqlite://', poolclass=StaticPool, connect_args={'check_same_thread': False})
+        component('schema').create_all(engine)
+        rollback = name == 'nothing to roll back to'
+        requests = [requests_module.TransitionRequest(
+            action='rollback' if rollback else 'promote', expected_version='1',
+            target_version=None if rollback else '2', reason='r')]
+        if name == 'applied':
+            requests.append(requests_module.TransitionRequest(action='rollback', expected_version='2', reason='back'))
+        steps = []
+        for number, request in enumerate(requests):
+            requests_module.submit(engine, f'{number}' * 32, 'operator', request)
+            for _ in range(2):
+                with engine.connect() as db:
+                    pending = requests_module.next_transition(db)
+                    if pending is None:
+                        continue
+                    try:
+                        advance(db, pending, outside, outside)
+                    except Exception as error:
+                        steps.append([type(error).__name__, str(error)])
+        with engine.connect() as db:
+            rows = [{key: value for key, value in row.items() if key not in {'requested_at', 'finished_at'}}
+                    | {'finished': row['finished_at'] is not None} for row in requests_module.history(db)]
+        found[name] = {'calls': outside.calls, 'errors': steps, 'live': outside.live,
+                       'champion': outside.aliases['champion'], 'rows': sorted(rows, key=lambda row: row['id'])}
+    return found
+
+
 def configuration_errors():
     """What an operator sees when a setting is missing or wrong."""
     found = []
-    for settings in ({'FRAUDOPS_AUTH_METHOD': 'OTHER'}, {'FRAUDOPS_AUTH_METHOD': 'EMAIL_OTP', 'FRAUDOPS_EMAIL_DEMO_TOKEN': 'short'},
+    for settings in ({'FRAUDOPS_AUTH_METHOD': 'OTHER'},
+                     {'FRAUDOPS_AUTH_METHOD': 'EMAIL_OTP', 'FRAUDOPS_EMAIL_DEMO_TOKEN': 'short'},
                      {'FRAUDOPS_AUTH_METHOD': 'EMAIL_OTP', 'FRAUDOPS_EMAIL_DEMO_ADDRESS': 'bad address'},
                      {'FRAUDOPS_AUTH_METHOD': 'PASSKEY', 'FRAUDOPS_PASSKEY_DEMO_TOKEN': 'has space ' * 5},
                      {'FRAUDOPS_AUTH_METHOD': 'PASSKEY', 'FRAUDOPS_PASSKEY_ORIGIN': 'http://example.com'}):
@@ -621,6 +739,40 @@ def configuration_errors():
                 send(**{'to': 'to@example.test', 'subject': 's', 'body': 'b', **message})
             except OSError as error:
                 found.append([settings, message, type(error).__name__, str(error), server.called])
+    return found
+
+
+def demo_server():
+    """The command-line server for the frontend team: refused arguments and what it starts."""
+    from backend import frontend_demo
+
+    keys = {'FRAUDOPS_PG_KEY': 'pg-key', 'FRAUDOPS_ADMIN_KEY': 'admin-key',
+            'FRAUDOPS_LAN_ADMIN_PASSWORD': 'lan-password'}
+    lan = ['--lan-host', '192.168.0.35']
+    found = []
+
+    def run(app, **options):
+        with TestClient(app) as http:
+            login = http.post('/admin/login', json={'username': 'fraudops', 'password': 'lan-password'},
+                              headers={'Origin': 'http://screen.test'})
+            payment = http.post('/transactions', headers={**PG, 'Idempotency-Key': 'demo'},
+                                json={'amount': 60, 'currency': 'USD'})
+        found[-1] += [options, login.status_code, payment.status_code, payment.json()['reason']]
+
+    for arguments, settings in (
+            ([], {}), (['--port', '8020'], {}), (['--mysql'], {}), (['--model-bundle', 'x'], {}), (lan, {}),
+            ([*lan, '--mock-score', '--frontend-origin', 'http://screen.test'], {}),
+            ([*lan, '--mock-score', '--mysql'], {}),
+            (['--lan-host', '8.8.8.8', '--mock-score'], {}), ([*lan, '--model-bundle', '/nonexistent'], {}),
+            ([], {'FRAUDOPS_PG_KEY': ''}), ([], {'FRAUDOPS_ADMIN_KEY': ''})):
+        found.append([arguments, settings])
+        errors = io.StringIO()
+        with patch.dict(os.environ, {**ENVIRONMENT, **keys, **settings}), patch('sys.argv', ['demo', *arguments]), \
+                patch('uvicorn.run', run), redirect_stderr(errors):
+            try:
+                frontend_demo.main()
+            except SystemExit as error:
+                found[-1] += [error.code, errors.getvalue().strip().splitlines()[-1]]
     return found
 
 
@@ -643,7 +795,9 @@ def record_backend(*, detailed=False):
         with patch.dict(os.environ, ENVIRONMENT):
             behavior = {scenario.__name__: scenario() for scenario in SCENARIOS}
             behavior['model_scoring'] = model_scoring()
+            behavior['model_rollout'] = model_rollout()
             behavior['configuration_errors'] = configuration_errors()
+            behavior['demo_server'] = demo_server()
             with Recorder(sessions=True) as api:
                 behavior['routes'] = routes(api.app)
                 if detailed:
