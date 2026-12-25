@@ -229,6 +229,11 @@ class ServiceRequestTests(unittest.TestCase):
         self.assertEqual(train.TransactionID.tolist(),['1','2'])
         self.assertEqual(train.has_identity.tolist(),[1,0])
 
+    def test_missing_text_stays_missing_as_in_serving(self):
+        train,builder=self.snapshot_of({1:{'P_emaildomain':'A.com'}},{'P_emaildomain':'str'})
+        self.assertEqual(builder.cat_maps['P_emaildomain'],{'a.com':0})
+        self.assertEqual(train.P_emaildomain.tolist(),[0,-1])
+
     def test_empty_db_still_returns_shortages_and_missing_transaction(self):
         result=self.run_service(loader=lambda *_:fixture().iloc[:0])
         self.assertEqual(result['missing'],{'new_confirmed':10000,'train_fraud':300})

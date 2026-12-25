@@ -120,10 +120,13 @@ def serving_inputs(records):
 
     Payments may be stored with or without has_identity, and the serving code fills it in only when no
     record of the batch has it, so the two kinds are converted separately.
+    The schema calls text columns 'str'. In pandas 2 that turns a missing value into the text 'None', which
+    the model would learn as a category that serving never sends, so text stays as it is stored.
     """
     from serving.predictor import to_frame
 
-    schema = read_json(os.environ['FRAUDOPS_INPUT_SCHEMA'])
+    schema = {column: 'object' if dtype == 'str' else dtype
+              for column, dtype in read_json(os.environ['FRAUDOPS_INPUT_SCHEMA']).items()}
     groups = records.groupby(records.map(lambda record: 'has_identity' in record))
     frames = [to_frame(group.tolist(), schema).set_axis(group.index) for _, group in groups]
     return pd.concat(frames).loc[records.index]
