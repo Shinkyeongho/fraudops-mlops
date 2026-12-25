@@ -1,0 +1,46 @@
+{
+ "delay": 14,
+ "pairs": 78,
+ "signals": {
+  "psi_amount": {
+   "spearman_with_loss": -0.043,
+   "max": 0.0226,
+   "median": 0.0045
+  },
+  "psi_score": {
+   "spearman_with_loss": -0.063,
+   "max": 0.0186,
+   "median": 0.005
+  },
+  "psi_decision_band": {
+   "spearman_with_loss": 0.37,
+   "max": 0.0112,
+   "median": 0.0013
+  },
+  "feature_share": {
+   "spearman_with_loss": 0.149,
+   "max": 0.1489,
+   "median": 0.0255
+  },
+  "confirmed_recall_drop": {
+   "spearman_with_loss": 0.332,
+   "max": 0.2992,
+   "median": 0.0867
+  },
+  "weeks_since_training": {
+   "spearman_with_loss": 0.654,
+   "max": 12.0,
+   "median": 4.0
+  }
+ },
+ "recall-every_4": [
+  0.08,
+  -0.22,
+  0.41
+ ],
+ "every_2-every_4": [
+  0.6,
+  0.23,
+  1.0
+ ]
+}

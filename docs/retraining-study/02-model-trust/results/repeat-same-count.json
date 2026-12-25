@@ -1,0 +1,149 @@
+{
+ "again-2.3.3-pandas2-xgboost-1": {
+  "missed_71": 1319,
+  "recall_top": 43.55,
+  "gap": 3.94,
+  "low": 2.89,
+  "passes": true
+ },
+ "again-3.1.2-missing-lightgbm-1": {
+  "missed_71": 1209,
+  "recall_top": 43.82,
+  "gap": 4.21,
+  "low": 2.6,
+  "passes": true
+ },
+ "again-3.1.2-missing-lightgbm-2": {
+  "missed_71": 1209,
+  "recall_top": 43.82,
+  "gap": 4.21,
+  "low": 2.6,
+  "passes": true
+ },
+ "again-3.1.2-missing-xgboost-1": {
+  "missed_71": 1202,
+  "recall_top": 43.5,
+  "gap": 3.89,
+  "low": 2.66,
+  "passes": true
+ },
+ "again-3.1.2-text-lightgbm-1": {
+  "missed_71": 1313,
+  "recall_top": 43.73,
+  "gap": 4.12,
+  "low": 2.64,
+  "passes": true
+ },
+ "again-3.1.2-text-lightgbm-2": {
+  "missed_71": 1313,
+  "recall_top": 43.73,
+  "gap": 4.12,
+  "low": 2.64,
+  "passes": true
+ },
+ "again-3.1.2-text-xgboost-1": {
+  "missed_71": 1362,
+  "recall_top": 42.87,
+  "gap": 3.26,
+  "low": 1.92,
+  "passes": true
+ },
+ "way-pandas2-auto-42": {
+  "missed_71": 1289,
+  "recall_top": 43.5,
+  "gap": 3.89,
+  "low": 2.19,
+  "passes": true
+ },
+ "way-pandas2-col-42": {
+  "missed_71": 1289,
+  "recall_top": 43.5,
+  "gap": 3.89,
+  "low": 2.19,
+  "passes": true
+ },
+ "way-pandas2-row-42": {
+  "missed_71": 1297,
+  "recall_top": 43.41,
+  "gap": 3.8,
+  "low": 2.13,
+  "passes": true
+ },
+ "way-text-auto-42": {
+  "missed_71": 1334,
+  "recall_top": 43.46,
+  "gap": 3.85,
+  "low": 2.32,
+  "passes": true
+ },
+ "way-text-col-42": {
+  "missed_71": 1321,
+  "recall_top": 43.87,
+  "gap": 4.26,
+  "low": 2.83,
+  "passes": true
+ },
+ "way-text-col1-42": {
+  "missed_71": 1314,
+  "recall_top": 43.87,
+  "gap": 4.26,
+  "low": 2.99,
+  "passes": true
+ },
+ "way-text-row-42": {
+  "missed_71": 1334,
+  "recall_top": 43.46,
+  "gap": 3.85,
+  "low": 2.32,
+  "passes": true
+ },
+ "lightgbm-text-42": {
+  "missed_71": 1334,
+  "recall_top": 43.46,
+  "gap": 3.85,
+  "low": 2.32,
+  "passes": true
+ },
+ "airflow-text-lightgbm-42": {
+  "missed_71": 1334,
+  "recall_top": 43.46,
+  "gap": 3.85,
+  "low": 2.32,
+  "passes": true
+ },
+ "airflow-pandas2-lightgbm-42": {
+  "missed_71": 1289,
+  "recall_top": 43.5,
+  "gap": 3.89,
+  "low": 2.19,
+  "passes": true
+ },
+ "lightgbm-missing-42": {
+  "missed_71": 1209,
+  "recall_top": 43.82,
+  "gap": 4.21,
+  "low": 2.6,
+  "passes": true
+ },
+ "xgboost-text-42": {
+  "missed_71": 1362,
+  "recall_top": 42.87,
+  "gap": 3.26,
+  "low": 1.92,
+  "passes": true
+ },
+ "xgboost-missing-42": {
+  "missed_71": 1202,
+  "recall_top": 43.5,
+  "gap": 3.89,
+  "low": 2.66,
+  "passes": true
+ },
+ "airflow-pandas2-xgboost-42": {
+  "missed_71": 1319,
+  "recall_top": 43.55,
+  "gap": 3.94,
+  "low": 2.89,
+  "passes": true
+ }
+}

@@ -1,0 +1,6 @@
+# 데이터와 중간 파일
+work/
+__pycache__/
+mlruns/
+# 결과로 남긴 로그는 올린다
+!*/results/*.log

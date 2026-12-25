@@ -1,0 +1,2 @@
+lower bounds 183 largest difference 0.00116 changed decisions 2 [('better', 'scores/candidate-62-11', 14, np.float64(0.00078), 0.0), ('better', 'scores/candidate-97-101', 28, np.float64(0.0), 0.00037)]
+row-count and fraud-rate reasons 36 different 0

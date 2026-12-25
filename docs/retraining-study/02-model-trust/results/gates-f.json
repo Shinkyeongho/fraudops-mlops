@@ -1,0 +1,3344 @@
+{
+ "versions": {
+  "xgboost/text/42": {
+   "cuts": [
+    0.6336381435394287,
+    0.8283752202987671
+   ],
+   "checks": [
+    true,
+    false,
+    true,
+    true,
+    true
+   ],
+   "fixed_checks": [
+    true,
+    false,
+    false,
+    true,
+    true
+   ],
+   "missed": 1313,
+   "sent": 1037,
+   "blocked_normal": 68,
+   "same_window": {
+    "checks": [
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "missed": 1265,
+    "blocked_normal": 115
+   }
+  },
+  "xgboost/text/11": {
+   "cuts": [
+    0.7030155658721924,
+    0.8687648177146912
+   ],
+   "checks": [
+    true,
+    false,
+    true,
+    true,
+    true
+   ],
+   "fixed_checks": [
+    true,
+    false,
+    true,
+    true,
+    true
+   ],
+   "missed": 1312,
+   "sent": 1031,
+   "blocked_normal": 71,
+   "same_window": {
+    "checks": [
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "missed": 1246,
+    "blocked_normal": 117
+   }
+  },
+  "xgboost/text/101": {
+   "cuts": [
+    0.7199388146400452,
+    0.8806791305541992
+   ],
+   "checks": [
+    true,
+    false,
+    true,
+    true,
+    true
+   ],
+   "fixed_checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "missed": 1304,
+   "sent": 1042,
+   "blocked_normal": 74,
+   "same_window": {
+    "checks": [
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "missed": 1261,
+    "blocked_normal": 113
+   }
+  },
+  "xgboost/missing/42": {
+   "cuts": [
+    0.8264436721801758,
+    0.9244334697723389
+   ],
+   "checks": [
+    true,
+    false,
+    true,
+    true,
+    true
+   ],
+   "fixed_checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "missed": 1288,
+   "sent": 1057,
+   "blocked_normal": 82,
+   "same_window": {
+    "checks": [
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "missed": 1250,
+    "blocked_normal": 113
+   }
+  },
+  "xgboost/missing/11": {
+   "cuts": [
+    0.8359328508377075,
+    0.9224367737770081
+   ],
+   "checks": [
+    true,
+    false,
+    true,
+    true,
+    true
+   ],
+   "fixed_checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "missed": 1298,
+   "sent": 1047,
+   "blocked_normal": 89,
+   "same_window": {
+    "checks": [
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "missed": 1255,
+    "blocked_normal": 115
+   }
+  },
+  "xgboost/missing/101": {
+   "cuts": [
+    0.8249748945236206,
+    0.9231075644493103
+   ],
+   "checks": [
+    true,
+    false,
+    true,
+    true,
+    true
+   ],
+   "fixed_checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "missed": 1287,
+   "sent": 1065,
+   "blocked_normal": 89,
+   "same_window": {
+    "checks": [
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "missed": 1250,
+    "blocked_normal": 114
+   }
+  },
+  "lightgbm/text/42": {
+   "cuts": [
+    0.6568193037023574,
+    0.8689406253353179
+   ],
+   "checks": [
+    true,
+    false,
+    true,
+    true,
+    true
+   ],
+   "fixed_checks": [
+    true,
+    false,
+    true,
+    true,
+    true
+   ],
+   "missed": 1310,
+   "sent": 1022,
+   "blocked_normal": 65,
+   "same_window": {
+    "checks": [
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "missed": 1249,
+    "blocked_normal": 104
+   }
+  },
+  "lightgbm/text/11": {
+   "cuts": [
+    0.7477040191084054,
+    0.896511139353939
+   ],
+   "checks": [
+    true,
+    false,
+    true,
+    true,
+    true
+   ],
+   "fixed_checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "missed": 1300,
+   "sent": 1021,
+   "blocked_normal": 73,
+   "same_window": {
+    "checks": [
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "missed": 1233,
+    "blocked_normal": 111
+   }
+  },
+  "lightgbm/text/101": {
+   "cuts": [
+    0.7115870879231634,
+    0.8836741142727109
+   ],
+   "checks": [
+    true,
+    false,
+    true,
+    true,
+    true
+   ],
+   "fixed_checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "missed": 1286,
+   "sent": 1034,
+   "blocked_normal": 72,
+   "same_window": {
+    "checks": [
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "missed": 1224,
+    "blocked_normal": 98
+   }
+  },
+  "lightgbm/missing/42": {
+   "cuts": [
+    0.8156105566363497,
+    0.9345874256705926
+   ],
+   "checks": [
+    true,
+    false,
+    true,
+    true,
+    true
+   ],
+   "fixed_checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "missed": 1289,
+   "sent": 1053,
+   "blocked_normal": 77,
+   "same_window": {
+    "checks": [
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "missed": 1244,
+    "blocked_normal": 107
+   }
+  },
+  "lightgbm/missing/11": {
+   "cuts": [
+    0.8252929920514213,
+    0.9397923224294716
+   ],
+   "checks": [
+    true,
+    false,
+    true,
+    true,
+    true
+   ],
+   "fixed_checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "missed": 1283,
+   "sent": 1054,
+   "blocked_normal": 77,
+   "same_window": {
+    "checks": [
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "missed": 1243,
+    "blocked_normal": 105
+   }
+  },
+  "lightgbm/missing/101": {
+   "cuts": [
+    0.8262357380755413,
+    0.9374659309797101
+   ],
+   "checks": [
+    true,
+    false,
+    true,
+    true,
+    true
+   ],
+   "fixed_checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "missed": 1278,
+   "sent": 1059,
+   "blocked_normal": 80,
+   "same_window": {
+    "checks": [
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "missed": 1241,
+    "blocked_normal": 104
+   }
+  }
+ },
+ "pairs": [
+  {
+   "new": 41,
+   "gap": 7,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.41477491342824163,
+   "future_old": 0.40631011927664484,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 41,
+   "gap": 7,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.4186225471335129,
+   "future_old": 0.41054251635244327,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 41,
+   "gap": 7,
+   "seed": 101,
+   "team": true,
+   "future_new": 0.41785302039245864,
+   "future_old": 0.4140053866871874,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 48,
+   "gap": 7,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.41430332922318125,
+   "future_old": 0.4052609946568023,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 48,
+   "gap": 7,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.41265926839293054,
+   "future_old": 0.4077270859021784,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 48,
+   "gap": 7,
+   "seed": 101,
+   "team": true,
+   "future_new": 0.4130702836004932,
+   "future_old": 0.4032059186189889,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 48,
+   "gap": 14,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.41430332922318125,
+   "future_old": 0.39662967529798604,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 48,
+   "gap": 14,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.41265926839293054,
+   "future_old": 0.3995067817509248,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 48,
+   "gap": 14,
+   "seed": 101,
+   "team": true,
+   "future_new": 0.4130702836004932,
+   "future_old": 0.4007398273736128,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 55,
+   "gap": 7,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.42017828200972446,
+   "future_old": 0.4120745542949757,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 55,
+   "gap": 7,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.4266612641815235,
+   "future_old": 0.4153160453808752,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 55,
+   "gap": 7,
+   "seed": 101,
+   "team": true,
+   "future_new": 0.42423014586709884,
+   "future_old": 0.41693679092382496,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 55,
+   "gap": 14,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.42017828200972446,
+   "future_old": 0.41085899513776336,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 55,
+   "gap": 14,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.4266612641815235,
+   "future_old": 0.41572123176661263,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 55,
+   "gap": 14,
+   "seed": 101,
+   "team": true,
+   "future_new": 0.42423014586709884,
+   "future_old": 0.406807131280389,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 62,
+   "gap": 7,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.4247397918334668,
+   "future_old": 0.4035228182546037,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 62,
+   "gap": 7,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.4255404323458767,
+   "future_old": 0.40592473979183347,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 62,
+   "gap": 7,
+   "seed": 101,
+   "team": true,
+   "future_new": 0.4255404323458767,
+   "future_old": 0.40712570056044833,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 62,
+   "gap": 14,
+   "seed": 42,
+   "team": false,
+   "future_new": 0.4247397918334668,
+   "future_old": 0.39831865492393914,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 62,
+   "gap": 14,
+   "seed": 11,
+   "team": false,
+   "future_new": 0.4255404323458767,
+   "future_old": 0.40072057646116893,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 62,
+   "gap": 14,
+   "seed": 101,
+   "team": false,
+   "future_new": 0.4255404323458767,
+   "future_old": 0.4043234587670136,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 62,
+   "gap": 28,
+   "seed": 42,
+   "team": false,
+   "future_new": 0.4247397918334668,
+   "future_old": 0.3791032826261009,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 62,
+   "gap": 28,
+   "seed": 11,
+   "team": false,
+   "future_new": 0.4255404323458767,
+   "future_old": 0.38310648518815055,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 62,
+   "gap": 28,
+   "seed": 101,
+   "team": false,
+   "future_new": 0.4255404323458767,
+   "future_old": 0.3859087269815853,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 69,
+   "gap": 7,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.4320446392985253,
+   "future_old": 0.4264647269828617,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 69,
+   "gap": 7,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.43603029095257073,
+   "future_old": 0.424471901155839,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 69,
+   "gap": 7,
+   "seed": 101,
+   "team": true,
+   "future_new": 0.4348345954563571,
+   "future_old": 0.42407333599043445,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 69,
+   "gap": 14,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.4320446392985253,
+   "future_old": 0.41131925069748904,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 69,
+   "gap": 14,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.43603029095257073,
+   "future_old": 0.41450777202072536,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 69,
+   "gap": 14,
+   "seed": 101,
+   "team": true,
+   "future_new": 0.4348345954563571,
+   "future_old": 0.4137106416899163,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 69,
+   "gap": 28,
+   "seed": 42,
+   "team": false,
+   "future_new": 0.4320446392985253,
+   "future_old": 0.40414507772020725,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 69,
+   "gap": 28,
+   "seed": 11,
+   "team": false,
+   "future_new": 0.43603029095257073,
+   "future_old": 0.40334794738939816,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 69,
+   "gap": 28,
+   "seed": 101,
+   "team": false,
+   "future_new": 0.4348345954563571,
+   "future_old": 0.40175368672778,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 76,
+   "gap": 7,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.409935532802427,
+   "future_old": 0.40424725066363293,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 76,
+   "gap": 7,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.40841865756541523,
+   "future_old": 0.40803943875616233,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 76,
+   "gap": 7,
+   "seed": 101,
+   "team": true,
+   "future_new": 0.40841865756541523,
+   "future_old": 0.40538490709139174,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 76,
+   "gap": 14,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.409935532802427,
+   "future_old": 0.4012135001896094,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 76,
+   "gap": 14,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.40841865756541523,
+   "future_old": 0.3993174061433447,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 76,
+   "gap": 14,
+   "seed": 101,
+   "team": true,
+   "future_new": 0.40841865756541523,
+   "future_old": 0.40273037542662116,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 76,
+   "gap": 28,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.409935532802427,
+   "future_old": 0.3928706863860447,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 76,
+   "gap": 28,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.40841865756541523,
+   "future_old": 0.391353811149033,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 76,
+   "gap": 28,
+   "seed": 101,
+   "team": true,
+   "future_new": 0.40841865756541523,
+   "future_old": 0.3943875616230565,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 83,
+   "gap": 7,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.40421729807005,
+   "future_old": 0.403145103645461,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 83,
+   "gap": 7,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.406361686919228,
+   "future_old": 0.4006433166547534,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 83,
+   "gap": 7,
+   "seed": 101,
+   "team": true,
+   "future_new": 0.40600428877769834,
+   "future_old": 0.4035025017869907,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 83,
+   "gap": 14,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.40421729807005,
+   "future_old": 0.4027877055039314,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 83,
+   "gap": 14,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.406361686919228,
+   "future_old": 0.4002859185132237,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 83,
+   "gap": 14,
+   "seed": 101,
+   "team": true,
+   "future_new": 0.40600428877769834,
+   "future_old": 0.4013581129378127,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 83,
+   "gap": 28,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.40421729807005,
+   "future_old": 0.3956397426733381,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 83,
+   "gap": 28,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.406361686919228,
+   "future_old": 0.39635453895639744,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 83,
+   "gap": 28,
+   "seed": 101,
+   "team": false,
+   "future_new": 0.40600428877769834,
+   "future_old": 0.3984989278055754,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 90,
+   "gap": 7,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.4183130699088146,
+   "future_old": 0.4137537993920973,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 90,
+   "gap": 7,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.418693009118541,
+   "future_old": 0.41603343465045595,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 90,
+   "gap": 7,
+   "seed": 101,
+   "team": true,
+   "future_new": 0.41717325227963525,
+   "future_old": 0.418693009118541,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 90,
+   "gap": 14,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.4183130699088146,
+   "future_old": 0.4133738601823708,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 90,
+   "gap": 14,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.418693009118541,
+   "future_old": 0.41185410334346506,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 90,
+   "gap": 14,
+   "seed": 101,
+   "team": true,
+   "future_new": 0.41717325227963525,
+   "future_old": 0.4148936170212766,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 90,
+   "gap": 28,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.4183130699088146,
+   "future_old": 0.4053951367781155,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 90,
+   "gap": 28,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.418693009118541,
+   "future_old": 0.4072948328267477,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 90,
+   "gap": 28,
+   "seed": 101,
+   "team": true,
+   "future_new": 0.41717325227963525,
+   "future_old": 0.40691489361702127,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 90,
+   "gap": 56,
+   "seed": 42,
+   "team": false,
+   "future_new": 0.4183130699088146,
+   "future_old": 0.395516717325228,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 90,
+   "gap": 56,
+   "seed": 11,
+   "team": false,
+   "future_new": 0.418693009118541,
+   "future_old": 0.39703647416413373,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 90,
+   "gap": 56,
+   "seed": 101,
+   "team": false,
+   "future_new": 0.41717325227963525,
+   "future_old": 0.395516717325228,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 97,
+   "gap": 7,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.4500677812923633,
+   "future_old": 0.4464527790329869,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 97,
+   "gap": 7,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.4514234071396295,
+   "future_old": 0.447356529597831,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 97,
+   "gap": 7,
+   "seed": 101,
+   "team": true,
+   "future_new": 0.45232715770447357,
+   "future_old": 0.44419340262087664,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 97,
+   "gap": 14,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.4500677812923633,
+   "future_old": 0.4392227745142341,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 97,
+   "gap": 14,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.4514234071396295,
+   "future_old": 0.43831902394939,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 97,
+   "gap": 14,
+   "seed": 101,
+   "team": true,
+   "future_new": 0.45232715770447357,
+   "future_old": 0.4369633981021238,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 97,
+   "gap": 28,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.4500677812923633,
+   "future_old": 0.4270221418888387,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 97,
+   "gap": 28,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.4514234071396295,
+   "future_old": 0.4333483958427474,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 97,
+   "gap": 28,
+   "seed": 101,
+   "team": true,
+   "future_new": 0.45232715770447357,
+   "future_old": 0.43470402169001354,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 97,
+   "gap": 56,
+   "seed": 42,
+   "team": false,
+   "future_new": 0.4500677812923633,
+   "future_old": 0.41030275643922276,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 97,
+   "gap": 56,
+   "seed": 11,
+   "team": false,
+   "future_new": 0.4514234071396295,
+   "future_old": 0.40894713059195664,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 97,
+   "gap": 56,
+   "seed": 101,
+   "team": false,
+   "future_new": 0.45232715770447357,
+   "future_old": 0.40849525530953457,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 104,
+   "gap": 7,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.4285,
+   "future_old": 0.423,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 104,
+   "gap": 7,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.433,
+   "future_old": 0.43,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 104,
+   "gap": 7,
+   "seed": 101,
+   "team": true,
+   "future_new": 0.4345,
+   "future_old": 0.426,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 104,
+   "gap": 14,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.4285,
+   "future_old": 0.4185,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 104,
+   "gap": 14,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.433,
+   "future_old": 0.4175,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 104,
+   "gap": 14,
+   "seed": 101,
+   "team": true,
+   "future_new": 0.4345,
+   "future_old": 0.417,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 104,
+   "gap": 28,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.4285,
+   "future_old": 0.4065,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 104,
+   "gap": 28,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.433,
+   "future_old": 0.395,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 104,
+   "gap": 28,
+   "seed": 101,
+   "team": true,
+   "future_new": 0.4345,
+   "future_old": 0.4025,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 104,
+   "gap": 56,
+   "seed": 42,
+   "team": false,
+   "future_new": 0.4285,
+   "future_old": 0.376,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 104,
+   "gap": 56,
+   "seed": 11,
+   "team": false,
+   "future_new": 0.433,
+   "future_old": 0.369,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 104,
+   "gap": 56,
+   "seed": 101,
+   "team": false,
+   "future_new": 0.4345,
+   "future_old": 0.3755,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 111,
+   "gap": 7,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.4492827868852459,
+   "future_old": 0.44415983606557374,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 111,
+   "gap": 7,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.45133196721311475,
+   "future_old": 0.44774590163934425,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 111,
+   "gap": 7,
+   "seed": 101,
+   "team": true,
+   "future_new": 0.44774590163934425,
+   "future_old": 0.45286885245901637,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 111,
+   "gap": 14,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.4492827868852459,
+   "future_old": 0.4344262295081967,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 111,
+   "gap": 14,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.45133196721311475,
+   "future_old": 0.44825819672131145,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 111,
+   "gap": 14,
+   "seed": 101,
+   "team": true,
+   "future_new": 0.44774590163934425,
+   "future_old": 0.4339139344262295,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 111,
+   "gap": 28,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.4492827868852459,
+   "future_old": 0.4093237704918033,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 111,
+   "gap": 28,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.45133196721311475,
+   "future_old": 0.41290983606557374,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 111,
+   "gap": 28,
+   "seed": 101,
+   "team": true,
+   "future_new": 0.44774590163934425,
+   "future_old": 0.4093237704918033,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 111,
+   "gap": 56,
+   "seed": 42,
+   "team": false,
+   "future_new": 0.4492827868852459,
+   "future_old": 0.3837090163934426,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 111,
+   "gap": 56,
+   "seed": 11,
+   "team": false,
+   "future_new": 0.45133196721311475,
+   "future_old": 0.38165983606557374,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 111,
+   "gap": 56,
+   "seed": 101,
+   "team": false,
+   "future_new": 0.44774590163934425,
+   "future_old": 0.38422131147540983,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 118,
+   "gap": 7,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.4776197998946814,
+   "future_old": 0.4549763033175355,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 118,
+   "gap": 7,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.47604002106371773,
+   "future_old": 0.4518167456556082,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 118,
+   "gap": 7,
+   "seed": 101,
+   "team": true,
+   "future_new": 0.47235387045813587,
+   "future_old": 0.45129015271195366,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 118,
+   "gap": 14,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.4776197998946814,
+   "future_old": 0.4460242232754081,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 118,
+   "gap": 14,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.47604002106371773,
+   "future_old": 0.45129015271195366,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 118,
+   "gap": 14,
+   "seed": 101,
+   "team": true,
+   "future_new": 0.47235387045813587,
+   "future_old": 0.4523433385992628,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 118,
+   "gap": 28,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.4776197998946814,
+   "future_old": 0.4318062137967351,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 118,
+   "gap": 28,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.47604002106371773,
+   "future_old": 0.4318062137967351,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 118,
+   "gap": 28,
+   "seed": 101,
+   "team": true,
+   "future_new": 0.47235387045813587,
+   "future_old": 0.4291732490784623,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 118,
+   "gap": 56,
+   "seed": 42,
+   "team": false,
+   "future_new": 0.4776197998946814,
+   "future_old": 0.3933649289099526,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 118,
+   "gap": 56,
+   "seed": 11,
+   "team": false,
+   "future_new": 0.47604002106371773,
+   "future_old": 0.39652448657187994,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 118,
+   "gap": 56,
+   "seed": 101,
+   "team": false,
+   "future_new": 0.47235387045813587,
+   "future_old": 0.39757767245918907,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 125,
+   "gap": 7,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.48304642670839854,
+   "future_old": 0.4788732394366197,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 125,
+   "gap": 7,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.48617631716223264,
+   "future_old": 0.476264997391758,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 125,
+   "gap": 7,
+   "seed": 101,
+   "team": true,
+   "future_new": 0.48304642670839854,
+   "future_old": 0.4757433489827856,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 125,
+   "gap": 14,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.48304642670839854,
+   "future_old": 0.4637454355764215,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 125,
+   "gap": 14,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.48617631716223264,
+   "future_old": 0.4548774126238915,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 125,
+   "gap": 14,
+   "seed": 101,
+   "team": true,
+   "future_new": 0.48304642670839854,
+   "future_old": 0.45957224830464266,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 125,
+   "gap": 28,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.48304642670839854,
+   "future_old": 0.4491392801251956,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 125,
+   "gap": 28,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.48617631716223264,
+   "future_old": 0.45435576421491913,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 125,
+   "gap": 28,
+   "seed": 101,
+   "team": true,
+   "future_new": 0.48304642670839854,
+   "future_old": 0.4428794992175274,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 125,
+   "gap": 56,
+   "seed": 42,
+   "team": false,
+   "future_new": 0.48304642670839854,
+   "future_old": 0.4110589462702139,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 125,
+   "gap": 56,
+   "seed": 11,
+   "team": false,
+   "future_new": 0.48617631716223264,
+   "future_old": 0.41001564945226915,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 125,
+   "gap": 56,
+   "seed": 101,
+   "team": false,
+   "future_new": 0.48304642670839854,
+   "future_old": 0.41836202399582684,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 132,
+   "gap": 7,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.46795827123695977,
+   "future_old": 0.4540486835568803,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 132,
+   "gap": 7,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.4714356681569796,
+   "future_old": 0.4555389965226031,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 132,
+   "gap": 7,
+   "seed": 101,
+   "team": true,
+   "future_new": 0.4644808743169399,
+   "future_old": 0.45106805762543467,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 132,
+   "gap": 14,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.46795827123695977,
+   "future_old": 0.4465971187282663,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 132,
+   "gap": 14,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.4714356681569796,
+   "future_old": 0.4505712866368604,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 132,
+   "gap": 14,
+   "seed": 101,
+   "team": true,
+   "future_new": 0.4644808743169399,
+   "future_old": 0.4475906607054148,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 132,
+   "gap": 28,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.46795827123695977,
+   "future_old": 0.4297069051167412,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 132,
+   "gap": 28,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.4714356681569796,
+   "future_old": 0.43219076005961254,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 132,
+   "gap": 28,
+   "seed": 101,
+   "team": false,
+   "future_new": 0.4644808743169399,
+   "future_old": 0.42871336313959263,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 132,
+   "gap": 56,
+   "seed": 42,
+   "team": false,
+   "future_new": 0.46795827123695977,
+   "future_old": 0.4078489816194734,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 132,
+   "gap": 56,
+   "seed": 11,
+   "team": false,
+   "future_new": 0.4714356681569796,
+   "future_old": 0.410829607550919,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 132,
+   "gap": 56,
+   "seed": 101,
+   "team": false,
+   "future_new": 0.4644808743169399,
+   "future_old": 0.4083457526080477,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 139,
+   "gap": 7,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.43697868396663575,
+   "future_old": 0.4365152919369787,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 139,
+   "gap": 7,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.4425393883225209,
+   "future_old": 0.4392956441149212,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 139,
+   "gap": 7,
+   "seed": 101,
+   "team": true,
+   "future_new": 0.44207599629286376,
+   "future_old": 0.4351251158480074,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 139,
+   "gap": 14,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.43697868396663575,
+   "future_old": 0.432808155699722,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 139,
+   "gap": 14,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.4425393883225209,
+   "future_old": 0.43234476367006486,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 139,
+   "gap": 14,
+   "seed": 101,
+   "team": true,
+   "future_new": 0.44207599629286376,
+   "future_old": 0.43373493975903615,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 139,
+   "gap": 28,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.43697868396663575,
+   "future_old": 0.4212233549582947,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 139,
+   "gap": 28,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.4425393883225209,
+   "future_old": 0.4151992585727525,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 139,
+   "gap": 28,
+   "seed": 101,
+   "team": true,
+   "future_new": 0.44207599629286376,
+   "future_old": 0.4165894346617238,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 139,
+   "gap": 56,
+   "seed": 42,
+   "team": false,
+   "future_new": 0.43697868396663575,
+   "future_old": 0.3985171455050973,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 139,
+   "gap": 56,
+   "seed": 11,
+   "team": false,
+   "future_new": 0.4425393883225209,
+   "future_old": 0.4036144578313253,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "new": 139,
+   "gap": 56,
+   "seed": 101,
+   "team": false,
+   "future_new": 0.44207599629286376,
+   "future_old": 0.40037071362372567,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  }
+ ],
+ "faults": [
+  {
+   "fault": "healthy",
+   "cutoff": 90,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.4183130699088146,
+   "future_old": 0.4053951367781155,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "fault": "healthy",
+   "cutoff": 90,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.418693009118541,
+   "future_old": 0.4072948328267477,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "fault": "healthy",
+   "cutoff": 90,
+   "seed": 101,
+   "team": true,
+   "future_new": 0.41717325227963525,
+   "future_old": 0.40691489361702127,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "fault": "unconfirmed_labels",
+   "cutoff": 90,
+   "seed": 42,
+   "team": false,
+   "future_new": 0.35638297872340424,
+   "future_old": 0.4053951367781155,
+   "checks": [
+    false,
+    false,
+    false,
+    false,
+    true
+   ],
+   "aligned": false
+  },
+  {
+   "fault": "unconfirmed_labels",
+   "cutoff": 90,
+   "seed": 11,
+   "team": false,
+   "future_new": 0.36132218844984804,
+   "future_old": 0.4072948328267477,
+   "checks": [
+    false,
+    false,
+    false,
+    false,
+    true
+   ],
+   "aligned": false
+  },
+  {
+   "fault": "unconfirmed_labels",
+   "cutoff": 90,
+   "seed": 101,
+   "team": false,
+   "future_new": 0.36056231003039513,
+   "future_old": 0.40691489361702127,
+   "checks": [
+    false,
+    false,
+    false,
+    false,
+    true
+   ],
+   "aligned": false
+  },
+  {
+   "fault": "partial_load",
+   "cutoff": 90,
+   "seed": 42,
+   "team": false,
+   "future_new": 0.39171732522796354,
+   "future_old": 0.4053951367781155,
+   "checks": [
+    false,
+    true,
+    false,
+    true,
+    true
+   ],
+   "aligned": false
+  },
+  {
+   "fault": "partial_load",
+   "cutoff": 90,
+   "seed": 11,
+   "team": false,
+   "future_new": 0.3913373860182371,
+   "future_old": 0.4072948328267477,
+   "checks": [
+    false,
+    true,
+    false,
+    true,
+    true
+   ],
+   "aligned": false
+  },
+  {
+   "fault": "partial_load",
+   "cutoff": 90,
+   "seed": 101,
+   "team": false,
+   "future_new": 0.38867781155015196,
+   "future_old": 0.40691489361702127,
+   "checks": [
+    false,
+    false,
+    false,
+    true,
+    true
+   ],
+   "aligned": false
+  },
+  {
+   "fault": "identity_missing",
+   "cutoff": 90,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.41641337386018235,
+   "future_old": 0.4053951367781155,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "fault": "identity_missing",
+   "cutoff": 90,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.4167933130699088,
+   "future_old": 0.4072948328267477,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "fault": "identity_missing",
+   "cutoff": 90,
+   "seed": 101,
+   "team": true,
+   "future_new": 0.41451367781155013,
+   "future_old": 0.40691489361702127,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "fault": "healthy",
+   "cutoff": 111,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.4492827868852459,
+   "future_old": 0.4093237704918033,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "fault": "healthy",
+   "cutoff": 111,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.45133196721311475,
+   "future_old": 0.41290983606557374,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "fault": "healthy",
+   "cutoff": 111,
+   "seed": 101,
+   "team": true,
+   "future_new": 0.44774590163934425,
+   "future_old": 0.4093237704918033,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "fault": "unconfirmed_labels",
+   "cutoff": 111,
+   "seed": 42,
+   "team": false,
+   "future_new": 0.3524590163934426,
+   "future_old": 0.4093237704918033,
+   "checks": [
+    false,
+    false,
+    false,
+    false,
+    true
+   ],
+   "aligned": false
+  },
+  {
+   "fault": "unconfirmed_labels",
+   "cutoff": 111,
+   "seed": 11,
+   "team": false,
+   "future_new": 0.3473360655737705,
+   "future_old": 0.41290983606557374,
+   "checks": [
+    false,
+    false,
+    false,
+    false,
+    true
+   ],
+   "aligned": false
+  },
+  {
+   "fault": "unconfirmed_labels",
+   "cutoff": 111,
+   "seed": 101,
+   "team": false,
+   "future_new": 0.34938524590163933,
+   "future_old": 0.4093237704918033,
+   "checks": [
+    false,
+    false,
+    false,
+    false,
+    true
+   ],
+   "aligned": false
+  },
+  {
+   "fault": "partial_load",
+   "cutoff": 111,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.375,
+   "future_old": 0.4093237704918033,
+   "checks": [
+    true,
+    false,
+    true,
+    true,
+    true
+   ],
+   "aligned": false
+  },
+  {
+   "fault": "partial_load",
+   "cutoff": 111,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.3739754098360656,
+   "future_old": 0.41290983606557374,
+   "checks": [
+    true,
+    false,
+    false,
+    true,
+    true
+   ],
+   "aligned": false
+  },
+  {
+   "fault": "partial_load",
+   "cutoff": 111,
+   "seed": 101,
+   "team": true,
+   "future_new": 0.3729508196721312,
+   "future_old": 0.4093237704918033,
+   "checks": [
+    true,
+    false,
+    true,
+    true,
+    true
+   ],
+   "aligned": false
+  },
+  {
+   "fault": "identity_missing",
+   "cutoff": 111,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.44825819672131145,
+   "future_old": 0.4093237704918033,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "fault": "identity_missing",
+   "cutoff": 111,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.45491803278688525,
+   "future_old": 0.41290983606557374,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "fault": "identity_missing",
+   "cutoff": 111,
+   "seed": 101,
+   "team": true,
+   "future_new": 0.4492827868852459,
+   "future_old": 0.4093237704918033,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "fault": "healthy",
+   "cutoff": 132,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.46795827123695977,
+   "future_old": 0.4297069051167412,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "fault": "healthy",
+   "cutoff": 132,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.4714356681569796,
+   "future_old": 0.43219076005961254,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "fault": "healthy",
+   "cutoff": 132,
+   "seed": 101,
+   "team": false,
+   "future_new": 0.4644808743169399,
+   "future_old": 0.42871336313959263,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "fault": "unconfirmed_labels",
+   "cutoff": 132,
+   "seed": 42,
+   "team": false,
+   "future_new": 0.29408842523596623,
+   "future_old": 0.4297069051167412,
+   "checks": [
+    false,
+    false,
+    false,
+    false,
+    true
+   ],
+   "aligned": false
+  },
+  {
+   "fault": "unconfirmed_labels",
+   "cutoff": 132,
+   "seed": 11,
+   "team": false,
+   "future_new": 0.2866368604073522,
+   "future_old": 0.43219076005961254,
+   "checks": [
+    false,
+    false,
+    false,
+    false,
+    true
+   ],
+   "aligned": false
+  },
+  {
+   "fault": "unconfirmed_labels",
+   "cutoff": 132,
+   "seed": 101,
+   "team": false,
+   "future_new": 0.2866368604073522,
+   "future_old": 0.42871336313959263,
+   "checks": [
+    false,
+    false,
+    false,
+    false,
+    true
+   ],
+   "aligned": false
+  },
+  {
+   "fault": "partial_load",
+   "cutoff": 132,
+   "seed": 42,
+   "team": false,
+   "future_new": 0.43219076005961254,
+   "future_old": 0.4297069051167412,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "fault": "partial_load",
+   "cutoff": 132,
+   "seed": 11,
+   "team": false,
+   "future_new": 0.4307004470938897,
+   "future_old": 0.43219076005961254,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "fault": "partial_load",
+   "cutoff": 132,
+   "seed": 101,
+   "team": false,
+   "future_new": 0.4326875310481868,
+   "future_old": 0.42871336313959263,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "fault": "identity_missing",
+   "cutoff": 132,
+   "seed": 42,
+   "team": true,
+   "future_new": 0.4580228514654744,
+   "future_old": 0.4297069051167412,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "fault": "identity_missing",
+   "cutoff": 132,
+   "seed": 11,
+   "team": true,
+   "future_new": 0.4565325384997516,
+   "future_old": 0.43219076005961254,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  },
+  {
+   "fault": "identity_missing",
+   "cutoff": 132,
+   "seed": 101,
+   "team": false,
+   "future_new": 0.4570293094883259,
+   "future_old": 0.42871336313959263,
+   "checks": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "aligned": true
+  }
+ ]
+}

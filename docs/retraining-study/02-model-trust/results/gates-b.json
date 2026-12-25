@@ -1,0 +1,782 @@
+{
+ "xgboost/text/42": {
+  "ap": 0.6073636454444558,
+  "missed_71": 1362,
+  "blocked_normal": 72,
+  "sent_71": 953,
+  "recall_top": 0.428700769578995,
+  "approved": false,
+  "checks": [
+   {
+    "name": "PR-AUC +0.005 \uc774\uc0c1",
+    "actual": "+0.0784",
+    "passed": true
+   },
+   {
+    "name": "81\uc810+ Recall \uc720\uc9c0",
+    "actual": "-0.0254",
+    "passed": false
+   },
+   {
+    "name": "71\uc810+ Recall \uc720\uc9c0",
+    "actual": "-0.0122",
+    "passed": false
+   },
+   {
+    "name": "81\uc810+ Precision \ud558\ub77d <= 0.02",
+    "actual": "-0.0835",
+    "passed": true
+   },
+   {
+    "name": "81\uc810+ \ube44\uc728 \ubcc0\ud654 <= 30%",
+    "actual": "15.4%",
+    "passed": true
+   }
+  ],
+  "stability": {
+   "pass_all": 0.0048,
+   "conditions": {
+    "ap_gain": {
+     "pass": 1.0,
+     "low": 0.06056752356513941,
+     "high": 0.09725110909323739
+    },
+    "recall_81": {
+     "pass": 0.005,
+     "low": -0.04222270114942528,
+     "high": -0.006571768867935679
+    },
+    "recall_71": {
+     "pass": 0.08,
+     "low": -0.02742258659461909,
+     "high": 0.005188740461413774
+    },
+    "precision_81": {
+     "pass": 1.0,
+     "low": 0.05108264977510851,
+     "high": 0.11726416089973975
+    },
+    "block_rate": {
+     "pass": 1.0,
+     "low": 0.11110847564832389,
+     "high": 0.19484564124527107
+    }
+   }
+  }
+ },
+ "xgboost/text/11": {
+  "ap": 0.6114008564424126,
+  "missed_71": 1319,
+  "blocked_normal": 99,
+  "sent_71": 1021,
+  "recall_top": 0.4359438660027162,
+  "approved": false,
+  "checks": [
+   {
+    "name": "PR-AUC +0.005 \uc774\uc0c1",
+    "actual": "+0.0824",
+    "passed": true
+   },
+   {
+    "name": "81\uc810+ Recall \uc720\uc9c0",
+    "actual": "-0.0027",
+    "passed": false
+   },
+   {
+    "name": "71\uc810+ Recall \uc720\uc9c0",
+    "actual": "+0.0072",
+    "passed": true
+   },
+   {
+    "name": "81\uc810+ Precision \ud558\ub77d <= 0.02",
+    "actual": "-0.0611",
+    "passed": true
+   },
+   {
+    "name": "81\uc810+ \ube44\uc728 \ubcc0\ud654 <= 30%",
+    "actual": "7.5%",
+    "passed": true
+   }
+  ],
+  "stability": {
+   "pass_all": 0.3436,
+   "conditions": {
+    "ap_gain": {
+     "pass": 1.0,
+     "low": 0.06591745772387592,
+     "high": 0.09856416997224018
+    },
+    "recall_81": {
+     "pass": 0.3604,
+     "low": -0.015865794132243028,
+     "high": 0.011150786737021223
+    },
+    "recall_71": {
+     "pass": 0.8228,
+     "low": -0.008292736981205563,
+     "high": 0.023065929886670822
+    },
+    "precision_81": {
+     "pass": 1.0,
+     "low": 0.035168378049141705,
+     "high": 0.09188443612793191
+    },
+    "block_rate": {
+     "pass": 1.0,
+     "low": 0.0355858337698936,
+     "high": 0.1148162164836252
+    }
+   }
+  }
+ },
+ "xgboost/text/101": {
+  "ap": 0.6078054030093089,
+  "missed_71": 1296,
+  "blocked_normal": 95,
+  "sent_71": 1053,
+  "recall_top": 0.4291534631054776,
+  "approved": true,
+  "checks": [
+   {
+    "name": "PR-AUC +0.005 \uc774\uc0c1",
+    "actual": "+0.0788",
+    "passed": true
+   },
+   {
+    "name": "81\uc810+ Recall \uc720\uc9c0",
+    "actual": "+0.0091",
+    "passed": true
+   },
+   {
+    "name": "71\uc810+ Recall \uc720\uc9c0",
+    "actual": "+0.0177",
+    "passed": true
+   },
+   {
+    "name": "81\uc810+ Precision \ud558\ub77d <= 0.02",
+    "actual": "-0.0680",
+    "passed": true
+   },
+   {
+    "name": "81\uc810+ \ube44\uc728 \ubcc0\ud654 <= 30%",
+    "actual": "5.3%",
+    "passed": true
+   }
+  ],
+  "stability": {
+   "pass_all": 0.9003,
+   "conditions": {
+    "ap_gain": {
+     "pass": 1.0,
+     "low": 0.06088601497313747,
+     "high": 0.09655493623145794
+    },
+    "recall_81": {
+     "pass": 0.9038,
+     "low": -0.004698846646732147,
+     "high": 0.023666185486274683
+    },
+    "recall_71": {
+     "pass": 0.9717,
+     "low": -0.000877972765020893,
+     "high": 0.035505959184056454
+    },
+    "precision_81": {
+     "pass": 1.0,
+     "low": 0.04359058184357221,
+     "high": 0.09688910542167299
+    },
+    "block_rate": {
+     "pass": 1.0,
+     "low": 0.011339719898852324,
+     "high": 0.09435988200589966
+    }
+   }
+  }
+ },
+ "xgboost/missing/42": {
+  "ap": 0.5902767525649912,
+  "missed_71": 1202,
+  "blocked_normal": 149,
+  "sent_71": 1241,
+  "recall_top": 0.435038478949751,
+  "approved": true,
+  "checks": [
+   {
+    "name": "PR-AUC +0.005 \uc774\uc0c1",
+    "actual": "+0.0613",
+    "passed": true
+   },
+   {
+    "name": "81\uc810+ Recall \uc720\uc9c0",
+    "actual": "+0.0548",
+    "passed": true
+   },
+   {
+    "name": "71\uc810+ Recall \uc720\uc9c0",
+    "actual": "+0.0602",
+    "passed": true
+   },
+   {
+    "name": "81\uc810+ Precision \ud558\ub77d <= 0.02",
+    "actual": "-0.0328",
+    "passed": true
+   },
+   {
+    "name": "81\uc810+ \ube44\uc728 \ubcc0\ud654 <= 30%",
+    "actual": "10.5%",
+    "passed": true
+   }
+  ],
+  "stability": {
+   "pass_all": 1.0,
+   "conditions": {
+    "ap_gain": {
+     "pass": 1.0,
+     "low": 0.050327637812163414,
+     "high": 0.07256757866982026
+    },
+    "recall_81": {
+     "pass": 1.0,
+     "low": 0.03993124383996698,
+     "high": 0.07055464217834946
+    },
+    "recall_71": {
+     "pass": 1.0,
+     "low": 0.045771109777050935,
+     "high": 0.0758295928517097
+    },
+    "precision_81": {
+     "pass": 1.0,
+     "low": 0.005923287989184356,
+     "high": 0.06330654253563335
+    },
+    "block_rate": {
+     "pass": 1.0,
+     "low": 0.06046909754221606,
+     "high": 0.15309675783994384
+    }
+   }
+  }
+ },
+ "xgboost/missing/11": {
+  "ap": 0.590402165892037,
+  "missed_71": 1207,
+  "blocked_normal": 156,
+  "sent_71": 1241,
+  "recall_top": 0.43277501131733814,
+  "approved": true,
+  "checks": [
+   {
+    "name": "PR-AUC +0.005 \uc774\uc0c1",
+    "actual": "+0.0614",
+    "passed": true
+   },
+   {
+    "name": "81\uc810+ Recall \uc720\uc9c0",
+    "actual": "+0.0543",
+    "passed": true
+   },
+   {
+    "name": "71\uc810+ Recall \uc720\uc9c0",
+    "actual": "+0.0579",
+    "passed": true
+   },
+   {
+    "name": "81\uc810+ Precision \ud558\ub77d <= 0.02",
+    "actual": "-0.0271",
+    "passed": true
+   },
+   {
+    "name": "81\uc810+ \ube44\uc728 \ubcc0\ud654 <= 30%",
+    "actual": "11.1%",
+    "passed": true
+   }
+  ],
+  "stability": {
+   "pass_all": 0.9999,
+   "conditions": {
+    "ap_gain": {
+     "pass": 1.0,
+     "low": 0.05066107820167138,
+     "high": 0.07216671981088943
+    },
+    "recall_81": {
+     "pass": 1.0,
+     "low": 0.04020878213964462,
+     "high": 0.07045600924023325
+    },
+    "recall_71": {
+     "pass": 1.0,
+     "low": 0.045352302607281444,
+     "high": 0.0717774037649029
+    },
+    "precision_81": {
+     "pass": 0.9999,
+     "low": 0.001069965946741625,
+     "high": 0.056797415298669184
+    },
+    "block_rate": {
+     "pass": 1.0,
+     "low": 0.06232413331027934,
+     "high": 0.169603524229075
+    }
+   }
+  }
+ },
+ "xgboost/missing/101": {
+  "ap": 0.5929035759838609,
+  "missed_71": 1214,
+  "blocked_normal": 151,
+  "sent_71": 1216,
+  "recall_top": 0.435038478949751,
+  "approved": true,
+  "checks": [
+   {
+    "name": "PR-AUC +0.005 \uc774\uc0c1",
+    "actual": "+0.0639",
+    "passed": true
+   },
+   {
+    "name": "81\uc810+ Recall \uc720\uc9c0",
+    "actual": "+0.0557",
+    "passed": true
+   },
+   {
+    "name": "71\uc810+ Recall \uc720\uc9c0",
+    "actual": "+0.0548",
+    "passed": true
+   },
+   {
+    "name": "81\uc810+ Precision \ud558\ub77d <= 0.02",
+    "actual": "-0.0314",
+    "passed": true
+   },
+   {
+    "name": "81\uc810+ \ube44\uc728 \ubcc0\ud654 <= 30%",
+    "actual": "10.9%",
+    "passed": true
+   }
+  ],
+  "stability": {
+   "pass_all": 1.0,
+   "conditions": {
+    "ap_gain": {
+     "pass": 1.0,
+     "low": 0.05095554135203985,
+     "high": 0.07607297695241638
+    },
+    "recall_81": {
+     "pass": 1.0,
+     "low": 0.03987463700502873,
+     "high": 0.0735561140552384
+    },
+    "recall_71": {
+     "pass": 1.0,
+     "low": 0.0407983525244424,
+     "high": 0.07060520535847
+    },
+    "precision_81": {
+     "pass": 1.0,
+     "low": 0.008904120241631647,
+     "high": 0.056976932843789456
+    },
+    "block_rate": {
+     "pass": 1.0,
+     "low": 0.06313710138541356,
+     "high": 0.1625017722117203
+    }
+   }
+  }
+ },
+ "lightgbm/text/42": {
+  "ap": 0.6133067946981473,
+  "missed_71": 1334,
+  "blocked_normal": 81,
+  "sent_71": 976,
+  "recall_top": 0.4345857854232684,
+  "approved": false,
+  "checks": [
+   {
+    "name": "PR-AUC +0.005 \uc774\uc0c1",
+    "actual": "+0.0843",
+    "passed": true
+   },
+   {
+    "name": "81\uc810+ Recall \uc720\uc9c0",
+    "actual": "-0.0054",
+    "passed": false
+   },
+   {
+    "name": "71\uc810+ Recall \uc720\uc9c0",
+    "actual": "+0.0005",
+    "passed": true
+   },
+   {
+    "name": "81\uc810+ Precision \ud558\ub77d <= 0.02",
+    "actual": "-0.0785",
+    "passed": true
+   },
+   {
+    "name": "81\uc810+ \ube44\uc728 \ubcc0\ud654 <= 30%",
+    "actual": "10.0%",
+    "passed": true
+   }
+  ],
+  "stability": {
+   "pass_all": 0.2572,
+   "conditions": {
+    "ap_gain": {
+     "pass": 1.0,
+     "low": 0.07154066751313928,
+     "high": 0.0979591714052803
+    },
+    "recall_81": {
+     "pass": 0.2855,
+     "low": -0.023087674054576877,
+     "high": 0.014741456466982694
+    },
+    "recall_71": {
+     "pass": 0.5235,
+     "low": -0.013320659822842409,
+     "high": 0.015640229307290907
+    },
+    "precision_81": {
+     "pass": 1.0,
+     "low": 0.05425114285168587,
+     "high": 0.10789144729211764
+    },
+    "block_rate": {
+     "pass": 1.0,
+     "low": 0.06461523625843782,
+     "high": 0.13404578705562245
+    }
+   }
+  }
+ },
+ "lightgbm/text/11": {
+  "ap": 0.6079827615548081,
+  "missed_71": 1278,
+  "blocked_normal": 98,
+  "sent_71": 1049,
+  "recall_top": 0.4431869624264373,
+  "approved": true,
+  "checks": [
+   {
+    "name": "PR-AUC +0.005 \uc774\uc0c1",
+    "actual": "+0.0790",
+    "passed": true
+   },
+   {
+    "name": "81\uc810+ Recall \uc720\uc9c0",
+    "actual": "+0.0149",
+    "passed": true
+   },
+   {
+    "name": "71\uc810+ Recall \uc720\uc9c0",
+    "actual": "+0.0258",
+    "passed": true
+   },
+   {
+    "name": "81\uc810+ Precision \ud558\ub77d <= 0.02",
+    "actual": "-0.0665",
+    "passed": true
+   },
+   {
+    "name": "81\uc810+ \ube44\uc728 \ubcc0\ud654 <= 30%",
+    "actual": "3.7%",
+    "passed": true
+   }
+  ],
+  "stability": {
+   "pass_all": 0.9802,
+   "conditions": {
+    "ap_gain": {
+     "pass": 1.0,
+     "low": 0.06456352843765274,
+     "high": 0.0945122681993489
+    },
+    "recall_81": {
+     "pass": 0.9802,
+     "low": 0.0004505978736432604,
+     "high": 0.029190088851202178
+    },
+    "recall_71": {
+     "pass": 0.9998,
+     "low": 0.010278985746493247,
+     "high": 0.042944854613430394
+    },
+    "precision_81": {
+     "pass": 1.0,
+     "low": 0.043202608781253524,
+     "high": 0.0933390897323994
+    },
+    "block_rate": {
+     "pass": 1.0,
+     "low": 0.00429634017600711,
+     "high": 0.07692307692307687
+    }
+   }
+  }
+ },
+ "lightgbm/text/101": {
+  "ap": 0.6132365054966391,
+  "missed_71": 1285,
+  "blocked_normal": 90,
+  "sent_71": 1035,
+  "recall_top": 0.44680851063829785,
+  "approved": true,
+  "checks": [
+   {
+    "name": "PR-AUC +0.005 \uc774\uc0c1",
+    "actual": "+0.0843",
+    "passed": true
+   },
+   {
+    "name": "81\uc810+ Recall \uc720\uc9c0",
+    "actual": "+0.0131",
+    "passed": true
+   },
+   {
+    "name": "71\uc810+ Recall \uc720\uc9c0",
+    "actual": "+0.0226",
+    "passed": true
+   },
+   {
+    "name": "81\uc810+ Precision \ud558\ub77d <= 0.02",
+    "actual": "-0.0738",
+    "passed": true
+   },
+   {
+    "name": "81\uc810+ \ube44\uc728 \ubcc0\ud654 <= 30%",
+    "actual": "4.9%",
+    "passed": true
+   }
+  ],
+  "stability": {
+   "pass_all": 0.9706,
+   "conditions": {
+    "ap_gain": {
+     "pass": 1.0,
+     "low": 0.06873045988713025,
+     "high": 0.10011259589665152
+    },
+    "recall_81": {
+     "pass": 0.9709,
+     "low": -0.0008659138946345567,
+     "high": 0.025653065328996284
+    },
+    "recall_71": {
+     "pass": 0.9997,
+     "low": 0.008624504985364783,
+     "high": 0.0371235731547974
+    },
+    "precision_81": {
+     "pass": 1.0,
+     "low": 0.05251174956951742,
+     "high": 0.09988468168897441
+    },
+    "block_rate": {
+     "pass": 1.0,
+     "low": 0.012021954356474155,
+     "high": 0.08860759493670889
+    }
+   }
+  }
+ },
+ "lightgbm/missing/42": {
+  "ap": 0.6068634813335626,
+  "missed_71": 1209,
+  "blocked_normal": 136,
+  "sent_71": 1188,
+  "recall_top": 0.43820733363512904,
+  "approved": true,
+  "checks": [
+   {
+    "name": "PR-AUC +0.005 \uc774\uc0c1",
+    "actual": "+0.0779",
+    "passed": true
+   },
+   {
+    "name": "81\uc810+ Recall \uc720\uc9c0",
+    "actual": "+0.0507",
+    "passed": true
+   },
+   {
+    "name": "71\uc810+ Recall \uc720\uc9c0",
+    "actual": "+0.0570",
+    "passed": true
+   },
+   {
+    "name": "81\uc810+ Precision \ud558\ub77d <= 0.02",
+    "actual": "-0.0422",
+    "passed": true
+   },
+   {
+    "name": "81\uc810+ \ube44\uc728 \ubcc0\ud654 <= 30%",
+    "actual": "8.3%",
+    "passed": true
+   }
+  ],
+  "stability": {
+   "pass_all": 1.0,
+   "conditions": {
+    "ap_gain": {
+     "pass": 1.0,
+     "low": 0.06625018099082121,
+     "high": 0.08954292735136118
+    },
+    "recall_81": {
+     "pass": 1.0,
+     "low": 0.037461348648821134,
+     "high": 0.06525033297632779
+    },
+    "recall_71": {
+     "pass": 1.0,
+     "low": 0.04151545725411062,
+     "high": 0.07321635024948278
+    },
+    "precision_81": {
+     "pass": 1.0,
+     "low": 0.024549239048807923,
+     "high": 0.06321788141275546
+    },
+    "block_rate": {
+     "pass": 1.0,
+     "low": 0.04704797047970488,
+     "high": 0.12514623335197506
+    }
+   }
+  }
+ },
+ "lightgbm/missing/11": {
+  "ap": 0.6078819936438735,
+  "missed_71": 1213,
+  "blocked_normal": 135,
+  "sent_71": 1180,
+  "recall_top": 0.43820733363512904,
+  "approved": true,
+  "checks": [
+   {
+    "name": "PR-AUC +0.005 \uc774\uc0c1",
+    "actual": "+0.0789",
+    "passed": true
+   },
+   {
+    "name": "81\uc810+ Recall \uc720\uc9c0",
+    "actual": "+0.0543",
+    "passed": true
+   },
+   {
+    "name": "71\uc810+ Recall \uc720\uc9c0",
+    "actual": "+0.0552",
+    "passed": true
+   },
+   {
+    "name": "81\uc810+ Precision \ud558\ub77d <= 0.02",
+    "actual": "-0.0439",
+    "passed": true
+   },
+   {
+    "name": "81\uc810+ \ube44\uc728 \ubcc0\ud654 <= 30%",
+    "actual": "9.0%",
+    "passed": true
+   }
+  ],
+  "stability": {
+   "pass_all": 1.0,
+   "conditions": {
+    "ap_gain": {
+     "pass": 1.0,
+     "low": 0.06750877184711418,
+     "high": 0.09102095421806472
+    },
+    "recall_81": {
+     "pass": 1.0,
+     "low": 0.041666666666666685,
+     "high": 0.06760704070093884
+    },
+    "recall_71": {
+     "pass": 1.0,
+     "low": 0.04137051296558816,
+     "high": 0.06969384006431256
+    },
+    "precision_81": {
+     "pass": 1.0,
+     "low": 0.024437705260100282,
+     "high": 0.06830672718976064
+    },
+    "block_rate": {
+     "pass": 1.0,
+     "low": 0.05120422635423581,
+     "high": 0.1333333333333333
+    }
+   }
+  }
+ },
+ "lightgbm/missing/101": {
+  "ap": 0.6070162529049147,
+  "missed_71": 1207,
+  "blocked_normal": 136,
+  "sent_71": 1200,
+  "recall_top": 0.43820733363512904,
+  "approved": true,
+  "checks": [
+   {
+    "name": "PR-AUC +0.005 \uc774\uc0c1",
+    "actual": "+0.0780",
+    "passed": true
+   },
+   {
+    "name": "81\uc810+ Recall \uc720\uc9c0",
+    "actual": "+0.0611",
+    "passed": true
+   },
+   {
+    "name": "71\uc810+ Recall \uc720\uc9c0",
+    "actual": "+0.0579",
+    "passed": true
+   },
+   {
+    "name": "81\uc810+ Precision \ud558\ub77d <= 0.02",
+    "actual": "-0.0449",
+    "passed": true
+   },
+   {
+    "name": "81\uc810+ \ube44\uc728 \ubcc0\ud654 <= 30%",
+    "actual": "10.6%",
+    "passed": true
+   }
+  ],
+  "stability": {
+   "pass_all": 1.0,
+   "conditions": {
+    "ap_gain": {
+     "pass": 1.0,
+     "low": 0.06702962553456625,
+     "high": 0.08982376744861828
+    },
+    "recall_81": {
+     "pass": 1.0,
+     "low": 0.047058694190077084,
+     "high": 0.07634711217830344
+    },
+    "recall_71": {
+     "pass": 1.0,
+     "low": 0.04648237035109146,
+     "high": 0.07058837848674039
+    },
+    "precision_81": {
+     "pass": 1.0,
+     "low": 0.02293572975456699,
+     "high": 0.0732616353288186
+    },
+    "block_rate": {
+     "pass": 1.0,
+     "low": 0.06651758218069184,
+     "high": 0.1511633651990073
+    }
+   }
+  }
+ }
+}

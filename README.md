@@ -379,7 +379,7 @@ Airflow는 조회·검사·학습 단계에 시간 제한을 두고, DB 연결�
 | --- | --- | --- |
 | 장기욱 · 백엔드·DB·인프라 | [MySQL 구성](database/README.md) · [Kubernetes 배포](infrastructure/kubernetes/README.md) | 거래·예측·판정·확정 라벨의 저장 구조와 FastAPI 배포 및 이중화 설정 |
 | 서정길 · 데이터 분석·최초 학습 | [최초 학습 실행](ml/README.md) · [v1 모델 선정과 평가](docs/evaluation/seo-data-model.md) | 데이터 분할과 전처리, LightGBM v1 선정 근거, 검증 AP와 정책 임계값 |
-| 신경호 · 재학습·후보 비교 | [Airflow 재학습 인수인계](airflow/README-service-retraining.md) · [후보 비교 결과 인계](docs/evaluation/kyeongho-frontend-comparison-handoff.md) · [드리프트 감시 인수인계](docs/drift-monitoring-handoff.md) | 관리자 재학습 요청과 결과 조회, 미탐 금액·혼동행렬, 운영 감시 결과 연동 규격 |
+| 신경호 · 재학습·후보 비교 | [Airflow 재학습 인수인계](airflow/README-service-retraining.md) · [후보 비교 결과 인계](docs/evaluation/kyeongho-frontend-comparison-handoff.md) · [드리프트 감시 인수인계](docs/drift-monitoring-handoff.md) · [재학습 심화 실험](docs/retraining-study/README.md) | 관리자 재학습 요청과 결과 조회, 미탐 금액·혼동행렬, 운영 감시 결과 연동 규격, 재학습 주기·승인 방식·반복 실행에 대한 개인 실험 |
 | 백선영 · 프론트엔드 | [운영 콘솔 안내](frontend/README.md) · [프론트 검증 증빙](frontend/docs/evaluation/README.md) | 관리자 화면과 모의 결제의 API 연동, 화면 캡처와 테스트 응답 |
 
 ### 5-2 공용 파일

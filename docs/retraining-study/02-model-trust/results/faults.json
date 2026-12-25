@@ -1,0 +1,746 @@
+[
+ {
+  "fault": "healthy",
+  "cutoff": 90,
+  "seed": 42,
+  "gate_difference": 0.03347947389398167,
+  "low": 0.012756607767926387,
+  "always": true,
+  "team": true,
+  "point": true,
+  "not_worse": true,
+  "better": true,
+  "data_check": true,
+  "data_reasons": [],
+  "team_failed": [],
+  "future_new": 0.4183130699088146,
+  "future_old": 0.4053951367781155
+ },
+ {
+  "fault": "healthy",
+  "cutoff": 90,
+  "seed": 11,
+  "gate_difference": 0.03387803905938621,
+  "low": 0.015116205846171871,
+  "always": true,
+  "team": true,
+  "point": true,
+  "not_worse": true,
+  "better": true,
+  "data_check": true,
+  "data_reasons": [],
+  "team_failed": [],
+  "future_new": 0.418693009118541,
+  "future_old": 0.4072948328267477
+ },
+ {
+  "fault": "healthy",
+  "cutoff": 90,
+  "seed": 101,
+  "gate_difference": 0.03427660422479075,
+  "low": 0.016537298063714106,
+  "always": true,
+  "team": true,
+  "point": true,
+  "not_worse": true,
+  "better": true,
+  "data_check": true,
+  "data_reasons": [],
+  "team_failed": [],
+  "future_new": 0.41717325227963525,
+  "future_old": 0.40691489361702127
+ },
+ {
+  "fault": "unconfirmed_labels",
+  "cutoff": 90,
+  "seed": 42,
+  "gate_difference": -0.17377441211638103,
+  "low": -0.20291611500437112,
+  "always": true,
+  "team": false,
+  "point": false,
+  "not_worse": false,
+  "better": false,
+  "data_check": false,
+  "data_reasons": [
+   "recent_fraud_rate"
+  ],
+  "team_failed": [
+   "PR-AUC +0.005 \uc774\uc0c1",
+   "81\uc810+ Recall \uc720\uc9c0",
+   "71\uc810+ Recall \uc720\uc9c0",
+   "81\uc810+ \ube44\uc728 \ubcc0\ud654 <= 30%"
+  ],
+  "future_new": 0.35638297872340424,
+  "future_old": 0.4053951367781155
+ },
+ {
+  "fault": "unconfirmed_labels",
+  "cutoff": 90,
+  "seed": 11,
+  "gate_difference": -0.1717815862893583,
+  "low": -0.20649100653654523,
+  "always": true,
+  "team": false,
+  "point": false,
+  "not_worse": false,
+  "better": false,
+  "data_check": false,
+  "data_reasons": [
+   "recent_fraud_rate"
+  ],
+  "team_failed": [
+   "PR-AUC +0.005 \uc774\uc0c1",
+   "81\uc810+ Recall \uc720\uc9c0",
+   "71\uc810+ Recall \uc720\uc9c0",
+   "81\uc810+ \ube44\uc728 \ubcc0\ud654 <= 30%"
+  ],
+  "future_new": 0.36132218844984804,
+  "future_old": 0.4072948328267477
+ },
+ {
+  "fault": "unconfirmed_labels",
+  "cutoff": 90,
+  "seed": 101,
+  "gate_difference": -0.15862893583100837,
+  "low": -0.19526393464797442,
+  "always": true,
+  "team": false,
+  "point": false,
+  "not_worse": false,
+  "better": false,
+  "data_check": false,
+  "data_reasons": [
+   "recent_fraud_rate"
+  ],
+  "team_failed": [
+   "PR-AUC +0.005 \uc774\uc0c1",
+   "81\uc810+ Recall \uc720\uc9c0",
+   "71\uc810+ Recall \uc720\uc9c0",
+   "81\uc810+ \ube44\uc728 \ubcc0\ud654 <= 30%"
+  ],
+  "future_new": 0.36056231003039513,
+  "future_old": 0.40691489361702127
+ },
+ {
+  "fault": "partial_load",
+  "cutoff": 90,
+  "seed": 42,
+  "gate_difference": -0.019529693104822637,
+  "low": -0.040871046401736943,
+  "always": true,
+  "team": false,
+  "point": false,
+  "not_worse": false,
+  "better": false,
+  "data_check": false,
+  "data_reasons": [
+   "rows",
+   "empty_columns:55"
+  ],
+  "team_failed": [
+   "PR-AUC +0.005 \uc774\uc0c1",
+   "81\uc810+ Recall \uc720\uc9c0",
+   "71\uc810+ Recall \uc720\uc9c0"
+  ],
+  "future_new": 0.39171732522796354,
+  "future_old": 0.4053951367781155
+ },
+ {
+  "fault": "partial_load",
+  "cutoff": 90,
+  "seed": 11,
+  "gate_difference": -0.017138302112395375,
+  "low": -0.03268031799008019,
+  "always": true,
+  "team": false,
+  "point": false,
+  "not_worse": false,
+  "better": false,
+  "data_check": false,
+  "data_reasons": [
+   "rows",
+   "empty_columns:55"
+  ],
+  "team_failed": [
+   "PR-AUC +0.005 \uc774\uc0c1",
+   "81\uc810+ Recall \uc720\uc9c0",
+   "71\uc810+ Recall \uc720\uc9c0"
+  ],
+  "future_new": 0.3913373860182371,
+  "future_old": 0.4072948328267477
+ },
+ {
+  "fault": "partial_load",
+  "cutoff": 90,
+  "seed": 101,
+  "gate_difference": -0.027102431247508968,
+  "low": -0.0428633766795181,
+  "always": true,
+  "team": false,
+  "point": false,
+  "not_worse": false,
+  "better": false,
+  "data_check": false,
+  "data_reasons": [
+   "rows",
+   "empty_columns:55"
+  ],
+  "team_failed": [
+   "PR-AUC +0.005 \uc774\uc0c1",
+   "81\uc810+ Recall \uc720\uc9c0",
+   "71\uc810+ Recall \uc720\uc9c0"
+  ],
+  "future_new": 0.38867781155015196,
+  "future_old": 0.40691489361702127
+ },
+ {
+  "fault": "identity_missing",
+  "cutoff": 90,
+  "seed": 42,
+  "gate_difference": 0.03188521323236349,
+  "low": 0.012935723611082547,
+  "always": true,
+  "team": true,
+  "point": true,
+  "not_worse": true,
+  "better": true,
+  "data_check": false,
+  "data_reasons": [
+   "empty_columns:46"
+  ],
+  "team_failed": [],
+  "future_new": 0.41641337386018235,
+  "future_old": 0.4053951367781155
+ },
+ {
+  "fault": "identity_missing",
+  "cutoff": 90,
+  "seed": 11,
+  "gate_difference": 0.03268234356317258,
+  "low": 0.01491351150110888,
+  "always": true,
+  "team": true,
+  "point": true,
+  "not_worse": true,
+  "better": true,
+  "data_check": false,
+  "data_reasons": [
+   "empty_columns:46"
+  ],
+  "team_failed": [],
+  "future_new": 0.4167933130699088,
+  "future_old": 0.4072948328267477
+ },
+ {
+  "fault": "identity_missing",
+  "cutoff": 90,
+  "seed": 101,
+  "gate_difference": 0.03068951773614986,
+  "low": 0.014102032351721278,
+  "always": true,
+  "team": true,
+  "point": true,
+  "not_worse": true,
+  "better": true,
+  "data_check": false,
+  "data_reasons": [
+   "empty_columns:46"
+  ],
+  "team_failed": [],
+  "future_new": 0.41451367781155013,
+  "future_old": 0.40691489361702127
+ },
+ {
+  "fault": "healthy",
+  "cutoff": 111,
+  "seed": 42,
+  "gate_difference": 0.01633738601823708,
+  "low": 0.0003939493234549801,
+  "always": true,
+  "team": true,
+  "point": true,
+  "not_worse": true,
+  "better": true,
+  "data_check": true,
+  "data_reasons": [],
+  "team_failed": [],
+  "future_new": 0.4492827868852459,
+  "future_old": 0.4093237704918033
+ },
+ {
+  "fault": "healthy",
+  "cutoff": 111,
+  "seed": 11,
+  "gate_difference": 0.012537993920972644,
+  "low": -0.0028867769334691424,
+  "always": true,
+  "team": true,
+  "point": true,
+  "not_worse": true,
+  "better": false,
+  "data_check": true,
+  "data_reasons": [],
+  "team_failed": [],
+  "future_new": 0.45133196721311475,
+  "future_old": 0.41290983606557374
+ },
+ {
+  "fault": "healthy",
+  "cutoff": 111,
+  "seed": 101,
+  "gate_difference": 0.011398176291793313,
+  "low": -0.0010873998425434367,
+  "always": true,
+  "team": true,
+  "point": true,
+  "not_worse": true,
+  "better": false,
+  "data_check": true,
+  "data_reasons": [],
+  "team_failed": [],
+  "future_new": 0.44774590163934425,
+  "future_old": 0.4093237704918033
+ },
+ {
+  "fault": "unconfirmed_labels",
+  "cutoff": 111,
+  "seed": 42,
+  "gate_difference": -0.040653495440729485,
+  "low": -0.07530216584741602,
+  "always": true,
+  "team": false,
+  "point": false,
+  "not_worse": false,
+  "better": false,
+  "data_check": false,
+  "data_reasons": [
+   "recent_fraud_rate"
+  ],
+  "team_failed": [
+   "PR-AUC +0.005 \uc774\uc0c1",
+   "81\uc810+ Recall \uc720\uc9c0",
+   "71\uc810+ Recall \uc720\uc9c0",
+   "81\uc810+ \ube44\uc728 \ubcc0\ud654 <= 30%"
+  ],
+  "future_new": 0.3524590163934426,
+  "future_old": 0.4093237704918033
+ },
+ {
+  "fault": "unconfirmed_labels",
+  "cutoff": 111,
+  "seed": 11,
+  "gate_difference": -0.04559270516717325,
+  "low": -0.0787994014341007,
+  "always": true,
+  "team": false,
+  "point": false,
+  "not_worse": false,
+  "better": false,
+  "data_check": false,
+  "data_reasons": [
+   "recent_fraud_rate"
+  ],
+  "team_failed": [
+   "PR-AUC +0.005 \uc774\uc0c1",
+   "81\uc810+ Recall \uc720\uc9c0",
+   "71\uc810+ Recall \uc720\uc9c0",
+   "81\uc810+ \ube44\uc728 \ubcc0\ud654 <= 30%"
+  ],
+  "future_new": 0.3473360655737705,
+  "future_old": 0.41290983606557374
+ },
+ {
+  "fault": "unconfirmed_labels",
+  "cutoff": 111,
+  "seed": 101,
+  "gate_difference": -0.044072948328267476,
+  "low": -0.07776182341852032,
+  "always": true,
+  "team": false,
+  "point": false,
+  "not_worse": false,
+  "better": false,
+  "data_check": false,
+  "data_reasons": [
+   "recent_fraud_rate"
+  ],
+  "team_failed": [
+   "PR-AUC +0.005 \uc774\uc0c1",
+   "81\uc810+ Recall \uc720\uc9c0",
+   "71\uc810+ Recall \uc720\uc9c0",
+   "81\uc810+ \ube44\uc728 \ubcc0\ud654 <= 30%"
+  ],
+  "future_new": 0.34938524590163933,
+  "future_old": 0.4093237704918033
+ },
+ {
+  "fault": "partial_load",
+  "cutoff": 111,
+  "seed": 42,
+  "gate_difference": 0.001519756838905775,
+  "low": -0.023519993005803732,
+  "always": true,
+  "team": true,
+  "point": true,
+  "not_worse": false,
+  "better": false,
+  "data_check": false,
+  "data_reasons": [
+   "rows",
+   "empty_columns:56"
+  ],
+  "team_failed": [],
+  "future_new": 0.375,
+  "future_old": 0.4093237704918033
+ },
+ {
+  "fault": "partial_load",
+  "cutoff": 111,
+  "seed": 11,
+  "gate_difference": -0.003799392097264438,
+  "low": -0.026293728687403713,
+  "always": true,
+  "team": true,
+  "point": false,
+  "not_worse": false,
+  "better": false,
+  "data_check": false,
+  "data_reasons": [
+   "rows",
+   "empty_columns:56"
+  ],
+  "team_failed": [],
+  "future_new": 0.3739754098360656,
+  "future_old": 0.41290983606557374
+ },
+ {
+  "fault": "partial_load",
+  "cutoff": 111,
+  "seed": 101,
+  "gate_difference": -0.0026595744680851063,
+  "low": -0.026118512844781516,
+  "always": true,
+  "team": true,
+  "point": false,
+  "not_worse": false,
+  "better": false,
+  "data_check": false,
+  "data_reasons": [
+   "rows",
+   "empty_columns:56"
+  ],
+  "team_failed": [],
+  "future_new": 0.3729508196721312,
+  "future_old": 0.4093237704918033
+ },
+ {
+  "fault": "identity_missing",
+  "cutoff": 111,
+  "seed": 42,
+  "gate_difference": 0.020516717325227963,
+  "low": 0.006928339821587091,
+  "always": true,
+  "team": true,
+  "point": true,
+  "not_worse": true,
+  "better": true,
+  "data_check": false,
+  "data_reasons": [
+   "empty_columns:46"
+  ],
+  "team_failed": [],
+  "future_new": 0.44825819672131145,
+  "future_old": 0.4093237704918033
+ },
+ {
+  "fault": "identity_missing",
+  "cutoff": 111,
+  "seed": 11,
+  "gate_difference": 0.016717325227963525,
+  "low": 0.005758887735716296,
+  "always": true,
+  "team": true,
+  "point": true,
+  "not_worse": true,
+  "better": true,
+  "data_check": false,
+  "data_reasons": [
+   "empty_columns:46"
+  ],
+  "team_failed": [],
+  "future_new": 0.45491803278688525,
+  "future_old": 0.41290983606557374
+ },
+ {
+  "fault": "identity_missing",
+  "cutoff": 111,
+  "seed": 101,
+  "gate_difference": 0.016717325227963525,
+  "low": 0.0023228130027405677,
+  "always": true,
+  "team": true,
+  "point": true,
+  "not_worse": true,
+  "better": true,
+  "data_check": false,
+  "data_reasons": [
+   "empty_columns:46"
+  ],
+  "team_failed": [],
+  "future_new": 0.4492827868852459,
+  "future_old": 0.4093237704918033
+ },
+ {
+  "fault": "healthy",
+  "cutoff": 132,
+  "seed": 42,
+  "gate_difference": 0.06711065573770492,
+  "low": 0.04589622886826278,
+  "always": true,
+  "team": true,
+  "point": true,
+  "not_worse": true,
+  "better": true,
+  "data_check": true,
+  "data_reasons": [],
+  "team_failed": [],
+  "future_new": 0.46795827123695977,
+  "future_old": 0.4297069051167412
+ },
+ {
+  "fault": "healthy",
+  "cutoff": 132,
+  "seed": 11,
+  "gate_difference": 0.06608606557377049,
+  "low": 0.04616113478358376,
+  "always": true,
+  "team": true,
+  "point": true,
+  "not_worse": true,
+  "better": true,
+  "data_check": true,
+  "data_reasons": [],
+  "team_failed": [],
+  "future_new": 0.4714356681569796,
+  "future_old": 0.43219076005961254
+ },
+ {
+  "fault": "healthy",
+  "cutoff": 132,
+  "seed": 101,
+  "gate_difference": 0.061987704918032786,
+  "low": 0.04422969787738471,
+  "always": true,
+  "team": false,
+  "point": true,
+  "not_worse": true,
+  "better": true,
+  "data_check": true,
+  "data_reasons": [],
+  "team_failed": [
+   "81\uc810+ \ube44\uc728 \ubcc0\ud654 <= 30%"
+  ],
+  "future_new": 0.4644808743169399,
+  "future_old": 0.42871336313959263
+ },
+ {
+  "fault": "unconfirmed_labels",
+  "cutoff": 132,
+  "seed": 42,
+  "gate_difference": -0.1711065573770492,
+  "low": -0.212611336958852,
+  "always": true,
+  "team": false,
+  "point": false,
+  "not_worse": false,
+  "better": false,
+  "data_check": false,
+  "data_reasons": [
+   "recent_fraud_rate"
+  ],
+  "team_failed": [
+   "PR-AUC +0.005 \uc774\uc0c1",
+   "81\uc810+ Recall \uc720\uc9c0",
+   "71\uc810+ Recall \uc720\uc9c0",
+   "81\uc810+ \ube44\uc728 \ubcc0\ud654 <= 30%"
+  ],
+  "future_new": 0.29408842523596623,
+  "future_old": 0.4297069051167412
+ },
+ {
+  "fault": "unconfirmed_labels",
+  "cutoff": 132,
+  "seed": 11,
+  "gate_difference": -0.19467213114754098,
+  "low": -0.24269784936402933,
+  "always": true,
+  "team": false,
+  "point": false,
+  "not_worse": false,
+  "better": false,
+  "data_check": false,
+  "data_reasons": [
+   "recent_fraud_rate"
+  ],
+  "team_failed": [
+   "PR-AUC +0.005 \uc774\uc0c1",
+   "81\uc810+ Recall \uc720\uc9c0",
+   "71\uc810+ Recall \uc720\uc9c0",
+   "81\uc810+ \ube44\uc728 \ubcc0\ud654 <= 30%"
+  ],
+  "future_new": 0.2866368604073522,
+  "future_old": 0.43219076005961254
+ },
+ {
+  "fault": "unconfirmed_labels",
+  "cutoff": 132,
+  "seed": 101,
+  "gate_difference": -0.1910860655737705,
+  "low": -0.24073431001457377,
+  "always": true,
+  "team": false,
+  "point": false,
+  "not_worse": false,
+  "better": false,
+  "data_check": false,
+  "data_reasons": [
+   "recent_fraud_rate"
+  ],
+  "team_failed": [
+   "PR-AUC +0.005 \uc774\uc0c1",
+   "81\uc810+ Recall \uc720\uc9c0",
+   "71\uc810+ Recall \uc720\uc9c0",
+   "81\uc810+ \ube44\uc728 \ubcc0\ud654 <= 30%"
+  ],
+  "future_new": 0.2866368604073522,
+  "future_old": 0.42871336313959263
+ },
+ {
+  "fault": "partial_load",
+  "cutoff": 132,
+  "seed": 42,
+  "gate_difference": 0.022540983606557378,
+  "low": -0.021396641438032167,
+  "always": true,
+  "team": false,
+  "point": true,
+  "not_worse": false,
+  "better": false,
+  "data_check": false,
+  "data_reasons": [
+   "rows",
+   "empty_columns:55"
+  ],
+  "team_failed": [
+   "81\uc810+ Recall \uc720\uc9c0",
+   "71\uc810+ Recall \uc720\uc9c0"
+  ],
+  "future_new": 0.43219076005961254,
+  "future_old": 0.4297069051167412
+ },
+ {
+  "fault": "partial_load",
+  "cutoff": 132,
+  "seed": 11,
+  "gate_difference": 0.01639344262295082,
+  "low": -0.025468648516098247,
+  "always": true,
+  "team": false,
+  "point": true,
+  "not_worse": false,
+  "better": false,
+  "data_check": false,
+  "data_reasons": [
+   "rows",
+   "empty_columns:55"
+  ],
+  "team_failed": [
+   "71\uc810+ Recall \uc720\uc9c0"
+  ],
+  "future_new": 0.4307004470938897,
+  "future_old": 0.43219076005961254
+ },
+ {
+  "fault": "partial_load",
+  "cutoff": 132,
+  "seed": 101,
+  "gate_difference": 0.010245901639344262,
+  "low": -0.03123551159751692,
+  "always": true,
+  "team": false,
+  "point": true,
+  "not_worse": false,
+  "better": false,
+  "data_check": false,
+  "data_reasons": [
+   "rows",
+   "empty_columns:55"
+  ],
+  "team_failed": [
+   "81\uc810+ Recall \uc720\uc9c0",
+   "71\uc810+ Recall \uc720\uc9c0"
+  ],
+  "future_new": 0.4326875310481868,
+  "future_old": 0.42871336313959263
+ },
+ {
+  "fault": "identity_missing",
+  "cutoff": 132,
+  "seed": 42,
+  "gate_difference": 0.0548155737704918,
+  "low": 0.032828016451434176,
+  "always": true,
+  "team": true,
+  "point": true,
+  "not_worse": true,
+  "better": true,
+  "data_check": false,
+  "data_reasons": [
+   "empty_columns:46"
+  ],
+  "team_failed": [],
+  "future_new": 0.4580228514654744,
+  "future_old": 0.4297069051167412
+ },
+ {
+  "fault": "identity_missing",
+  "cutoff": 132,
+  "seed": 11,
+  "gate_difference": 0.053790983606557374,
+  "low": 0.03599945786101528,
+  "always": true,
+  "team": true,
+  "point": true,
+  "not_worse": true,
+  "better": true,
+  "data_check": false,
+  "data_reasons": [
+   "empty_columns:46"
+  ],
+  "team_failed": [],
+  "future_new": 0.4565325384997516,
+  "future_old": 0.43219076005961254
+ },
+ {
+  "fault": "identity_missing",
+  "cutoff": 132,
+  "seed": 101,
+  "gate_difference": 0.05122950819672131,
+  "low": 0.031235576166774685,
+  "always": true,
+  "team": false,
+  "point": true,
+  "not_worse": true,
+  "better": true,
+  "data_check": false,
+  "data_reasons": [
+   "empty_columns:46"
+  ],
+  "team_failed": [
+   "81\uc810+ \ube44\uc728 \ubcc0\ud654 <= 30%"
+  ],
+  "future_new": 0.4570293094883259,
+  "future_old": 0.42871336313959263
+ }
+]

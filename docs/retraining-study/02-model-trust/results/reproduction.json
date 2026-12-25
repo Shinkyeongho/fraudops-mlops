@@ -1,0 +1,59 @@
+{
+ "text-lightgbm": {
+  "ap": 0.6133088536866228,
+  "missed_71": 1334,
+  "blocked_normal": 81,
+  "sent_71": 976,
+  "recall_top": 0.4345857854232684,
+  "r81": 0.3630602082390222,
+  "r71": 0.3961068356722499,
+  "p81": 0.9082672706681767,
+  "rate": 0.015034649503669272,
+  "checks": [
+   true,
+   false,
+   true,
+   true,
+   true
+  ],
+  "approved": false
+ },
+ "pandas2-lightgbm": {
+  "ap": 0.6135711100835274,
+  "missed_71": 1289,
+  "blocked_normal": 99,
+  "sent_71": 1060,
+  "recall_top": 0.435038478949751,
+  "r81": 0.3752829334540516,
+  "r71": 0.41647804436396557,
+  "p81": 0.8933189655172413,
+  "rate": 0.015800854744513117,
+  "checks": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "approved": true
+ },
+ "pandas2-xgboost": {
+  "ap": 0.611515350081348,
+  "missed_71": 1319,
+  "blocked_normal": 99,
+  "sent_71": 1026,
+  "recall_top": 0.4354911724762336,
+  "r81": 0.3721140787686736,
+  "r71": 0.40289723856948845,
+  "p81": 0.8925081433224755,
+  "rate": 0.015681667262604077,
+  "checks": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "approved": true
+ }
+}
