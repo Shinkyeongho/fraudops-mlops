@@ -21,8 +21,10 @@ import mlflow
 import pandas as pd
 from mlflow.exceptions import MlflowException
 
-from config import ARTIFACT_DIR, MLFLOW_TRACKING_URI, REGISTERED_MODEL_NAME, SEED, SILVER_DIR, SPLITS
+from config import ARTIFACT_DIR, LABEL_COLS, MLFLOW_TRACKING_URI, SEED, SILVER_DIR
+from preprocessing.gold import in_split
 from serving.predictor import MANIFEST, FraudPredictor, file_sha256
+from training.results import read_meta
 
 N_SAMPLES = 5
 
@@ -75,47 +77,51 @@ def update_champion(client, name: str, version: str, failed: dict, set_champion:
     return True
 
 
+def pick_samples(silver: pd.DataFrame) -> pd.DataFrame:
+    """valid 구간에서 사기 2건 + 정상 3건 (신원 있음/없음 섞음)."""
+    valid = silver[in_split(silver["day"], "valid")]
+    return pd.concat([valid[valid.isFraud == label].sample(n, random_state=SEED) for label, n in ((1, 2), (0, 3))])
+
+
+def build_bundle(out: Path, silver: pd.DataFrame) -> None:
+    """서빙 묶음을 만들고, 저장된 파일을 다시 읽어 백엔드와 같은 방식으로 검증한다."""
+    out.mkdir()
+    for name in ["feature_builder.pkl", "feature_list.json", "meta.json"]:
+        shutil.copy(ARTIFACT_DIR / name, out / name)
+    schema = {c: str(t) for c, t in silver.drop(columns=LABEL_COLS).dtypes.items()}
+    _write_json(out / "input_schema.json", schema, indent=1)
+    hashes = {p.name: file_sha256(p) for p in out.iterdir()}
+    _write_json(out / MANIFEST, hashes, indent=1)
+
+    samples = pick_samples(silver)
+    inputs = _records(samples.drop(columns=LABEL_COLS))  # 입력에서 isFraud 는 뺀다
+    scores = FraudPredictor.load(out.name, artifacts_root=out.parent).score(inputs)
+    _write_json(out / "samples.json",
+                [{"input": i, "expected_score": float(s), "isFraud_for_reference": int(y)}
+                 for i, s, y in zip(inputs, scores, samples["isFraud"])], indent=1)
+    _write_json(out / MANIFEST, {**hashes, "samples.json": file_sha256(out / "samples.json")}, indent=1)
+    print("[package] self_check", FraudPredictor.load(out.name, artifacts_root=out.parent).self_check())
+
+
 def main(set_champion: bool = False):
     mlflow.set_tracking_uri(MLFLOW_TRACKING_URI)
-    with open(ARTIFACT_DIR / "meta.json", encoding="utf-8") as f:
-        meta = json.load(f)
+    meta = read_meta()
     if not meta.get("model_version"):
         raise ValueError("meta.json 에 model_version 이 없음. training.train 이 등록까지 끝났는지 확인")
-    version = str(meta["model_version"])
-    root = ARTIFACT_DIR / "models"
-    root.mkdir(parents=True, exist_ok=True)
+    name, version = meta["model_name"], str(meta["model_version"])
+    bundle = ARTIFACT_DIR / "models" / version
+    bundle.parent.mkdir(parents=True, exist_ok=True)
 
-    silver = pd.read_parquet(SILVER_DIR / "train.parquet")
-    schema = {c: str(t) for c, t in silver.drop(columns=["isFraud", "label_status"]).dtypes.items()}
-    # 샘플: valid 구간에서 사기 2건 + 정상 3건 (신원 있음/없음 섞음). 입력에서 isFraud 는 뺀다.
-    lo, hi = SPLITS["valid"]
-    v = silver[(silver["day"] >= lo) & (silver["day"] <= hi)]
-    pick = pd.concat([v[v.isFraud == 1].sample(2, random_state=SEED), v[v.isFraud == 0].sample(3, random_state=SEED)])
-    inputs = _records(pick.drop(columns=["isFraud", "label_status"]))
-
-    with TemporaryDirectory(prefix=".staging-", dir=root) as staging:
-        out = Path(staging) / version
-        out.mkdir()
-        for f in ["feature_builder.pkl", "feature_list.json", "meta.json"]:
-            shutil.copy(ARTIFACT_DIR / f, out / f)
-        _write_json(out / "input_schema.json", schema, indent=1)
-        hashes = {p.name: file_sha256(p) for p in out.iterdir()}
-        _write_json(out / MANIFEST, hashes, indent=1)
-        batch = FraudPredictor.load(version, artifacts_root=staging).score(inputs)
-        _write_json(out / "samples.json",
-                    [{"input": i, "expected_score": float(s), "isFraud_for_reference": int(y)}
-                     for i, s, y in zip(inputs, batch, pick["isFraud"])], indent=1)
-        _write_json(out / MANIFEST, {**hashes, "samples.json": file_sha256(out / "samples.json")}, indent=1)
-        # 저장된 파일을 다시 읽어 백엔드와 같은 방식으로 검증한 뒤에만 버전 폴더로 옮긴다
-        print("[package] self_check", FraudPredictor.load(version, artifacts_root=staging).self_check())
-        replace_dir(out, root / version)
+    with TemporaryDirectory(prefix=".staging-", dir=bundle.parent) as staging:
+        build_bundle(Path(staging) / version, pd.read_parquet(SILVER_DIR / "train.parquet"))
+        replace_dir(Path(staging) / version, bundle)  # 검증을 통과한 뒤에만 버전 폴더로 옮긴다
 
     client = mlflow.MlflowClient()
-    run_id = client.get_model_version(meta["model_name"], version).run_id
+    run_id = client.get_model_version(name, version).run_id
     with mlflow.start_run(run_id=run_id):
-        mlflow.log_artifacts(str(root / version), artifact_path="serving")
-    print(f"[package] {root / version} (MLflow run {run_id[:8]} serving/)")
-    update_champion(client, meta["model_name"], version, meta.get("failed_candidates") or {}, set_champion)
+        mlflow.log_artifacts(str(bundle), artifact_path="serving")
+    print(f"[package] {bundle} (MLflow run {run_id[:8]} serving/)")
+    update_champion(client, name, version, meta.get("failed_candidates") or {}, set_champion)
 
 
 def champion_option(description: str) -> bool:

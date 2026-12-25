@@ -8,12 +8,11 @@
 API 의 amount → TransactionAmt 로 넣고, isFraud 는 요청에서 뺀다. 없는 칸은 보내지 않거나 null 로 보낸다.
 """
 import argparse
-import json
 from pathlib import Path
 
-from predictor import FraudPredictor  # 같은 폴더
+from predictor import FraudPredictor, read_json  # 같은 폴더
 
-HERE = Path(__file__).resolve().parent
+EXAMPLES = Path(__file__).resolve().parent / "examples"
 TOL = 1e-5  # 허용 오차 (같은 모델·전처리 파일이면 보통 0)
 
 
@@ -25,12 +24,13 @@ def main():
     pred = FraudPredictor.load(a.version, model_uri=a.model_uri)
     print("self_check:", pred.self_check())
     ok = True
-    for e in json.load(open(HERE / "examples" / "expected_scores.json", encoding="utf-8")):
-        req = json.load(open(HERE / "examples" / f"{e['name']}.json", encoding="utf-8"))
-        s = pred.score_one(req)
-        diff = abs(s - e["expected_score"])
+    for example in read_json(EXAMPLES / "expected_scores.json"):
+        name, expected = example["name"], example["expected_score"]
+        score = pred.score_one(read_json(EXAMPLES / f"{name}.json"))
+        diff = abs(score - expected)
         ok &= diff <= TOL
-        print(f"{e['name']:<24} 점수 {s:.6f} ({int(s * 100)}점)  기대 {e['expected_score']:.6f}  차이 {diff:.1e}  {'OK' if diff <= TOL else 'NG'}")
+        print(f"{name:<24} 점수 {score:.6f} ({int(score * 100)}점)  기대 {expected:.6f}  차이 {diff:.1e}  "
+              f"{'OK' if diff <= TOL else 'NG'}")
     raise SystemExit(0 if ok else 1)
 
 

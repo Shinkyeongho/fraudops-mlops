@@ -6,7 +6,7 @@ IEEE-CIS 데이터를 메달리온(Bronze → Silver → Gold)으로 정리하�
 ```
 ml/
 ├── config.py               경로·분할·임계값·재학습 승인 기준 (팀 합의 값은 여기만 수정)
-├── run_all.py              bronze → silver → gold → train → visualize → package 한 번에 실행
+├── run_all.py              bronze → silver → gold → train → package → visualize 한 번에 실행
 ├── requirements.txt
 ├── preprocessing/
 │   ├── bronze.py           Kaggle CSV → parquet (원본 그대로 + 적재 메타)
@@ -16,6 +16,7 @@ ml/
 ├── training/
 │   ├── evaluate.py         지표, 임계값 선택, 재학습 실행 조건·승인 기준 (03 재학습이 import)
 │   ├── train.py            LR · DT · RF (기획안) + LightGBM + PyTorch MLP 비교 → MLflow 등록
+│   ├── results.py          학습 단계끼리 주고받는 결과(Gold 구간, meta.json, 등록한 모델) 읽기·쓰기
 │   ├── torch_model.py      PyTorch MLP 를 sklearn 형태(fit·predict_proba)로 감싼 클래스
 │   ├── visualize.py        지표 그림 6종 + 대시보드용 metrics.json (MLflow에도 기록)
 │   ├── package.py          서빙 묶음 artifacts/models/<버전>/ 생성 + MLflow serving/ 기록

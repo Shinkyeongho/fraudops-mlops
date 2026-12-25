@@ -5,7 +5,8 @@ from pathlib import Path
 
 
 def imports(path: Path, package: str):
-    """Yield (module inside the package, line), including imports inside functions."""
+    """Yield (module inside the package, line), including imports inside functions. An empty package yields all."""
+    prefix = f'{package}.' if package else ''
     for node in ast.walk(ast.parse(path.read_text(encoding='utf-8'))):
         if isinstance(node, ast.ImportFrom):
             modules = [f'{node.module}.{alias.name}' for alias in node.names]
@@ -14,8 +15,8 @@ def imports(path: Path, package: str):
         else:
             continue
         for module in modules:
-            if module.startswith(package + '.'):
-                yield module.removeprefix(package + '.'), node.lineno
+            if module.startswith(prefix):
+                yield module.removeprefix(prefix), node.lineno
 
 
 def upward_imports(root: Path, allowed: dict[str, set[str]]):

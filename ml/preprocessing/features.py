@@ -65,8 +65,13 @@ class FeatureBuilder:
         return X.reindex(columns=self.feature_names)
 
     def save(self, path: Path) -> None:
+        """사람이 열어 볼 수 있는 사본. 서빙은 pickle 을 읽는다."""
         path.mkdir(parents=True, exist_ok=True)
-        json.dump({"cat_maps": self.cat_maps, "freq_maps": {k: {str(a): b for a, b in v.items()} for k, v in self.freq_maps.items()},
-                   "feature_names": self.feature_names}, open(path / "feature_builder.json", "w"), ensure_ascii=False)
+        freq_maps = {column: {str(value): share for value, share in shares.items()}
+                     for column, shares in self.freq_maps.items()}
+        maps = {"cat_maps": self.cat_maps, "freq_maps": freq_maps, "feature_names": self.feature_names}
+        with open(path / "feature_builder.json", "w", encoding="utf-8") as f:
+            json.dump(maps, f, ensure_ascii=False)
+        with open(path / "feature_list.json", "w", encoding="utf-8") as f:
+            json.dump(self.feature_names, f, ensure_ascii=False, indent=0)
         self.uid_stats.to_parquet(path / "uid_stats.parquet")
-        json.dump(self.feature_names, open(path / "feature_list.json", "w"), ensure_ascii=False, indent=0)

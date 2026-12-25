@@ -7,14 +7,19 @@ from config import ARTIFACT_DIR, GOLD_DIR, SILVER_DIR, SPLITS
 from preprocessing.features import FeatureBuilder
 
 
+def in_split(day: pd.Series, name: str) -> pd.Series:
+    first, last = SPLITS[name]
+    return day.between(first, last)
+
+
 def assign_split(day: pd.Series) -> pd.Series:
     out = pd.Series("none", index=day.index)
-    for name, (lo, hi) in SPLITS.items():
-        out[(day >= lo) & (day <= hi)] = name
+    for name in SPLITS:
+        out[in_split(day, name)] = name
     return out
 
 
-def run():
+def run() -> None:
     GOLD_DIR.mkdir(parents=True, exist_ok=True)
     df = pd.read_parquet(SILVER_DIR / "train.parquet")
     df["split"] = assign_split(df["day"])
@@ -28,7 +33,8 @@ def run():
         X.to_parquet(GOLD_DIR / f"{name}.parquet", index=False)
         print(f"[gold] {name}: {len(part):,}건 day {part['day'].min()}~{part['day'].max()} fraud {part['isFraud'].mean():.4f}")
     fb.save(ARTIFACT_DIR)
-    pickle.dump(fb, open(ARTIFACT_DIR / "feature_builder.pkl", "wb"))
+    with open(ARTIFACT_DIR / "feature_builder.pkl", "wb") as f:
+        pickle.dump(fb, f)
 
 
 if __name__ == "__main__":

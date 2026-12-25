@@ -2,7 +2,7 @@
 import numpy as np
 import pandas as pd
 
-from config import BRONZE_DIR, DAY, DROP_COLS, SILVER_DIR
+from config import BRONZE_DIR, DAY, DROP_COLS, INGEST_COLS, SILVER_DIR
 
 
 def unify_identity_columns(df: pd.DataFrame) -> pd.DataFrame:
@@ -38,8 +38,8 @@ def clean(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def build(tx: pd.DataFrame, ident: pd.DataFrame) -> pd.DataFrame:
-    tx = tx.drop(columns=["_ingested_at", "_source_file"], errors="ignore")
-    ident = unify_identity_columns(ident.drop(columns=["_ingested_at", "_source_file"], errors="ignore"))
+    tx = tx.drop(columns=INGEST_COLS, errors="ignore")
+    ident = unify_identity_columns(ident.drop(columns=INGEST_COLS, errors="ignore"))
     df = tx.merge(ident, on="TransactionID", how="left", indicator=True)
     df["has_identity"] = (df.pop("_merge") == "both").astype("int8")
     duplicated = int(df["TransactionID"].duplicated().sum())

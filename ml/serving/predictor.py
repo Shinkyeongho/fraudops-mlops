@@ -26,12 +26,13 @@ ML_ROOT = Path(__file__).resolve().parents[1]
 if str(ML_ROOT) not in sys.path:  # feature_builder.pkl 이 preprocessing 모듈을 찾도록
     sys.path.insert(0, str(ML_ROOT))
 
+from config import INGEST_COLS, LABEL_COLS  # noqa: E402
 from preprocessing.silver import clean  # noqa: E402
 
 LOGGER = logging.getLogger(__name__)
 MANIFEST = "manifest.json"  # 묶음 파일별 SHA-256 (training/package.py 가 만든다)
 REQUIRED = ["TransactionDT", "TransactionAmt", "card1"]
-DROP_IF_PRESENT = ["isFraud", "label_status", "_ingested_at", "_source_file"]
+DROP_IF_PRESENT = [*LABEL_COLS, *INGEST_COLS]
 
 
 class ScoreError(ValueError):
@@ -64,6 +65,20 @@ def verify_bundle(d: Path) -> None:
 def read_json(path: Path):
     with path.open(encoding="utf-8") as f:
         return json.load(f)
+
+
+def load_model(uri: str, algorithm: str):
+    """등록할 때 쓴 형식으로 모델을 읽는다. LightGBM 만 전용 형식이고 나머지는 sklearn 형식이다."""
+    import mlflow
+
+    if algorithm == "lightgbm":
+        return mlflow.lightgbm.load_model(uri)
+    if algorithm == "xgboost":  # XGBClassifier. 패키지가 없으면 원인을 바로 알리도록
+        try:
+            import xgboost  # noqa: F401
+        except ImportError as e:
+            raise ScoreError("xgboost 모델인데 xgboost 패키지가 없음 (ml/requirements.txt 의 xgboost-cpu 설치)") from e
+    return mlflow.sklearn.load_model(uri)
 
 
 def to_frame(records: list[dict], schema: dict) -> pd.DataFrame:
@@ -108,15 +123,8 @@ class FraudPredictor:
             fb = pickle.load(f)
         schema = read_json(d / "input_schema.json")
         samples = read_json(d / "samples.json") if (d / "samples.json").exists() else []
-        import mlflow
         uri = model_uri or f"models:/{meta['model_name']}/{model_version}"
-        if meta["algorithm"] == "xgboost":  # sklearn 형식(XGBClassifier)으로 등록됨. 패키지가 없으면 원인을 바로 알리도록
-            try:
-                import xgboost  # noqa: F401
-            except ImportError as e:
-                raise ScoreError("xgboost 모델인데 xgboost 패키지가 없음 (ml/requirements.txt 의 xgboost-cpu 설치)") from e
-        model = mlflow.lightgbm.load_model(uri) if meta["algorithm"] == "lightgbm" else mlflow.sklearn.load_model(uri)
-        return cls(model, fb, schema, meta, samples)
+        return cls(load_model(uri, meta["algorithm"]), fb, schema, meta, samples)
 
     def score(self, records: list[dict]) -> np.ndarray:
         try:

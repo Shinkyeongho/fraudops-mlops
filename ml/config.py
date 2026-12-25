@@ -27,6 +27,10 @@ SPLITS = {             # 이름: (시작일, 끝일) 포함 구간, day = Transa
     "final": (162, 182),   # 최종 테스트. 학습·튜닝 금지
 }
 
+# 모델 입력이 아닌 칸
+INGEST_COLS = ["_ingested_at", "_source_file"]  # Bronze 가 붙이는 적재 기록
+LABEL_COLS = ["isFraud", "label_status"]        # 정답과 확정 상태
+
 # 실측 결측률 99% 초과 칸 → Silver 에서 제거
 DROP_COLS = ["id_07", "id_08", "id_21", "id_22", "id_23", "id_24", "id_25", "id_26", "id_27"]
 

@@ -30,7 +30,7 @@ from sklearn.tree import DecisionTreeClassifier
 
 from preprocessing import gold, silver
 from serving.predictor import FraudPredictor, ScoreError
-from training import package, train
+from training import package, results, train
 
 NAME = "fraud-model"
 
@@ -68,7 +68,8 @@ class InitialTrainingTest(unittest.TestCase):
         (root / "silver").mkdir()
         uri = f"sqlite:///{(root / 'mlflow.db').as_posix()}"
         for module, names in ((gold, ("SILVER_DIR", "GOLD_DIR", "ARTIFACT_DIR")),
-                              (train, ("GOLD_DIR", "ARTIFACT_DIR", "MLFLOW_TRACKING_URI", "MLFLOW_ARTIFACT_LOCATION")),
+                              (results, ("GOLD_DIR", "ARTIFACT_DIR")),
+                              (train, ("ARTIFACT_DIR", "MLFLOW_TRACKING_URI", "MLFLOW_ARTIFACT_LOCATION")),
                               (package, ("SILVER_DIR", "ARTIFACT_DIR", "MLFLOW_TRACKING_URI"))):
             values = {"SILVER_DIR": root / "silver", "GOLD_DIR": root / "gold", "ARTIFACT_DIR": self.artifacts,
                       "MLFLOW_TRACKING_URI": uri, "MLFLOW_ARTIFACT_LOCATION": (root / "runs").as_uri()}
