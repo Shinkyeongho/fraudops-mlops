@@ -1,0 +1,7 @@
+dist
+docs
+design-drafts
+public/*.json
+src/replayHours.json
+package-lock.json
+tests/golden

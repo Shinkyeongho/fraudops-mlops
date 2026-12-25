@@ -1,4 +1,4 @@
-# 코드를 올릴 때마다 전체 시험을 실행한다. 학습 라이브러리 버전은 재학습 이미지(airflow/Dockerfile.retraining)와 같다.
+# 코드를 올릴 때마다 전체 시험을 실행하고 화면을 빌드한다. 학습 라이브러리 버전은 재학습 이미지(airflow/Dockerfile.retraining)와 같다.
 name: tests
 
 on:
@@ -30,3 +30,22 @@ jobs:
         run: python -m pytest -q tests/test_same_as_original.py tests/test_backend_same_as_original.py
       - name: 나머지 시험
         run: python -m pytest -q tests --ignore=tests/test_same_as_original.py --ignore=tests/test_backend_same_as_original.py
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - run: npx playwright install --with-deps --only-shell chromium
+      - name: 원본과 같은 화면과 요청인지 확인
+        run: npm test
