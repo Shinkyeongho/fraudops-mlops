@@ -4,6 +4,13 @@
 
 [검증 근거 모음](docs/evaluation/verification-index.md)
 
+> **팀 프로젝트에 신경호의 재학습·드리프트 코드 리팩토링을 더한 저장소입니다.**
+>
+> | 구분 | 범위 | 내용 |
+> | --- | --- | --- |
+> | 팀 프로젝트 | [`fce59f1`](https://github.com/Shinkyeongho/fraudops-mlops/tree/fce59f1)까지 | 4명이 함께 만든 FraudOps. 원본은 [팀 저장소](https://github.com/GitJANG961013/fraudops-mlops) |
+> | 신경호의 리팩토링 | [그 뒤의 변경](https://github.com/Shinkyeongho/fraudops-mlops/compare/fce59f1...main) | [재학습·드리프트 코드 리팩토링과 추가 기능](docs/refactoring.md). 백엔드, 화면, 전처리 코드는 팀 프로젝트 그대로 |
+
 ## 목차
 
 1. [프로젝트 소개](#1-프로젝트-소개)
