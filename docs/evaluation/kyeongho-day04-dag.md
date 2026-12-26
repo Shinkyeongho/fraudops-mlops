@@ -52,7 +52,7 @@ flowchart LR
 
 ## 백엔드 연결 시 변경 사항
 
-작업 중 최신 main c97e8bd에서 [실제 MySQL 거래 4번 증빙](transaction-4-mysql/mysql-tx4-20261215T014538Z-5e5252/README.md)을 확인했다. 기욱님 환경에서 기존 720314c 코드로 실행했으며 source=mysql, 거래 4번 label_pending, 신규 확정·사기 각각 0건, 부족 10,000건·300건, skipped_insufficient_labels였다. Run ID는 manual__2026-12-15T01:45:41.181372+00:00이다. 해당 실행은 정답 없는 DB와 시험용 기간·출처를 사용한 조회·생략 검증이다. 새 6개 태스크를 적용한 실DB 실행과 충분한 실제 정답의 학습 검증은 별도 후속 범위다.
+작업 중 최신 main c97e8bd에서 [실제 MySQL 거래 4번 증빙](https://github.com/Shinkyeongho/fraudops-mlops/blob/c97e8bd/docs/evaluation/transaction-4-mysql/mysql-tx4-20261215T014538Z-5e5252/README.md)을 확인했다. 기욱님 환경에서 기존 720314c 코드로 실행했으며 source=mysql, 거래 4번 label_pending, 신규 확정·사기 각각 0건, 부족 10,000건·300건, skipped_insufficient_labels였다. Run ID는 manual__2026-12-15T01:45:41.181372+00:00이다. 해당 실행은 정답 없는 DB와 시험용 기간·출처를 사용한 조회·생략 검증이다. 새 6개 태스크를 적용한 실DB 실행과 충분한 실제 정답의 학습 검증은 별도 후속 범위다.
 
 최종 결과는 finalize_result 태스크의 return_value XCom에서 조회한다. 학습이 생략되면 train_candidate의 XCom이 없으므로 이 공통 태스크를 조회해야 한다. 요청 JSON과 status_path·result_path 등 기존 반환 필드는 유지한다. 서비스 status.json의 phase는 조회·확인 단계를 설명한다. 대기·실패 상태는 Airflow DAG Run/태스크 상태와 함께 확인한다.
 
